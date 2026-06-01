@@ -44,3 +44,8 @@ add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
             ${NATID_SDK_ROOT}/bin/Matrix.dll
             $<TARGET_FILE_DIR:${SOLUTION_NAME}>/Matrix.dll
 )
+add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${NATID_SDK_ROOT}/bin/mainUtils.dll
+            $<TARGET_FILE_DIR:${SOLUTION_NAME}>/mainUtils.dll
+)
