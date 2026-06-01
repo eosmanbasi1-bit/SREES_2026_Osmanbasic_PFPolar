@@ -29,7 +29,7 @@ YBusBuilder::ComplexMatrix YBusBuilder::buildDenseYBus(
 
     return yBus;
 }
-void YBusBuilder::testBuildNatIDSparseYBus(
+void YBusBuilder::buildNatIDSparseYBus(
     const std::vector<Bus>& buses,
     const std::vector<Branch>& branches)
 {

@@ -16,7 +16,7 @@ public:
         const std::vector<Bus>& buses,
         const std::vector<Branch>& branches);
 
-    static void testBuildNatIDSparseYBus(
+    static void buildNatIDSparseYBus(
         const std::vector<Bus>& buses,
         const std::vector<Branch>& branches);
 };
