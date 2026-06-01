@@ -1,18 +1,34 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.17)
 
-project(SREES_2026_Osmanbasic_PFPolar)
+set(SOLUTION_NAME SREES_2026_Osmanbasic_PFPolar)
+
+project(${SOLUTION_NAME})
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(SREES_2026_Osmanbasic_PFPolar
+set(SOURCE_ROOT ${CMAKE_CURRENT_LIST_DIR})
+
+if (WIN32)
+    set(HOME_ROOT $ENV{USERPROFILE})
+    string(REPLACE "\\" "/" HOME_ROOT "${HOME_ROOT}")
+else()
+    set(HOME_ROOT $ENV{HOME})
+endif()
+
+set(NATID_SDK_ROOT ${HOME_ROOT}/natID.SDK)
+
+include(${NATID_SDK_ROOT}/DevEnv/Common.cmake)
+include(${NATID_SDK_ROOT}/DevEnv/MatrixLib.cmake)
+
+add_executable(${SOLUTION_NAME}
     main.cpp
     DataReader.cpp
     YBusBuilder.cpp
 )
 
-add_custom_command(TARGET SREES_2026_Osmanbasic_PFPolar POST_BUILD
+add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_CURRENT_SOURCE_DIR}/data
-            $<TARGET_FILE_DIR:SREES_2026_Osmanbasic_PFPolar>/data
+            $<TARGET_FILE_DIR:${SOLUTION_NAME}>/data
 )
