@@ -27,8 +27,20 @@ add_executable(${SOLUTION_NAME}
     YBusBuilder.cpp
 )
 
+target_link_libraries(${SOLUTION_NAME}
+    debug ${MU_LIB_DEBUG} optimized ${MU_LIB_RELEASE}
+    debug ${MATRIX_LIB_DEBUG} optimized ${MATRIX_LIB_RELEASE}
+)
+
+setIDEPropertiesForExecutable(${SOLUTION_NAME})
+
 add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_CURRENT_SOURCE_DIR}/data
             $<TARGET_FILE_DIR:${SOLUTION_NAME}>/data
+)
+add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${NATID_SDK_ROOT}/bin/Matrix.dll
+            $<TARGET_FILE_DIR:${SOLUTION_NAME}>/Matrix.dll
 )

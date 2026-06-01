@@ -68,6 +68,6 @@ int main()
 
         std::cout << std::endl;
     }
-
+    YBusBuilder::testBuildNatIDSparseYBus(buses, branches);
     return 0;
 }
