@@ -1,6 +1,8 @@
 #include "DataReader.h"
+#include "YBusBuilder.h"
 
 #include <iostream>
+#include <string>
 
 std::string busTypeToString(BusType type)
 {
@@ -50,6 +52,21 @@ int main()
             << " X=" << branch.x
             << " B=" << branch.b
             << std::endl;
+    }
+
+    const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
+
+    std::cout << std::endl;
+    std::cout << "Ybus matrica:" << std::endl;
+
+    for (const auto& row : yBus)
+    {
+        for (const auto& value : row)
+        {
+            std::cout << "(" << value.real() << ", " << value.imag() << ") ";
+        }
+
+        std::cout << std::endl;
     }
 
     return 0;

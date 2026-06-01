@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(SREES_2026_Osmanbasic_PFPolar
     main.cpp
     DataReader.cpp
+    YBusBuilder.cpp
 )
 
 add_custom_command(TARGET SREES_2026_Osmanbasic_PFPolar POST_BUILD
