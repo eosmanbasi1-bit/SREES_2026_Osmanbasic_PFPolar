@@ -1,0 +1,24 @@
+#pragma once
+
+#include <string>
+
+enum class BusType
+{
+    Slack,
+    PV,
+    PQ
+};
+
+struct Bus
+{
+    int id = 0;
+    BusType type = BusType::PQ;
+
+    double voltage = 1.0;
+    double angle = 0.0;
+
+    double pg = 0.0;
+    double qg = 0.0;
+    double pl = 0.0;
+    double ql = 0.0;
+};
