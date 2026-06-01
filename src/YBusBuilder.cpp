@@ -1,5 +1,5 @@
 #include "YBusBuilder.h"
-
+#include <sparse/ISolver.h>
 YBusBuilder::ComplexMatrix YBusBuilder::buildDenseYBus(
     const std::vector<Bus>& buses,
     const std::vector<Branch>& branches)
