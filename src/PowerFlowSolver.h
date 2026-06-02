@@ -16,6 +16,12 @@ struct PowerFlowResult
     std::vector<double> angles;
 };
 
+struct CalculatedPower
+{
+    double p = 0.0;
+    double q = 0.0;
+};
+
 class PowerFlowSolver
 {
 public:
@@ -26,4 +32,10 @@ public:
 private:
     double calculateNetP(const Bus& bus) const;
     double calculateNetQ(const Bus& bus) const;
+
+    CalculatedPower calculatePowerAtBus(
+        int busIndex,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus) const;
 };

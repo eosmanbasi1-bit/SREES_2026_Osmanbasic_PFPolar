@@ -25,6 +25,25 @@ PowerFlowResult PowerFlowSolver::solve(
     std::cout << "Broj cvorova u solveru: " << buses.size() << std::endl;
     std::cout << "Broj grana u solveru: " << branches.size() << std::endl;
 
+    std::cout << std::endl;
+    std::cout << "Izracunate snage po cvorovima:" << std::endl;
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        const auto calculatedPower = calculatePowerAtBus(
+            i,
+            result.voltages,
+            result.angles,
+            yBus);
+
+        std::cout << "Bus " << buses[i].id
+            << " Pcalc=" << calculatedPower.p
+            << " Qcalc=" << calculatedPower.q
+            << " Pnet=" << calculateNetP(buses[i])
+            << " Qnet=" << calculateNetQ(buses[i])
+            << std::endl;
+    }
+
     result.converged = false;
     result.iterations = 0;
     result.maxMismatch = 0.0;
@@ -40,4 +59,36 @@ double PowerFlowSolver::calculateNetP(const Bus& bus) const
 double PowerFlowSolver::calculateNetQ(const Bus& bus) const
 {
     return bus.qg - bus.ql;
+}
+CalculatedPower PowerFlowSolver::calculatePowerAtBus(
+    int busIndex,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus) const
+{
+    CalculatedPower power;
+
+    const int n = static_cast<int>(voltages.size());
+
+    const double vi = voltages[busIndex];
+    const double angleI = angles[busIndex];
+
+    for (int j = 0; j < n; ++j)
+    {
+        const double vj = voltages[j];
+        const double angleJ = angles[j];
+
+        const double gij = yBus[busIndex][j].real();
+        const double bij = yBus[busIndex][j].imag();
+
+        const double angleDifference = angleI - angleJ;
+
+        power.p += vi * vj *
+            (gij * std::cos(angleDifference) + bij * std::sin(angleDifference));
+
+        power.q += vi * vj *
+            (gij * std::sin(angleDifference) - bij * std::cos(angleDifference));
+    }
+
+    return power;
 }
