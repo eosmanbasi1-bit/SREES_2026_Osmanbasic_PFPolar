@@ -25,6 +25,9 @@ PowerFlowResult PowerFlowSolver::solve(
     std::cout << "Broj cvorova u solveru: " << buses.size() << std::endl;
     std::cout << "Broj grana u solveru: " << branches.size() << std::endl;
 
+    std::vector<PowerMismatch> mismatches;
+    mismatches.reserve(buses.size());
+
     std::cout << std::endl;
     std::cout << "Izracunate snage po cvorovima:" << std::endl;
 
@@ -37,6 +40,7 @@ PowerFlowResult PowerFlowSolver::solve(
             yBus);
 
         const auto mismatch = calculateMismatch(buses[i], calculatedPower);
+        mismatches.push_back(mismatch);
 
         std::cout << "Bus " << buses[i].id
             << " Pcalc=" << calculatedPower.p
@@ -48,9 +52,24 @@ PowerFlowResult PowerFlowSolver::solve(
             << std::endl;
     }
 
+    const auto mismatchVector = buildMismatchVector(buses, mismatches);
+
+    std::cout << std::endl;
+    std::cout << "Newton-Raphson mismatch vektor:" << std::endl;
+
+    for (int i = 0; i < static_cast<int>(mismatchVector.size()); ++i)
+    {
+        std::cout << "mismatch[" << i << "] = " << mismatchVector[i] << std::endl;
+    }
+
     result.converged = false;
     result.iterations = 0;
     result.maxMismatch = 0.0;
+
+    for (const auto& value : mismatchVector)
+    {
+        result.maxMismatch = std::max(result.maxMismatch, std::abs(value));
+    }
 
     return result;
 }
@@ -108,4 +127,33 @@ PowerMismatch PowerFlowSolver::calculateMismatch(
     mismatch.deltaQ = calculateNetQ(bus) - calculatedPower.q;
 
     return mismatch;
+}
+
+std::vector<double> PowerFlowSolver::buildMismatchVector(
+    const std::vector<Bus>& buses,
+    const std::vector<PowerMismatch>& mismatches) const
+{
+    std::vector<double> mismatchVector;
+
+    // Prvo idu deltaP za sve PV i PQ cvorove.
+    // Slack cvor se preskace.
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
+        {
+            mismatchVector.push_back(mismatches[i].deltaP);
+        }
+    }
+
+    // Zatim idu deltaQ samo za PQ cvorove.
+    // PV cvor nema deltaQ jednacinu jer mu je zadat modul napona.
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        if (buses[i].type == BusType::PQ)
+        {
+            mismatchVector.push_back(mismatches[i].deltaQ);
+        }
+    }
+
+    return mismatchVector;
 }

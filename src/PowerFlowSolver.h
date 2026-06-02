@@ -48,4 +48,8 @@ private:
     PowerMismatch calculateMismatch(
         const Bus& bus,
         const CalculatedPower& calculatedPower) const;
+
+    std::vector<double> buildMismatchVector(
+        const std::vector<Bus>& buses,
+        const std::vector<PowerMismatch>& mismatches) const;
 };
