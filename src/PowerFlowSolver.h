@@ -67,6 +67,42 @@ private:
     StateVariableIndices buildStateVariableIndices(
         const std::vector<Bus>& buses) const;
 
-    JacobianMatrix buildJacobianSkeleton(
+    JacobianMatrix buildJacobian(
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus,
+        const std::vector<CalculatedPower>& calculatedPowers,
         const StateVariableIndices& stateVariableIndices) const;
+
+    double calculateHElement(
+        int rowBusIndex,
+        int columnBusIndex,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus,
+        const std::vector<CalculatedPower>& calculatedPowers) const;
+
+    double calculateNElement(
+        int rowBusIndex,
+        int columnBusIndex,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus,
+        const std::vector<CalculatedPower>& calculatedPowers) const;
+
+    double calculateMElement(
+        int rowBusIndex,
+        int columnBusIndex,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus,
+        const std::vector<CalculatedPower>& calculatedPowers) const;
+
+    double calculateLElement(
+        int rowBusIndex,
+        int columnBusIndex,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus,
+        const std::vector<CalculatedPower>& calculatedPowers) const;
 };

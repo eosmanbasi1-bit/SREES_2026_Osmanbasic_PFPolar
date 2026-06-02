@@ -11,7 +11,6 @@ PowerFlowResult PowerFlowSolver::solve(
 
     const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
     const auto stateVariableIndices = buildStateVariableIndices(buses);
-    const auto jacobian = buildJacobianSkeleton(stateVariableIndices);
 
     result.voltages.reserve(buses.size());
     result.angles.reserve(buses.size());
@@ -43,6 +42,9 @@ PowerFlowResult PowerFlowSolver::solve(
     std::vector<PowerMismatch> mismatches;
     mismatches.reserve(buses.size());
 
+    std::vector<CalculatedPower> calculatedPowers;
+    calculatedPowers.reserve(buses.size());
+
     std::cout << std::endl;
     std::cout << "Izracunate snage po cvorovima:" << std::endl;
 
@@ -53,6 +55,8 @@ PowerFlowResult PowerFlowSolver::solve(
             result.voltages,
             result.angles,
             yBus);
+
+        calculatedPowers.push_back(calculatedPower);
 
         const auto mismatch = calculateMismatch(buses[i], calculatedPower);
         mismatches.push_back(mismatch);
@@ -77,8 +81,15 @@ PowerFlowResult PowerFlowSolver::solve(
         std::cout << "mismatch[" << i << "] = " << mismatchVector[i] << std::endl;
     }
 
+    const auto jacobian = buildJacobian(
+        result.voltages,
+        result.angles,
+        yBus,
+        calculatedPowers,
+        stateVariableIndices);
+
     std::cout << std::endl;
-    std::cout << "Jacobian matrica - kostur:" << std::endl;
+    std::cout << "Jacobian matrica:" << std::endl;
 
     for (const auto& row : jacobian.values)
     {
@@ -212,18 +223,201 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
     return indices;
 }
 
-JacobianMatrix PowerFlowSolver::buildJacobianSkeleton(
+JacobianMatrix PowerFlowSolver::buildJacobian(
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus,
+    const std::vector<CalculatedPower>& calculatedPowers,
     const StateVariableIndices& stateVariableIndices) const
 {
     JacobianMatrix jacobian;
 
-    const int numberOfUnknowns =
-        static_cast<int>(stateVariableIndices.angleBusIndices.size() +
-            stateVariableIndices.voltageBusIndices.size());
+    const int numberOfAngleVariables =
+        static_cast<int>(stateVariableIndices.angleBusIndices.size());
+
+    const int numberOfVoltageVariables =
+        static_cast<int>(stateVariableIndices.voltageBusIndices.size());
+
+    const int numberOfUnknowns = numberOfAngleVariables + numberOfVoltageVariables;
 
     jacobian.values.resize(
         numberOfUnknowns,
         std::vector<double>(numberOfUnknowns, 0.0));
 
+    // Gornji lijevi blok H = dP/dDelta
+    for (int row = 0; row < numberOfAngleVariables; ++row)
+    {
+        const int rowBusIndex = stateVariableIndices.angleBusIndices[row];
+
+        for (int column = 0; column < numberOfAngleVariables; ++column)
+        {
+            const int columnBusIndex = stateVariableIndices.angleBusIndices[column];
+
+            jacobian.values[row][column] = calculateHElement(
+                rowBusIndex,
+                columnBusIndex,
+                voltages,
+                angles,
+                yBus,
+                calculatedPowers);
+        }
+    }
+
+    // Gornji desni blok N = dP/dV
+    for (int row = 0; row < numberOfAngleVariables; ++row)
+    {
+        const int rowBusIndex = stateVariableIndices.angleBusIndices[row];
+
+        for (int column = 0; column < numberOfVoltageVariables; ++column)
+        {
+            const int columnBusIndex = stateVariableIndices.voltageBusIndices[column];
+
+            jacobian.values[row][numberOfAngleVariables + column] = calculateNElement(
+                rowBusIndex,
+                columnBusIndex,
+                voltages,
+                angles,
+                yBus,
+                calculatedPowers);
+        }
+    }
+
+    // Donji lijevi blok M = dQ/dDelta
+    for (int row = 0; row < numberOfVoltageVariables; ++row)
+    {
+        const int rowBusIndex = stateVariableIndices.voltageBusIndices[row];
+
+        for (int column = 0; column < numberOfAngleVariables; ++column)
+        {
+            const int columnBusIndex = stateVariableIndices.angleBusIndices[column];
+
+            jacobian.values[numberOfAngleVariables + row][column] = calculateMElement(
+                rowBusIndex,
+                columnBusIndex,
+                voltages,
+                angles,
+                yBus,
+                calculatedPowers);
+        }
+    }
+
+    // Donji desni blok L = dQ/dV
+    for (int row = 0; row < numberOfVoltageVariables; ++row)
+    {
+        const int rowBusIndex = stateVariableIndices.voltageBusIndices[row];
+
+        for (int column = 0; column < numberOfVoltageVariables; ++column)
+        {
+            const int columnBusIndex = stateVariableIndices.voltageBusIndices[column];
+
+            jacobian.values[numberOfAngleVariables + row][numberOfAngleVariables + column] =
+                calculateLElement(
+                    rowBusIndex,
+                    columnBusIndex,
+                    voltages,
+                    angles,
+                    yBus,
+                    calculatedPowers);
+        }
+    }
+
     return jacobian;
+}
+
+double PowerFlowSolver::calculateHElement(
+    int rowBusIndex,
+    int columnBusIndex,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus,
+    const std::vector<CalculatedPower>& calculatedPowers) const
+{
+    const double vi = voltages[rowBusIndex];
+
+    if (rowBusIndex == columnBusIndex)
+    {
+        const double bii = yBus[rowBusIndex][rowBusIndex].imag();
+        return -calculatedPowers[rowBusIndex].q - bii * vi * vi;
+    }
+
+    const double vj = voltages[columnBusIndex];
+    const double gij = yBus[rowBusIndex][columnBusIndex].real();
+    const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+    const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
+
+    return vi * vj *
+        (gij * std::sin(angleDifference) - bij * std::cos(angleDifference));
+}
+
+double PowerFlowSolver::calculateNElement(
+    int rowBusIndex,
+    int columnBusIndex,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus,
+    const std::vector<CalculatedPower>& calculatedPowers) const
+{
+    const double vi = voltages[rowBusIndex];
+
+    if (rowBusIndex == columnBusIndex)
+    {
+        const double gii = yBus[rowBusIndex][rowBusIndex].real();
+        return calculatedPowers[rowBusIndex].p / vi + gii * vi;
+    }
+
+    const double gij = yBus[rowBusIndex][columnBusIndex].real();
+    const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+    const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
+
+    return vi *
+        (gij * std::cos(angleDifference) + bij * std::sin(angleDifference));
+}
+
+double PowerFlowSolver::calculateMElement(
+    int rowBusIndex,
+    int columnBusIndex,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus,
+    const std::vector<CalculatedPower>& calculatedPowers) const
+{
+    const double vi = voltages[rowBusIndex];
+
+    if (rowBusIndex == columnBusIndex)
+    {
+        const double gii = yBus[rowBusIndex][rowBusIndex].real();
+        return calculatedPowers[rowBusIndex].p - gii * vi * vi;
+    }
+
+    const double vj = voltages[columnBusIndex];
+    const double gij = yBus[rowBusIndex][columnBusIndex].real();
+    const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+    const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
+
+    return -vi * vj *
+        (gij * std::cos(angleDifference) + bij * std::sin(angleDifference));
+}
+
+double PowerFlowSolver::calculateLElement(
+    int rowBusIndex,
+    int columnBusIndex,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus,
+    const std::vector<CalculatedPower>& calculatedPowers) const
+{
+    const double vi = voltages[rowBusIndex];
+
+    if (rowBusIndex == columnBusIndex)
+    {
+        const double bii = yBus[rowBusIndex][rowBusIndex].imag();
+        return calculatedPowers[rowBusIndex].q / vi - bii * vi;
+    }
+
+    const double gij = yBus[rowBusIndex][columnBusIndex].real();
+    const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+    const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
+
+    return vi *
+        (gij * std::sin(angleDifference) - bij * std::cos(angleDifference));
 }
