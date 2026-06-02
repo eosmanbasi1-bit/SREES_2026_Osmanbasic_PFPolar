@@ -25,6 +25,7 @@ add_executable(${SOLUTION_NAME}
     main.cpp
     DataReader.cpp
     YBusBuilder.cpp
+    PowerFlowSolver.cpp
 )
 
 target_link_libraries(${SOLUTION_NAME}

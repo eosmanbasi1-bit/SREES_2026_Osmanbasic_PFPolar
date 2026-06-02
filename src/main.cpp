@@ -1,6 +1,6 @@
 #include "DataReader.h"
 #include "YBusBuilder.h"
-
+#include "PowerFlowSolver.h"
 #include <iostream>
 #include <string>
 
@@ -69,5 +69,13 @@ int main()
         std::cout << std::endl;
     }
     YBusBuilder::buildNatIDSparseYBus(buses, branches);
+    PowerFlowSolver solver;
+    const auto result = solver.solve(buses, branches);
+
+    std::cout << std::endl;
+    std::cout << "Rezultat solvera:" << std::endl;
+    std::cout << "Converged: " << result.converged << std::endl;
+    std::cout << "Iterations: " << result.iterations << std::endl;
+    std::cout << "Max mismatch: " << result.maxMismatch << std::endl;
     return 0;
 }
