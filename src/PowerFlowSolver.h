@@ -22,6 +22,12 @@ struct CalculatedPower
     double q = 0.0;
 };
 
+struct PowerMismatch
+{
+    double deltaP = 0.0;
+    double deltaQ = 0.0;
+};
+
 class PowerFlowSolver
 {
 public:
@@ -38,4 +44,8 @@ private:
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
         const YBusBuilder::ComplexMatrix& yBus) const;
+
+    PowerMismatch calculateMismatch(
+        const Bus& bus,
+        const CalculatedPower& calculatedPower) const;
 };

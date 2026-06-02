@@ -36,11 +36,15 @@ PowerFlowResult PowerFlowSolver::solve(
             result.angles,
             yBus);
 
+        const auto mismatch = calculateMismatch(buses[i], calculatedPower);
+
         std::cout << "Bus " << buses[i].id
             << " Pcalc=" << calculatedPower.p
             << " Qcalc=" << calculatedPower.q
             << " Pnet=" << calculateNetP(buses[i])
             << " Qnet=" << calculateNetQ(buses[i])
+            << " dP=" << mismatch.deltaP
+            << " dQ=" << mismatch.deltaQ
             << std::endl;
     }
 
@@ -60,6 +64,7 @@ double PowerFlowSolver::calculateNetQ(const Bus& bus) const
 {
     return bus.qg - bus.ql;
 }
+
 CalculatedPower PowerFlowSolver::calculatePowerAtBus(
     int busIndex,
     const std::vector<double>& voltages,
@@ -91,4 +96,16 @@ CalculatedPower PowerFlowSolver::calculatePowerAtBus(
     }
 
     return power;
+}
+
+PowerMismatch PowerFlowSolver::calculateMismatch(
+    const Bus& bus,
+    const CalculatedPower& calculatedPower) const
+{
+    PowerMismatch mismatch;
+
+    mismatch.deltaP = calculateNetP(bus) - calculatedPower.p;
+    mismatch.deltaQ = calculateNetQ(bus) - calculatedPower.q;
+
+    return mismatch;
 }
