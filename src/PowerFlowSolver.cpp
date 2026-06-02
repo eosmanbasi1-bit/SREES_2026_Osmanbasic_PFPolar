@@ -101,6 +101,16 @@ PowerFlowResult PowerFlowSolver::solve(
         std::cout << std::endl;
     }
 
+    const auto correctionVector = solveLinearSystem(jacobian, mismatchVector);
+
+    std::cout << std::endl;
+    std::cout << "Korekcioni vektor dx:" << std::endl;
+
+    for (int i = 0; i < static_cast<int>(correctionVector.size()); ++i)
+    {
+        std::cout << "dx[" << i << "] = " << correctionVector[i] << std::endl;
+    }
+
     result.converged = false;
     result.iterations = 0;
     result.maxMismatch = 0.0;
@@ -174,8 +184,6 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
 {
     std::vector<double> mismatchVector;
 
-    // Prvo idu deltaP za sve PV i PQ cvorove.
-    // Slack cvor se preskace.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
@@ -184,8 +192,6 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
         }
     }
 
-    // Zatim idu deltaQ samo za PQ cvorove.
-    // PV cvor nema deltaQ jednacinu jer mu je zadat modul napona.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PQ)
@@ -202,7 +208,6 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
 {
     StateVariableIndices indices;
 
-    // Uglovi su nepoznati za sve cvorove osim slack cvora.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
@@ -211,7 +216,6 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
         }
     }
 
-    // Moduli napona su nepoznati samo za PQ cvorove.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PQ)
@@ -244,7 +248,6 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         numberOfUnknowns,
         std::vector<double>(numberOfUnknowns, 0.0));
 
-    // Gornji lijevi blok H = dP/dDelta
     for (int row = 0; row < numberOfAngleVariables; ++row)
     {
         const int rowBusIndex = stateVariableIndices.angleBusIndices[row];
@@ -263,7 +266,6 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         }
     }
 
-    // Gornji desni blok N = dP/dV
     for (int row = 0; row < numberOfAngleVariables; ++row)
     {
         const int rowBusIndex = stateVariableIndices.angleBusIndices[row];
@@ -282,7 +284,6 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         }
     }
 
-    // Donji lijevi blok M = dQ/dDelta
     for (int row = 0; row < numberOfVoltageVariables; ++row)
     {
         const int rowBusIndex = stateVariableIndices.voltageBusIndices[row];
@@ -301,7 +302,6 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         }
     }
 
-    // Donji desni blok L = dQ/dV
     for (int row = 0; row < numberOfVoltageVariables; ++row)
     {
         const int rowBusIndex = stateVariableIndices.voltageBusIndices[row];
@@ -420,4 +420,48 @@ double PowerFlowSolver::calculateLElement(
 
     return vi *
         (gij * std::sin(angleDifference) - bij * std::cos(angleDifference));
+}
+
+std::vector<double> PowerFlowSolver::solveLinearSystem(
+    JacobianMatrix jacobian,
+    std::vector<double> rightHandSide) const
+{
+    const int n = static_cast<int>(rightHandSide.size());
+
+    for (int pivot = 0; pivot < n; ++pivot)
+    {
+        const double pivotValue = jacobian.values[pivot][pivot];
+
+        if (std::abs(pivotValue) < 1e-12)
+        {
+            std::cout << "Greska: pivot je priblizno nula." << std::endl;
+            return std::vector<double>(n, 0.0);
+        }
+
+        for (int column = pivot; column < n; ++column)
+        {
+            jacobian.values[pivot][column] /= pivotValue;
+        }
+
+        rightHandSide[pivot] /= pivotValue;
+
+        for (int row = 0; row < n; ++row)
+        {
+            if (row == pivot)
+            {
+                continue;
+            }
+
+            const double factor = jacobian.values[row][pivot];
+
+            for (int column = pivot; column < n; ++column)
+            {
+                jacobian.values[row][column] -= factor * jacobian.values[pivot][column];
+            }
+
+            rightHandSide[row] -= factor * rightHandSide[pivot];
+        }
+    }
+
+    return rightHandSide;
 }

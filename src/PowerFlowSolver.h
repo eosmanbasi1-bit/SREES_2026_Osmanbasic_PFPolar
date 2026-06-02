@@ -105,4 +105,8 @@ private:
         const std::vector<double>& angles,
         const YBusBuilder::ComplexMatrix& yBus,
         const std::vector<CalculatedPower>& calculatedPowers) const;
+
+    std::vector<double> solveLinearSystem(
+        JacobianMatrix jacobian,
+        std::vector<double> rightHandSide) const;
 };
