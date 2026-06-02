@@ -11,6 +11,7 @@ PowerFlowResult PowerFlowSolver::solve(
 
     const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
     const auto stateVariableIndices = buildStateVariableIndices(buses);
+    const auto jacobian = buildJacobianSkeleton(stateVariableIndices);
 
     result.voltages.reserve(buses.size());
     result.angles.reserve(buses.size());
@@ -74,6 +75,19 @@ PowerFlowResult PowerFlowSolver::solve(
     for (int i = 0; i < static_cast<int>(mismatchVector.size()); ++i)
     {
         std::cout << "mismatch[" << i << "] = " << mismatchVector[i] << std::endl;
+    }
+
+    std::cout << std::endl;
+    std::cout << "Jacobian matrica - kostur:" << std::endl;
+
+    for (const auto& row : jacobian.values)
+    {
+        for (const auto value : row)
+        {
+            std::cout << value << " ";
+        }
+
+        std::cout << std::endl;
     }
 
     result.converged = false;
@@ -149,6 +163,8 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
 {
     std::vector<double> mismatchVector;
 
+    // Prvo idu deltaP za sve PV i PQ cvorove.
+    // Slack cvor se preskace.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
@@ -157,6 +173,8 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
         }
     }
 
+    // Zatim idu deltaQ samo za PQ cvorove.
+    // PV cvor nema deltaQ jednacinu jer mu je zadat modul napona.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PQ)
@@ -173,6 +191,7 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
 {
     StateVariableIndices indices;
 
+    // Uglovi su nepoznati za sve cvorove osim slack cvora.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
@@ -181,6 +200,7 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
         }
     }
 
+    // Moduli napona su nepoznati samo za PQ cvorove.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PQ)
@@ -190,4 +210,20 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
     }
 
     return indices;
+}
+
+JacobianMatrix PowerFlowSolver::buildJacobianSkeleton(
+    const StateVariableIndices& stateVariableIndices) const
+{
+    JacobianMatrix jacobian;
+
+    const int numberOfUnknowns =
+        static_cast<int>(stateVariableIndices.angleBusIndices.size() +
+            stateVariableIndices.voltageBusIndices.size());
+
+    jacobian.values.resize(
+        numberOfUnknowns,
+        std::vector<double>(numberOfUnknowns, 0.0));
+
+    return jacobian;
 }

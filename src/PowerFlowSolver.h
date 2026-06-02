@@ -34,6 +34,11 @@ struct StateVariableIndices
     std::vector<int> voltageBusIndices;
 };
 
+struct JacobianMatrix
+{
+    std::vector<std::vector<double>> values;
+};
+
 class PowerFlowSolver
 {
 public:
@@ -61,4 +66,7 @@ private:
 
     StateVariableIndices buildStateVariableIndices(
         const std::vector<Bus>& buses) const;
+
+    JacobianMatrix buildJacobianSkeleton(
+        const StateVariableIndices& stateVariableIndices) const;
 };
