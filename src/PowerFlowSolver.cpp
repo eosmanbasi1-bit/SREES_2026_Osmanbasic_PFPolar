@@ -10,6 +10,7 @@ PowerFlowResult PowerFlowSolver::solve(
     PowerFlowResult result;
 
     const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
+    const auto stateVariableIndices = buildStateVariableIndices(buses);
 
     result.voltages.reserve(buses.size());
     result.angles.reserve(buses.size());
@@ -24,6 +25,19 @@ PowerFlowResult PowerFlowSolver::solve(
     std::cout << "PowerFlowSolver: inicijalizacija uspjesna." << std::endl;
     std::cout << "Broj cvorova u solveru: " << buses.size() << std::endl;
     std::cout << "Broj grana u solveru: " << branches.size() << std::endl;
+
+    std::cout << std::endl;
+    std::cout << "Nepoznate promjenljive stanja:" << std::endl;
+
+    for (const auto busIndex : stateVariableIndices.angleBusIndices)
+    {
+        std::cout << "delta za Bus " << buses[busIndex].id << std::endl;
+    }
+
+    for (const auto busIndex : stateVariableIndices.voltageBusIndices)
+    {
+        std::cout << "V za Bus " << buses[busIndex].id << std::endl;
+    }
 
     std::vector<PowerMismatch> mismatches;
     mismatches.reserve(buses.size());
@@ -135,8 +149,6 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
 {
     std::vector<double> mismatchVector;
 
-    // Prvo idu deltaP za sve PV i PQ cvorove.
-    // Slack cvor se preskace.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
@@ -145,8 +157,6 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
         }
     }
 
-    // Zatim idu deltaQ samo za PQ cvorove.
-    // PV cvor nema deltaQ jednacinu jer mu je zadat modul napona.
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
         if (buses[i].type == BusType::PQ)
@@ -156,4 +166,28 @@ std::vector<double> PowerFlowSolver::buildMismatchVector(
     }
 
     return mismatchVector;
+}
+
+StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
+    const std::vector<Bus>& buses) const
+{
+    StateVariableIndices indices;
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
+        {
+            indices.angleBusIndices.push_back(i);
+        }
+    }
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        if (buses[i].type == BusType::PQ)
+        {
+            indices.voltageBusIndices.push_back(i);
+        }
+    }
+
+    return indices;
 }

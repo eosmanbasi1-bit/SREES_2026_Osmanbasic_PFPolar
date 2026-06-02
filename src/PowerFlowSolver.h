@@ -28,6 +28,12 @@ struct PowerMismatch
     double deltaQ = 0.0;
 };
 
+struct StateVariableIndices
+{
+    std::vector<int> angleBusIndices;
+    std::vector<int> voltageBusIndices;
+};
+
 class PowerFlowSolver
 {
 public:
@@ -52,4 +58,7 @@ private:
     std::vector<double> buildMismatchVector(
         const std::vector<Bus>& buses,
         const std::vector<PowerMismatch>& mismatches) const;
+
+    StateVariableIndices buildStateVariableIndices(
+        const std::vector<Bus>& buses) const;
 };
