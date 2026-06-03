@@ -9,6 +9,36 @@
 
 #include <dense/Matrix.h>
 
+struct BusPowerResult
+{
+    int busId = 0;
+    BusType busType = BusType::PQ;
+
+    double pCalc = 0.0;
+    double qCalc = 0.0;
+
+    double pNet = 0.0;
+    double qNet = 0.0;
+
+    double deltaP = 0.0;
+    double deltaQ = 0.0;
+};
+
+struct BranchPowerFlowResult
+{
+    int from = 0;
+    int to = 0;
+
+    double pFromTo = 0.0;
+    double qFromTo = 0.0;
+
+    double pToFrom = 0.0;
+    double qToFrom = 0.0;
+
+    double pLoss = 0.0;
+    double qLoss = 0.0;
+};
+
 struct PowerFlowResult
 {
     bool converged = false;
@@ -17,6 +47,9 @@ struct PowerFlowResult
 
     std::vector<double> voltages;
     std::vector<double> angles;
+
+    std::vector<BusPowerResult> busPowers;
+    std::vector<BranchPowerFlowResult> branchFlows;
 };
 
 struct CalculatedPower
@@ -120,13 +153,24 @@ private:
         const StateVariableIndices& stateVariableIndices,
         const std::vector<double>& correctionVector) const;
 
-    std::complex<double> buildComplexVoltage(
-        double voltageMagnitude,
-        double angle) const;
-
-    void printBranchPowerFlows(
+    std::vector<BusPowerResult> calculateBusPowerResults(
         const std::vector<Bus>& buses,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles,
+        const YBusBuilder::ComplexMatrix& yBus) const;
+
+    std::vector<BranchPowerFlowResult> calculateBranchPowerFlows(
         const std::vector<Branch>& branches,
         const std::vector<double>& voltages,
         const std::vector<double>& angles) const;
+
+    void printBusPowerResults(
+        const std::vector<BusPowerResult>& busPowers) const;
+
+    void printBranchPowerFlows(
+        const std::vector<BranchPowerFlowResult>& branchFlows) const;
+
+    std::complex<double> buildComplexVoltage(
+        double voltageMagnitude,
+        double angle) const;
 };

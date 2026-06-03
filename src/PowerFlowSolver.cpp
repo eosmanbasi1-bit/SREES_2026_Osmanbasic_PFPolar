@@ -229,35 +229,20 @@ PowerFlowResult PowerFlowSolver::solve(
             << std::endl;
     }
 
-    std::cout << std::endl;
-    std::cout << "================ KONACNE SNAGE PO CVOROVIMA ================" << std::endl;
-
-    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
-    {
-        const auto calculatedPower = calculatePowerAtBus(
-            i,
-            result.voltages,
-            result.angles,
-            yBus);
-
-        const auto mismatch = calculateMismatch(buses[i], calculatedPower);
-
-        std::cout << "Bus " << buses[i].id
-            << " type=" << busTypeToString(buses[i].type)
-            << " Pcalc=" << calculatedPower.p
-            << " Qcalc=" << calculatedPower.q
-            << " Pnet=" << calculateNetP(buses[i])
-            << " Qnet=" << calculateNetQ(buses[i])
-            << " dP=" << mismatch.deltaP
-            << " dQ=" << mismatch.deltaQ
-            << std::endl;
-    }
-
-    printBranchPowerFlows(
+    result.busPowers = calculateBusPowerResults(
         buses,
+        result.voltages,
+        result.angles,
+        yBus);
+
+    printBusPowerResults(result.busPowers);
+
+    result.branchFlows = calculateBranchPowerFlows(
         branches,
         result.voltages,
         result.angles);
+
+    printBranchPowerFlows(result.branchFlows);
 
     return result;
 }
@@ -628,21 +613,54 @@ void PowerFlowSolver::applyCorrection(
     }
 }
 
-std::complex<double> PowerFlowSolver::buildComplexVoltage(
-    double voltageMagnitude,
-    double angle) const
+std::vector<BusPowerResult> PowerFlowSolver::calculateBusPowerResults(
+    const std::vector<Bus>& buses,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles,
+    const YBusBuilder::ComplexMatrix& yBus) const
 {
-    return std::polar(voltageMagnitude, angle);
+    std::vector<BusPowerResult> results;
+    results.reserve(buses.size());
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        const auto calculatedPower = calculatePowerAtBus(
+            i,
+            voltages,
+            angles,
+            yBus);
+
+        const auto mismatch = calculateMismatch(
+            buses[i],
+            calculatedPower);
+
+        BusPowerResult result;
+
+        result.busId = buses[i].id;
+        result.busType = buses[i].type;
+
+        result.pCalc = calculatedPower.p;
+        result.qCalc = calculatedPower.q;
+
+        result.pNet = calculateNetP(buses[i]);
+        result.qNet = calculateNetQ(buses[i]);
+
+        result.deltaP = mismatch.deltaP;
+        result.deltaQ = mismatch.deltaQ;
+
+        results.push_back(result);
+    }
+
+    return results;
 }
 
-void PowerFlowSolver::printBranchPowerFlows(
-    const std::vector<Bus>& buses,
+std::vector<BranchPowerFlowResult> PowerFlowSolver::calculateBranchPowerFlows(
     const std::vector<Branch>& branches,
     const std::vector<double>& voltages,
     const std::vector<double>& angles) const
 {
-    std::cout << std::endl;
-    std::cout << "================ TOKOVI SNAGA PO GRANAMA ================" << std::endl;
+    std::vector<BranchPowerFlowResult> results;
+    results.reserve(branches.size());
 
     for (const auto& branch : branches)
     {
@@ -669,26 +687,81 @@ void PowerFlowSolver::printBranchPowerFlows(
 
         const auto sLoss = sFromTo + sToFrom;
 
-        std::cout << std::endl;
-        std::cout << "Branch " << branch.from << " - " << branch.to << std::endl;
+        BranchPowerFlowResult result;
 
-        std::cout << "S" << branch.from << branch.to
-            << " = P" << branch.from << branch.to
-            << " + jQ" << branch.from << branch.to
-            << " = " << sFromTo.real()
-            << " + j" << sFromTo.imag()
-            << std::endl;
+        result.from = branch.from;
+        result.to = branch.to;
 
-        std::cout << "S" << branch.to << branch.from
-            << " = P" << branch.to << branch.from
-            << " + jQ" << branch.to << branch.from
-            << " = " << sToFrom.real()
-            << " + j" << sToFrom.imag()
-            << std::endl;
+        result.pFromTo = sFromTo.real();
+        result.qFromTo = sFromTo.imag();
 
-        std::cout << "Gubici na grani " << branch.from << " - " << branch.to
-            << ": Ploss=" << sLoss.real()
-            << " Qloss=" << sLoss.imag()
+        result.pToFrom = sToFrom.real();
+        result.qToFrom = sToFrom.imag();
+
+        result.pLoss = sLoss.real();
+        result.qLoss = sLoss.imag();
+
+        results.push_back(result);
+    }
+
+    return results;
+}
+
+void PowerFlowSolver::printBusPowerResults(
+    const std::vector<BusPowerResult>& busPowers) const
+{
+    std::cout << std::endl;
+    std::cout << "================ KONACNE SNAGE PO CVOROVIMA ================" << std::endl;
+
+    for (const auto& busPower : busPowers)
+    {
+        std::cout << "Bus " << busPower.busId
+            << " type=" << busTypeToString(busPower.busType)
+            << " Pcalc=" << busPower.pCalc
+            << " Qcalc=" << busPower.qCalc
+            << " Pnet=" << busPower.pNet
+            << " Qnet=" << busPower.qNet
+            << " dP=" << busPower.deltaP
+            << " dQ=" << busPower.deltaQ
             << std::endl;
     }
+}
+
+void PowerFlowSolver::printBranchPowerFlows(
+    const std::vector<BranchPowerFlowResult>& branchFlows) const
+{
+    std::cout << std::endl;
+    std::cout << "================ TOKOVI SNAGA PO GRANAMA ================" << std::endl;
+
+    for (const auto& branchFlow : branchFlows)
+    {
+        std::cout << std::endl;
+        std::cout << "Branch " << branchFlow.from << " - " << branchFlow.to << std::endl;
+
+        std::cout << "S" << branchFlow.from << branchFlow.to
+            << " = P" << branchFlow.from << branchFlow.to
+            << " + jQ" << branchFlow.from << branchFlow.to
+            << " = " << branchFlow.pFromTo
+            << " + j" << branchFlow.qFromTo
+            << std::endl;
+
+        std::cout << "S" << branchFlow.to << branchFlow.from
+            << " = P" << branchFlow.to << branchFlow.from
+            << " + jQ" << branchFlow.to << branchFlow.from
+            << " = " << branchFlow.pToFrom
+            << " + j" << branchFlow.qToFrom
+            << std::endl;
+
+        std::cout << "Gubici na grani " << branchFlow.from << " - " << branchFlow.to
+            << ": Ploss=" << branchFlow.pLoss
+            << " Qloss=" << branchFlow.qLoss
+            << std::endl;
+    }
+}
+
+std::complex<double> PowerFlowSolver::buildComplexVoltage(
+    double voltageMagnitude,
+    double angle) const
+{
+    return std::polar(voltageMagnitude, angle);
 }
