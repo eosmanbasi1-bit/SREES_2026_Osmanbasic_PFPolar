@@ -109,4 +109,10 @@ private:
     std::vector<double> solveLinearSystem(
         JacobianMatrix jacobian,
         std::vector<double> rightHandSide) const;
+
+    void applyCorrection(
+        std::vector<double>& voltages,
+        std::vector<double>& angles,
+        const StateVariableIndices& stateVariableIndices,
+        const std::vector<double>& correctionVector) const;
 };

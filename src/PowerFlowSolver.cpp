@@ -1,13 +1,36 @@
 #include "PowerFlowSolver.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <string>
+
+namespace
+{
+    std::string busTypeToString(BusType busType)
+    {
+        if (busType == BusType::PV)
+        {
+            return "PV";
+        }
+
+        if (busType == BusType::PQ)
+        {
+            return "PQ";
+        }
+
+        return "SLACK";
+    }
+}
 
 PowerFlowResult PowerFlowSolver::solve(
     const std::vector<Bus>& buses,
     const std::vector<Branch>& branches)
 {
     PowerFlowResult result;
+
+    const int maxIterations = 20;
+    const double tolerance = 1e-6;
 
     const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
     const auto stateVariableIndices = buildStateVariableIndices(buses);
@@ -39,85 +62,150 @@ PowerFlowResult PowerFlowSolver::solve(
         std::cout << "V za Bus " << buses[busIndex].id << std::endl;
     }
 
-    std::vector<PowerMismatch> mismatches;
-    mismatches.reserve(buses.size());
+    std::cout << std::endl;
+    std::cout << "================ NEWTON-RAPHSON ITERACIJE ================" << std::endl;
 
-    std::vector<CalculatedPower> calculatedPowers;
-    calculatedPowers.reserve(buses.size());
+    for (int iteration = 0; iteration < maxIterations; ++iteration)
+    {
+        std::vector<PowerMismatch> mismatches;
+        mismatches.reserve(buses.size());
+
+        std::vector<CalculatedPower> calculatedPowers;
+        calculatedPowers.reserve(buses.size());
+
+        std::cout << std::endl;
+        std::cout << "Iteracija " << iteration + 1 << std::endl;
+        std::cout << "Izracunate snage po cvorovima:" << std::endl;
+
+        for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+        {
+            const auto calculatedPower = calculatePowerAtBus(
+                i,
+                result.voltages,
+                result.angles,
+                yBus);
+
+            calculatedPowers.push_back(calculatedPower);
+
+            const auto mismatch = calculateMismatch(buses[i], calculatedPower);
+            mismatches.push_back(mismatch);
+
+            std::cout << "Bus " << buses[i].id
+                << " type=" << busTypeToString(buses[i].type)
+                << " Pcalc=" << calculatedPower.p
+                << " Qcalc=" << calculatedPower.q
+                << " Pnet=" << calculateNetP(buses[i])
+                << " Qnet=" << calculateNetQ(buses[i])
+                << " dP=" << mismatch.deltaP
+                << " dQ=" << mismatch.deltaQ
+                << std::endl;
+        }
+
+        const auto mismatchVector = buildMismatchVector(buses, mismatches);
+
+        result.maxMismatch = 0.0;
+
+        for (const auto& value : mismatchVector)
+        {
+            result.maxMismatch = std::max(result.maxMismatch, std::abs(value));
+        }
+
+        result.iterations = iteration + 1;
+
+        std::cout << std::endl;
+        std::cout << "Newton-Raphson mismatch vektor:" << std::endl;
+
+        for (int i = 0; i < static_cast<int>(mismatchVector.size()); ++i)
+        {
+            std::cout << "mismatch[" << i << "] = " << mismatchVector[i] << std::endl;
+        }
+
+        std::cout << "Max mismatch = " << result.maxMismatch << std::endl;
+
+        if (result.maxMismatch < tolerance)
+        {
+            result.converged = true;
+
+            std::cout << std::endl;
+            std::cout << "Newton-Raphson je konvergirao." << std::endl;
+            std::cout << "Broj iteracija: " << result.iterations << std::endl;
+
+            break;
+        }
+
+        const auto jacobian = buildJacobian(
+            result.voltages,
+            result.angles,
+            yBus,
+            calculatedPowers,
+            stateVariableIndices);
+
+        std::cout << std::endl;
+        std::cout << "Jacobian matrica:" << std::endl;
+
+        for (const auto& row : jacobian.values)
+        {
+            for (const auto value : row)
+            {
+                std::cout << value << " ";
+            }
+
+            std::cout << std::endl;
+        }
+
+        const auto correctionVector = solveLinearSystem(jacobian, mismatchVector);
+
+        std::cout << std::endl;
+        std::cout << "Korekcioni vektor dx:" << std::endl;
+
+        for (int i = 0; i < static_cast<int>(correctionVector.size()); ++i)
+        {
+            std::cout << "dx[" << i << "] = " << correctionVector[i] << std::endl;
+        }
+
+        applyCorrection(
+            result.voltages,
+            result.angles,
+            stateVariableIndices,
+            correctionVector);
+
+        std::cout << std::endl;
+        std::cout << "Novo stanje nakon korekcije:" << std::endl;
+
+        for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+        {
+            const double angleDegrees =
+                result.angles[i] * 180.0 / 3.14159265358979323846;
+
+            std::cout << "Bus " << buses[i].id
+                << " type=" << busTypeToString(buses[i].type)
+                << " V=" << result.voltages[i]
+                << " angle(rad)=" << result.angles[i]
+                << " angle(deg)=" << angleDegrees
+                << std::endl;
+        }
+    }
+
+    if (!result.converged)
+    {
+        std::cout << std::endl;
+        std::cout << "Newton-Raphson nije konvergirao u zadatom broju iteracija." << std::endl;
+    }
 
     std::cout << std::endl;
-    std::cout << "Izracunate snage po cvorovima:" << std::endl;
+    std::cout << "================ KONACNI REZULTATI ================" << std::endl;
 
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
-        const auto calculatedPower = calculatePowerAtBus(
-            i,
-            result.voltages,
-            result.angles,
-            yBus);
-
-        calculatedPowers.push_back(calculatedPower);
-
-        const auto mismatch = calculateMismatch(buses[i], calculatedPower);
-        mismatches.push_back(mismatch);
+        const double angleDegrees =
+            result.angles[i] * 180.0 / 3.14159265358979323846;
 
         std::cout << "Bus " << buses[i].id
-            << " Pcalc=" << calculatedPower.p
-            << " Qcalc=" << calculatedPower.q
-            << " Pnet=" << calculateNetP(buses[i])
-            << " Qnet=" << calculateNetQ(buses[i])
-            << " dP=" << mismatch.deltaP
-            << " dQ=" << mismatch.deltaQ
+            << " type=" << busTypeToString(buses[i].type)
+            << " V=" << result.voltages[i]
+            << " angle(rad)=" << result.angles[i]
+            << " angle(deg)=" << angleDegrees
             << std::endl;
-    }
-
-    const auto mismatchVector = buildMismatchVector(buses, mismatches);
-
-    std::cout << std::endl;
-    std::cout << "Newton-Raphson mismatch vektor:" << std::endl;
-
-    for (int i = 0; i < static_cast<int>(mismatchVector.size()); ++i)
-    {
-        std::cout << "mismatch[" << i << "] = " << mismatchVector[i] << std::endl;
-    }
-
-    const auto jacobian = buildJacobian(
-        result.voltages,
-        result.angles,
-        yBus,
-        calculatedPowers,
-        stateVariableIndices);
-
-    std::cout << std::endl;
-    std::cout << "Jacobian matrica:" << std::endl;
-
-    for (const auto& row : jacobian.values)
-    {
-        for (const auto value : row)
-        {
-            std::cout << value << " ";
-        }
-
-        std::cout << std::endl;
-    }
-
-    const auto correctionVector = solveLinearSystem(jacobian, mismatchVector);
-
-    std::cout << std::endl;
-    std::cout << "Korekcioni vektor dx:" << std::endl;
-
-    for (int i = 0; i < static_cast<int>(correctionVector.size()); ++i)
-    {
-        std::cout << "dx[" << i << "] = " << correctionVector[i] << std::endl;
-    }
-
-    result.converged = false;
-    result.iterations = 0;
-    result.maxMismatch = 0.0;
-
-    for (const auto& value : mismatchVector)
-    {
-        result.maxMismatch = std::max(result.maxMismatch, std::abs(value));
     }
 
     return result;
@@ -337,12 +425,14 @@ double PowerFlowSolver::calculateHElement(
     if (rowBusIndex == columnBusIndex)
     {
         const double bii = yBus[rowBusIndex][rowBusIndex].imag();
+
         return -calculatedPowers[rowBusIndex].q - bii * vi * vi;
     }
 
     const double vj = voltages[columnBusIndex];
     const double gij = yBus[rowBusIndex][columnBusIndex].real();
     const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+
     const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
 
     return vi * vj *
@@ -362,11 +452,13 @@ double PowerFlowSolver::calculateNElement(
     if (rowBusIndex == columnBusIndex)
     {
         const double gii = yBus[rowBusIndex][rowBusIndex].real();
+
         return calculatedPowers[rowBusIndex].p / vi + gii * vi;
     }
 
     const double gij = yBus[rowBusIndex][columnBusIndex].real();
     const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+
     const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
 
     return vi *
@@ -386,12 +478,14 @@ double PowerFlowSolver::calculateMElement(
     if (rowBusIndex == columnBusIndex)
     {
         const double gii = yBus[rowBusIndex][rowBusIndex].real();
+
         return calculatedPowers[rowBusIndex].p - gii * vi * vi;
     }
 
     const double vj = voltages[columnBusIndex];
     const double gij = yBus[rowBusIndex][columnBusIndex].real();
     const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+
     const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
 
     return -vi * vj *
@@ -411,11 +505,13 @@ double PowerFlowSolver::calculateLElement(
     if (rowBusIndex == columnBusIndex)
     {
         const double bii = yBus[rowBusIndex][rowBusIndex].imag();
+
         return calculatedPowers[rowBusIndex].q / vi - bii * vi;
     }
 
     const double gij = yBus[rowBusIndex][columnBusIndex].real();
     const double bij = yBus[rowBusIndex][columnBusIndex].imag();
+
     const double angleDifference = angles[rowBusIndex] - angles[columnBusIndex];
 
     return vi *
@@ -435,6 +531,7 @@ std::vector<double> PowerFlowSolver::solveLinearSystem(
         if (std::abs(pivotValue) < 1e-12)
         {
             std::cout << "Greska: pivot je priblizno nula." << std::endl;
+
             return std::vector<double>(n, 0.0);
         }
 
@@ -456,7 +553,8 @@ std::vector<double> PowerFlowSolver::solveLinearSystem(
 
             for (int column = pivot; column < n; ++column)
             {
-                jacobian.values[row][column] -= factor * jacobian.values[pivot][column];
+                jacobian.values[row][column] -=
+                    factor * jacobian.values[pivot][column];
             }
 
             rightHandSide[row] -= factor * rightHandSide[pivot];
@@ -464,4 +562,25 @@ std::vector<double> PowerFlowSolver::solveLinearSystem(
     }
 
     return rightHandSide;
+}
+
+void PowerFlowSolver::applyCorrection(
+    std::vector<double>& voltages,
+    std::vector<double>& angles,
+    const StateVariableIndices& stateVariableIndices,
+    const std::vector<double>& correctionVector) const
+{
+    int correctionIndex = 0;
+
+    for (const auto busIndex : stateVariableIndices.angleBusIndices)
+    {
+        angles[busIndex] += correctionVector[correctionIndex];
+        correctionIndex++;
+    }
+
+    for (const auto busIndex : stateVariableIndices.voltageBusIndices)
+    {
+        voltages[busIndex] += correctionVector[correctionIndex];
+        correctionIndex++;
+    }
 }
