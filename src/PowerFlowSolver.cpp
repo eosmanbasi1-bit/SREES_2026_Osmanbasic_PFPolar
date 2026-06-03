@@ -193,7 +193,7 @@ PowerFlowResult PowerFlowSolver::solve(
     }
 
     std::cout << std::endl;
-    std::cout << "================ KONACNI REZULTATI ================" << std::endl;
+    std::cout << "================ KONACNI REZULTATI NAPONA ================" << std::endl;
 
     for (int i = 0; i < static_cast<int>(buses.size()); ++i)
     {
@@ -205,6 +205,30 @@ PowerFlowResult PowerFlowSolver::solve(
             << " V=" << result.voltages[i]
             << " angle(rad)=" << result.angles[i]
             << " angle(deg)=" << angleDegrees
+            << std::endl;
+    }
+
+    std::cout << std::endl;
+    std::cout << "================ KONACNE SNAGE PO CVOROVIMA ================" << std::endl;
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        const auto calculatedPower = calculatePowerAtBus(
+            i,
+            result.voltages,
+            result.angles,
+            yBus);
+
+        const auto mismatch = calculateMismatch(buses[i], calculatedPower);
+
+        std::cout << "Bus " << buses[i].id
+            << " type=" << busTypeToString(buses[i].type)
+            << " Pcalc=" << calculatedPower.p
+            << " Qcalc=" << calculatedPower.q
+            << " Pnet=" << calculateNetP(buses[i])
+            << " Qnet=" << calculateNetQ(buses[i])
+            << " dP=" << mismatch.deltaP
+            << " dQ=" << mismatch.deltaQ
             << std::endl;
     }
 
