@@ -10,8 +10,6 @@
 #include <iostream>
 #include <string>
 
-#include <dense/Matrix.h>
-
 namespace
 {
     std::string busTypeToString(BusType busType)
@@ -46,6 +44,8 @@ PowerFlowResult PowerFlowSolver::solve(
 
     const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
     const auto stateVariableIndices = buildStateVariableIndices(buses);
+
+    const int numberOfUnknowns = calculateNumberOfUnknowns(stateVariableIndices);
 
     result.voltages.reserve(buses.size());
     result.angles.reserve(buses.size());
@@ -113,24 +113,18 @@ PowerFlowResult PowerFlowSolver::solve(
                 << std::endl;
         }
 
-        const auto mismatchVector = buildMismatchVector(buses, mismatches);
+        dense::DblMatrix mismatchVector(numberOfUnknowns, 1);
 
-        result.maxMismatch = 0.0;
-
-        for (const auto& value : mismatchVector)
-        {
-            result.maxMismatch = std::max(result.maxMismatch, std::abs(value));
-        }
+        result.maxMismatch = fillMismatchVectorWithNatIdDense(
+            buses,
+            mismatches,
+            mismatchVector);
 
         result.iterations = iteration + 1;
 
         std::cout << std::endl;
-        std::cout << "Newton-Raphson mismatch vektor:" << std::endl;
-
-        for (int i = 0; i < static_cast<int>(mismatchVector.size()); ++i)
-        {
-            std::cout << "mismatch[" << i << "] = " << mismatchVector[i] << std::endl;
-        }
+        std::cout << "natID dense mismatch vektor je formiran." << std::endl;
+        mismatchVector.show(std::cout, "mismatch");
 
         std::cout << "Max mismatch = " << result.maxMismatch << std::endl;
 
@@ -145,7 +139,10 @@ PowerFlowResult PowerFlowSolver::solve(
             break;
         }
 
-        const auto jacobian = buildJacobian(
+        dense::DblMatrix jacobian(numberOfUnknowns, numberOfUnknowns);
+
+        fillJacobianWithNatIdDense(
+            jacobian,
             result.voltages,
             result.angles,
             yBus,
@@ -153,21 +150,13 @@ PowerFlowResult PowerFlowSolver::solve(
             stateVariableIndices);
 
         std::cout << std::endl;
-        std::cout << "Jacobian matrica:" << std::endl;
-
-        for (const auto& row : jacobian.values)
-        {
-            for (const auto value : row)
-            {
-                std::cout << value << " ";
-            }
-
-            std::cout << std::endl;
-        }
+        std::cout << "natID dense Jacobian je direktno formiran." << std::endl;
+        jacobian.show(std::cout, "J");
 
         const auto correctionVector = solveLinearSystemWithNatIdDense(
             jacobian,
-            mismatchVector);
+            mismatchVector,
+            numberOfUnknowns);
 
         std::cout << std::endl;
         std::cout << "Korekcioni vektor dx:" << std::endl;
@@ -310,31 +299,6 @@ PowerMismatch PowerFlowSolver::calculateMismatch(
     return mismatch;
 }
 
-std::vector<double> PowerFlowSolver::buildMismatchVector(
-    const std::vector<Bus>& buses,
-    const std::vector<PowerMismatch>& mismatches) const
-{
-    std::vector<double> mismatchVector;
-
-    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
-    {
-        if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
-        {
-            mismatchVector.push_back(mismatches[i].deltaP);
-        }
-    }
-
-    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
-    {
-        if (buses[i].type == BusType::PQ)
-        {
-            mismatchVector.push_back(mismatches[i].deltaQ);
-        }
-    }
-
-    return mismatchVector;
-}
-
 StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
     const std::vector<Bus>& buses) const
 {
@@ -359,14 +323,56 @@ StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
     return indices;
 }
 
-JacobianMatrix PowerFlowSolver::buildJacobian(
+int PowerFlowSolver::calculateNumberOfUnknowns(
+    const StateVariableIndices& stateVariableIndices) const
+{
+    return static_cast<int>(
+        stateVariableIndices.angleBusIndices.size()
+        + stateVariableIndices.voltageBusIndices.size());
+}
+
+double PowerFlowSolver::fillMismatchVectorWithNatIdDense(
+    const std::vector<Bus>& buses,
+    const std::vector<PowerMismatch>& mismatches,
+    dense::DblMatrix& mismatchVector) const
+{
+    auto mismatchManipulator = mismatchVector.getColumnManipulator();
+
+    int row = 0;
+    double maxMismatch = 0.0;
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        if (buses[i].type == BusType::PV || buses[i].type == BusType::PQ)
+        {
+            mismatchManipulator(row) = mismatches[i].deltaP;
+            maxMismatch = std::max(maxMismatch, std::abs(mismatches[i].deltaP));
+            row++;
+        }
+    }
+
+    for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+    {
+        if (buses[i].type == BusType::PQ)
+        {
+            mismatchManipulator(row) = mismatches[i].deltaQ;
+            maxMismatch = std::max(maxMismatch, std::abs(mismatches[i].deltaQ));
+            row++;
+        }
+    }
+
+    return maxMismatch;
+}
+
+void PowerFlowSolver::fillJacobianWithNatIdDense(
+    dense::DblMatrix& jacobian,
     const std::vector<double>& voltages,
     const std::vector<double>& angles,
     const YBusBuilder::ComplexMatrix& yBus,
     const std::vector<CalculatedPower>& calculatedPowers,
     const StateVariableIndices& stateVariableIndices) const
 {
-    JacobianMatrix jacobian;
+    auto jacobianManipulator = jacobian.getManipulator();
 
     const int numberOfAngleVariables =
         static_cast<int>(stateVariableIndices.angleBusIndices.size());
@@ -374,12 +380,6 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
     const int numberOfVoltageVariables =
         static_cast<int>(stateVariableIndices.voltageBusIndices.size());
 
-    const int numberOfUnknowns = numberOfAngleVariables + numberOfVoltageVariables;
-
-    jacobian.values.resize(
-        numberOfUnknowns,
-        std::vector<double>(numberOfUnknowns, 0.0));
-
     for (int row = 0; row < numberOfAngleVariables; ++row)
     {
         const int rowBusIndex = stateVariableIndices.angleBusIndices[row];
@@ -388,7 +388,7 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         {
             const int columnBusIndex = stateVariableIndices.angleBusIndices[column];
 
-            jacobian.values[row][column] = calculateHElement(
+            jacobianManipulator(row, column) = calculateHElement(
                 rowBusIndex,
                 columnBusIndex,
                 voltages,
@@ -406,7 +406,7 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         {
             const int columnBusIndex = stateVariableIndices.voltageBusIndices[column];
 
-            jacobian.values[row][numberOfAngleVariables + column] = calculateNElement(
+            jacobianManipulator(row, numberOfAngleVariables + column) = calculateNElement(
                 rowBusIndex,
                 columnBusIndex,
                 voltages,
@@ -424,26 +424,8 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         {
             const int columnBusIndex = stateVariableIndices.angleBusIndices[column];
 
-            jacobian.values[numberOfAngleVariables + row][column] = calculateMElement(
-                rowBusIndex,
-                columnBusIndex,
-                voltages,
-                angles,
-                yBus,
-                calculatedPowers);
-        }
-    }
-
-    for (int row = 0; row < numberOfVoltageVariables; ++row)
-    {
-        const int rowBusIndex = stateVariableIndices.voltageBusIndices[row];
-
-        for (int column = 0; column < numberOfVoltageVariables; ++column)
-        {
-            const int columnBusIndex = stateVariableIndices.voltageBusIndices[column];
-
-            jacobian.values[numberOfAngleVariables + row][numberOfAngleVariables + column] =
-                calculateLElement(
+            jacobianManipulator(numberOfAngleVariables + row, column) =
+                calculateMElement(
                     rowBusIndex,
                     columnBusIndex,
                     voltages,
@@ -453,7 +435,24 @@ JacobianMatrix PowerFlowSolver::buildJacobian(
         }
     }
 
-    return jacobian;
+    for (int row = 0; row < numberOfVoltageVariables; ++row)
+    {
+        const int rowBusIndex = stateVariableIndices.voltageBusIndices[row];
+
+        for (int column = 0; column < numberOfVoltageVariables; ++column)
+        {
+            const int columnBusIndex = stateVariableIndices.voltageBusIndices[column];
+
+            jacobianManipulator(numberOfAngleVariables + row, numberOfAngleVariables + column) =
+                calculateLElement(
+                    rowBusIndex,
+                    columnBusIndex,
+                    voltages,
+                    angles,
+                    yBus,
+                    calculatedPowers);
+        }
+    }
 }
 
 double PowerFlowSolver::calculateHElement(
@@ -563,51 +562,31 @@ double PowerFlowSolver::calculateLElement(
 }
 
 std::vector<double> PowerFlowSolver::solveLinearSystemWithNatIdDense(
-    const JacobianMatrix& jacobian,
-    const std::vector<double>& rightHandSide) const
+    dense::DblMatrix& jacobian,
+    dense::DblMatrix& mismatchVector,
+    int numberOfUnknowns) const
 {
-    const int n = static_cast<int>(rightHandSide.size());
-
-    dense::DblMatrix matrix(n, n);
-    dense::DblMatrix vectorB(n, 1);
-
-    auto matrixManipulator = matrix.getManipulator();
-    auto vectorManipulator = vectorB.getColumnManipulator();
-
-    for (int row = 0; row < n; ++row)
-    {
-        for (int column = 0; column < n; ++column)
-        {
-            matrixManipulator(row, column) = jacobian.values[row][column];
-        }
-
-        vectorManipulator(row) = rightHandSide[row];
-    }
-
-    std::cout << std::endl;
-    std::cout << "natID dense Jacobian je formiran." << std::endl;
-
-    bool solveOK = matrix.solve(vectorB);
+    bool solveOK = jacobian.solve(mismatchVector);
 
     if (!solveOK)
     {
         std::cout << "Greska: natID dense solver nije uspio rijesiti sistem." << std::endl;
 
-        return std::vector<double>(n, 0.0);
+        return std::vector<double>(numberOfUnknowns, 0.0);
     }
 
     std::cout << "natID dense solver je rijesio sistem J * dx = mismatch." << std::endl;
 
-    std::vector<double> solution(n, 0.0);
+    std::vector<double> correctionVector(numberOfUnknowns, 0.0);
 
-    auto solutionManipulator = vectorB.getColumnManipulator();
+    auto solutionManipulator = mismatchVector.getColumnManipulator();
 
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < numberOfUnknowns; ++i)
     {
-        solution[i] = solutionManipulator(i);
+        correctionVector[i] = solutionManipulator(i);
     }
 
-    return solution;
+    return correctionVector;
 }
 
 void PowerFlowSolver::applyCorrection(

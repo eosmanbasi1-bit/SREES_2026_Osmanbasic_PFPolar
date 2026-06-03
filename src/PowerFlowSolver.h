@@ -7,6 +7,8 @@
 #include <complex>
 #include <vector>
 
+#include <dense/Matrix.h>
+
 struct PowerFlowResult
 {
     bool converged = false;
@@ -35,11 +37,6 @@ struct StateVariableIndices
     std::vector<int> voltageBusIndices;
 };
 
-struct JacobianMatrix
-{
-    std::vector<std::vector<double>> values;
-};
-
 class PowerFlowSolver
 {
 public:
@@ -61,14 +58,19 @@ private:
         const Bus& bus,
         const CalculatedPower& calculatedPower) const;
 
-    std::vector<double> buildMismatchVector(
-        const std::vector<Bus>& buses,
-        const std::vector<PowerMismatch>& mismatches) const;
-
     StateVariableIndices buildStateVariableIndices(
         const std::vector<Bus>& buses) const;
 
-    JacobianMatrix buildJacobian(
+    int calculateNumberOfUnknowns(
+        const StateVariableIndices& stateVariableIndices) const;
+
+    double fillMismatchVectorWithNatIdDense(
+        const std::vector<Bus>& buses,
+        const std::vector<PowerMismatch>& mismatches,
+        dense::DblMatrix& mismatchVector) const;
+
+    void fillJacobianWithNatIdDense(
+        dense::DblMatrix& jacobian,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
         const YBusBuilder::ComplexMatrix& yBus,
@@ -108,8 +110,9 @@ private:
         const std::vector<CalculatedPower>& calculatedPowers) const;
 
     std::vector<double> solveLinearSystemWithNatIdDense(
-        const JacobianMatrix& jacobian,
-        const std::vector<double>& rightHandSide) const;
+        dense::DblMatrix& jacobian,
+        dense::DblMatrix& mismatchVector,
+        int numberOfUnknowns) const;
 
     void applyCorrection(
         std::vector<double>& voltages,
