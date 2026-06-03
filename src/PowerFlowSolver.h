@@ -4,6 +4,7 @@
 #include "Branch.h"
 #include "YBusBuilder.h"
 
+#include <complex>
 #include <vector>
 
 struct PowerFlowResult
@@ -115,4 +116,14 @@ private:
         std::vector<double>& angles,
         const StateVariableIndices& stateVariableIndices,
         const std::vector<double>& correctionVector) const;
+
+    std::complex<double> buildComplexVoltage(
+        double voltageMagnitude,
+        double angle) const;
+
+    void printBranchPowerFlows(
+        const std::vector<Bus>& buses,
+        const std::vector<Branch>& branches,
+        const std::vector<double>& voltages,
+        const std::vector<double>& angles) const;
 };

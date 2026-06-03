@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <iostream>
 #include <string>
 
@@ -231,6 +232,12 @@ PowerFlowResult PowerFlowSolver::solve(
             << " dQ=" << mismatch.deltaQ
             << std::endl;
     }
+
+    printBranchPowerFlows(
+        buses,
+        branches,
+        result.voltages,
+        result.angles);
 
     return result;
 }
@@ -606,5 +613,70 @@ void PowerFlowSolver::applyCorrection(
     {
         voltages[busIndex] += correctionVector[correctionIndex];
         correctionIndex++;
+    }
+}
+
+std::complex<double> PowerFlowSolver::buildComplexVoltage(
+    double voltageMagnitude,
+    double angle) const
+{
+    return std::polar(voltageMagnitude, angle);
+}
+
+void PowerFlowSolver::printBranchPowerFlows(
+    const std::vector<Bus>& buses,
+    const std::vector<Branch>& branches,
+    const std::vector<double>& voltages,
+    const std::vector<double>& angles) const
+{
+    std::cout << std::endl;
+    std::cout << "================ TOKOVI SNAGA PO GRANAMA ================" << std::endl;
+
+    for (const auto& branch : branches)
+    {
+        const int fromIndex = branch.from - 1;
+        const int toIndex = branch.to - 1;
+
+        const auto vi = buildComplexVoltage(
+            voltages[fromIndex],
+            angles[fromIndex]);
+
+        const auto vj = buildComplexVoltage(
+            voltages[toIndex],
+            angles[toIndex]);
+
+        const std::complex<double> z(branch.r, branch.x);
+        const std::complex<double> y = 1.0 / z;
+        const std::complex<double> yShunt(0.0, branch.b / 2.0);
+
+        const auto currentFromTo = (vi - vj) * y + vi * yShunt;
+        const auto currentToFrom = (vj - vi) * y + vj * yShunt;
+
+        const auto sFromTo = vi * std::conj(currentFromTo);
+        const auto sToFrom = vj * std::conj(currentToFrom);
+
+        const auto sLoss = sFromTo + sToFrom;
+
+        std::cout << std::endl;
+        std::cout << "Branch " << branch.from << " - " << branch.to << std::endl;
+
+        std::cout << "S" << branch.from << branch.to
+            << " = P" << branch.from << branch.to
+            << " + jQ" << branch.from << branch.to
+            << " = " << sFromTo.real()
+            << " + j" << sFromTo.imag()
+            << std::endl;
+
+        std::cout << "S" << branch.to << branch.from
+            << " = P" << branch.to << branch.from
+            << " + jQ" << branch.to << branch.from
+            << " = " << sToFrom.real()
+            << " + j" << sToFrom.imag()
+            << std::endl;
+
+        std::cout << "Gubici na grani " << branch.from << " - " << branch.to
+            << ": Ploss=" << sLoss.real()
+            << " Qloss=" << sLoss.imag()
+            << std::endl;
     }
 }
