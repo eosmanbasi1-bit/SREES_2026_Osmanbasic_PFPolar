@@ -107,9 +107,9 @@ private:
         const YBusBuilder::ComplexMatrix& yBus,
         const std::vector<CalculatedPower>& calculatedPowers) const;
 
-    std::vector<double> solveLinearSystem(
-        JacobianMatrix jacobian,
-        std::vector<double> rightHandSide) const;
+    std::vector<double> solveLinearSystemWithNatIdDense(
+        const JacobianMatrix& jacobian,
+        const std::vector<double>& rightHandSide) const;
 
     void applyCorrection(
         std::vector<double>& voltages,

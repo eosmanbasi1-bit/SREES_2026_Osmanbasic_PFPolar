@@ -1,15 +1,26 @@
 #include "PowerFlowSolver.h"
 
+#include "Bus.h"
+#include "Branch.h"
+#include "YBusBuilder.h"
+
 #include <algorithm>
 #include <cmath>
 #include <complex>
 #include <iostream>
 #include <string>
 
+#include <dense/Matrix.h>
+
 namespace
 {
     std::string busTypeToString(BusType busType)
     {
+        if (busType == BusType::Slack)
+        {
+            return "SLACK";
+        }
+
         if (busType == BusType::PV)
         {
             return "PV";
@@ -20,7 +31,7 @@ namespace
             return "PQ";
         }
 
-        return "SLACK";
+        return "UNKNOWN";
     }
 }
 
@@ -154,7 +165,9 @@ PowerFlowResult PowerFlowSolver::solve(
             std::cout << std::endl;
         }
 
-        const auto correctionVector = solveLinearSystem(jacobian, mismatchVector);
+        const auto correctionVector = solveLinearSystemWithNatIdDense(
+            jacobian,
+            mismatchVector);
 
         std::cout << std::endl;
         std::cout << "Korekcioni vektor dx:" << std::endl;
@@ -549,50 +562,52 @@ double PowerFlowSolver::calculateLElement(
         (gij * std::sin(angleDifference) - bij * std::cos(angleDifference));
 }
 
-std::vector<double> PowerFlowSolver::solveLinearSystem(
-    JacobianMatrix jacobian,
-    std::vector<double> rightHandSide) const
+std::vector<double> PowerFlowSolver::solveLinearSystemWithNatIdDense(
+    const JacobianMatrix& jacobian,
+    const std::vector<double>& rightHandSide) const
 {
     const int n = static_cast<int>(rightHandSide.size());
 
-    for (int pivot = 0; pivot < n; ++pivot)
+    dense::DblMatrix matrix(n, n);
+    dense::DblMatrix vectorB(n, 1);
+
+    auto matrixManipulator = matrix.getManipulator();
+    auto vectorManipulator = vectorB.getColumnManipulator();
+
+    for (int row = 0; row < n; ++row)
     {
-        const double pivotValue = jacobian.values[pivot][pivot];
-
-        if (std::abs(pivotValue) < 1e-12)
+        for (int column = 0; column < n; ++column)
         {
-            std::cout << "Greska: pivot je priblizno nula." << std::endl;
-
-            return std::vector<double>(n, 0.0);
+            matrixManipulator(row, column) = jacobian.values[row][column];
         }
 
-        for (int column = pivot; column < n; ++column)
-        {
-            jacobian.values[pivot][column] /= pivotValue;
-        }
-
-        rightHandSide[pivot] /= pivotValue;
-
-        for (int row = 0; row < n; ++row)
-        {
-            if (row == pivot)
-            {
-                continue;
-            }
-
-            const double factor = jacobian.values[row][pivot];
-
-            for (int column = pivot; column < n; ++column)
-            {
-                jacobian.values[row][column] -=
-                    factor * jacobian.values[pivot][column];
-            }
-
-            rightHandSide[row] -= factor * rightHandSide[pivot];
-        }
+        vectorManipulator(row) = rightHandSide[row];
     }
 
-    return rightHandSide;
+    std::cout << std::endl;
+    std::cout << "natID dense Jacobian je formiran." << std::endl;
+
+    bool solveOK = matrix.solve(vectorB);
+
+    if (!solveOK)
+    {
+        std::cout << "Greska: natID dense solver nije uspio rijesiti sistem." << std::endl;
+
+        return std::vector<double>(n, 0.0);
+    }
+
+    std::cout << "natID dense solver je rijesio sistem J * dx = mismatch." << std::endl;
+
+    std::vector<double> solution(n, 0.0);
+
+    auto solutionManipulator = vectorB.getColumnManipulator();
+
+    for (int i = 0; i < n; ++i)
+    {
+        solution[i] = solutionManipulator(i);
+    }
+
+    return solution;
 }
 
 void PowerFlowSolver::applyCorrection(
