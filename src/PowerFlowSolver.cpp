@@ -41,6 +41,7 @@ PowerFlowResult PowerFlowSolver::solve(
 
     const int maxIterations = 20;
     const double tolerance = 1e-6;
+    const bool showDetails = false;
 
     const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
     const auto stateVariableIndices = buildStateVariableIndices(buses);
@@ -85,10 +86,6 @@ PowerFlowResult PowerFlowSolver::solve(
         std::vector<CalculatedPower> calculatedPowers;
         calculatedPowers.reserve(buses.size());
 
-        std::cout << std::endl;
-        std::cout << "Iteracija " << iteration + 1 << std::endl;
-        std::cout << "Izracunate snage po cvorovima:" << std::endl;
-
         for (int i = 0; i < static_cast<int>(buses.size()); ++i)
         {
             const auto calculatedPower = calculatePowerAtBus(
@@ -102,15 +99,18 @@ PowerFlowResult PowerFlowSolver::solve(
             const auto mismatch = calculateMismatch(buses[i], calculatedPower);
             mismatches.push_back(mismatch);
 
-            std::cout << "Bus " << buses[i].id
-                << " type=" << busTypeToString(buses[i].type)
-                << " Pcalc=" << calculatedPower.p
-                << " Qcalc=" << calculatedPower.q
-                << " Pnet=" << calculateNetP(buses[i])
-                << " Qnet=" << calculateNetQ(buses[i])
-                << " dP=" << mismatch.deltaP
-                << " dQ=" << mismatch.deltaQ
-                << std::endl;
+            if (showDetails)
+            {
+                std::cout << "Bus " << buses[i].id
+                    << " type=" << busTypeToString(buses[i].type)
+                    << " Pcalc=" << calculatedPower.p
+                    << " Qcalc=" << calculatedPower.q
+                    << " Pnet=" << calculateNetP(buses[i])
+                    << " Qnet=" << calculateNetQ(buses[i])
+                    << " dP=" << mismatch.deltaP
+                    << " dQ=" << mismatch.deltaQ
+                    << std::endl;
+            }
         }
 
         dense::DblMatrix mismatchVector(numberOfUnknowns, 1);
@@ -122,11 +122,16 @@ PowerFlowResult PowerFlowSolver::solve(
 
         result.iterations = iteration + 1;
 
-        std::cout << std::endl;
-        std::cout << "natID dense mismatch vektor je formiran." << std::endl;
-        mismatchVector.show(std::cout, "mismatch");
+        if (showDetails)
+        {
+            std::cout << std::endl;
+            std::cout << "natID dense mismatch vektor je formiran." << std::endl;
+            mismatchVector.show(std::cout, "mismatch");
+        }
 
-        std::cout << "Max mismatch = " << result.maxMismatch << std::endl;
+        std::cout << "Iteracija " << iteration + 1
+            << ": Max mismatch = " << result.maxMismatch
+            << std::endl;
 
         if (result.maxMismatch < tolerance)
         {
@@ -149,21 +154,31 @@ PowerFlowResult PowerFlowSolver::solve(
             calculatedPowers,
             stateVariableIndices);
 
-        std::cout << std::endl;
-        std::cout << "natID dense Jacobian je direktno formiran." << std::endl;
-        jacobian.show(std::cout, "J");
+        if (showDetails)
+        {
+            std::cout << std::endl;
+            std::cout << "natID dense Jacobian je direktno formiran." << std::endl;
+            jacobian.show(std::cout, "J");
+        }
+        else
+        {
+            std::cout << "natID dense Jacobian je direktno formiran." << std::endl;
+        }
 
         const auto correctionVector = solveLinearSystemWithNatIdDense(
             jacobian,
             mismatchVector,
             numberOfUnknowns);
 
-        std::cout << std::endl;
-        std::cout << "Korekcioni vektor dx:" << std::endl;
-
-        for (int i = 0; i < static_cast<int>(correctionVector.size()); ++i)
+        if (showDetails)
         {
-            std::cout << "dx[" << i << "] = " << correctionVector[i] << std::endl;
+            std::cout << std::endl;
+            std::cout << "Korekcioni vektor dx:" << std::endl;
+
+            for (int i = 0; i < static_cast<int>(correctionVector.size()); ++i)
+            {
+                std::cout << "dx[" << i << "] = " << correctionVector[i] << std::endl;
+            }
         }
 
         applyCorrection(
@@ -172,20 +187,23 @@ PowerFlowResult PowerFlowSolver::solve(
             stateVariableIndices,
             correctionVector);
 
-        std::cout << std::endl;
-        std::cout << "Novo stanje nakon korekcije:" << std::endl;
-
-        for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+        if (showDetails)
         {
-            const double angleDegrees =
-                result.angles[i] * 180.0 / 3.14159265358979323846;
+            std::cout << std::endl;
+            std::cout << "Novo stanje nakon korekcije:" << std::endl;
 
-            std::cout << "Bus " << buses[i].id
-                << " type=" << busTypeToString(buses[i].type)
-                << " V=" << result.voltages[i]
-                << " angle(rad)=" << result.angles[i]
-                << " angle(deg)=" << angleDegrees
-                << std::endl;
+            for (int i = 0; i < static_cast<int>(buses.size()); ++i)
+            {
+                const double angleDegrees =
+                    result.angles[i] * 180.0 / 3.14159265358979323846;
+
+                std::cout << "Bus " << buses[i].id
+                    << " type=" << busTypeToString(buses[i].type)
+                    << " V=" << result.voltages[i]
+                    << " angle(rad)=" << result.angles[i]
+                    << " angle(deg)=" << angleDegrees
+                    << std::endl;
+            }
         }
     }
 
