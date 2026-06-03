@@ -1,87 +1,93 @@
 #include "YBusBuilder.h"
-#include <sparse/ISolver.h>
+
+#include <cmath>
+#include <complex>
 #include <iostream>
+
+#include <sparse/ISolver.h>
+#include <sparse/Format.h>
+
 YBusBuilder::ComplexMatrix YBusBuilder::buildDenseYBus(
     const std::vector<Bus>& buses,
     const std::vector<Branch>& branches)
 {
-    const int n = static_cast<int>(buses.size());
+    const int numberOfBuses = static_cast<int>(buses.size());
 
     ComplexMatrix yBus(
-        n,
-        std::vector<Complex>(n, Complex(0.0, 0.0)));
+        numberOfBuses,
+        std::vector<Complex>(numberOfBuses, Complex(0.0, 0.0)));
 
     for (const auto& branch : branches)
     {
         const int fromIndex = branch.from - 1;
         const int toIndex = branch.to - 1;
 
-        const Complex z(branch.r, branch.x);
-        const Complex y = Complex(1.0, 0.0) / z;
-        const Complex yShunt(0.0, branch.b / 2.0);
+        const Complex impedance(branch.r, branch.x);
+        const Complex admittance = 1.0 / impedance;
+        const Complex shuntAdmittance(0.0, branch.b / 2.0);
 
-        yBus[fromIndex][fromIndex] += y + yShunt;
-        yBus[toIndex][toIndex] += y + yShunt;
+        yBus[fromIndex][fromIndex] += admittance + shuntAdmittance;
+        yBus[toIndex][toIndex] += admittance + shuntAdmittance;
 
-        yBus[fromIndex][toIndex] -= y;
-        yBus[toIndex][fromIndex] -= y;
+        yBus[fromIndex][toIndex] -= admittance;
+        yBus[toIndex][fromIndex] -= admittance;
     }
 
     return yBus;
 }
-void YBusBuilder::buildNatIDSparseYBus(
-    const std::vector<Bus>& buses,
-    const std::vector<Branch>& branches)
+
+void YBusBuilder::createNatIdSparseYBus(
+    const ComplexMatrix& yBus)
 {
-    const int n = static_cast<int>(buses.size());
+    const int numberOfBuses = static_cast<int>(yBus.size());
+    const int numberOfNonZeroElements = countNonZeroElements(yBus);
 
-    // Procjena broja nenultih elemenata:
-    // za svaku granu imamo 4 upisa: Yii, Yjj, Yij, Yji
-    const int estimatedNonZeros = static_cast<int>(branches.size()) * 4 + n;
-
-    sparse::CmplxSolverReleaser pSolver(
+    sparse::CmplxSolverReleaser sparseYBus(
         sparse::createCmplxSolver(
-            n,
-            estimatedNonZeros,
+            numberOfBuses,
+            numberOfNonZeroElements,
             sparse::Symmetry::NonSymmetric,
-            sparse::SolverType::LU));
+            sparse::SolverType::LU,
+            sparse::Pivoting::DiagonalMultiPass));
 
     td::cmplx zeroValue(0.0, 0.0);
-    pSolver->populateDiagonals(zeroValue);
+    sparseYBus->populateDiagonals(zeroValue);
 
-    for (const auto& branch : branches)
+    for (int row = 0; row < numberOfBuses; ++row)
     {
-        const int fromIndex = branch.from - 1;
-        const int toIndex = branch.to - 1;
+        for (int column = 0; column < numberOfBuses; ++column)
+        {
+            const Complex value = yBus[row][column];
 
-        const Complex z(branch.r, branch.x);
-        const Complex y = Complex(1.0, 0.0) / z;
-        const Complex yShunt(0.0, branch.b / 2.0);
-
-        const Complex diagonalValue = y + yShunt;
-        const Complex offDiagonalValue = -y;
-
-        pSolver->addTriple(
-            fromIndex,
-            fromIndex,
-            td::cmplx(diagonalValue.real(), diagonalValue.imag()));
-
-        pSolver->addTriple(
-            toIndex,
-            toIndex,
-            td::cmplx(diagonalValue.real(), diagonalValue.imag()));
-
-        pSolver->addTriple(
-            fromIndex,
-            toIndex,
-            td::cmplx(offDiagonalValue.real(), offDiagonalValue.imag()));
-
-        pSolver->addTriple(
-            toIndex,
-            fromIndex,
-            td::cmplx(offDiagonalValue.real(), offDiagonalValue.imag()));
+            if (std::abs(value) > 1e-12)
+            {
+                sparseYBus->addTriple(row, column, value);
+            }
+        }
     }
 
     std::cout << std::endl;
-    std::cout << "natID sparse Ybus je formiran." << std::endl;
+    std::cout << "natID sparse Ybus je stvarno popunjen." << std::endl;
+    std::cout << "Broj cvorova u sparse Ybus: " << numberOfBuses << std::endl;
+    std::cout << "Broj nenultih elemenata u sparse Ybus: "
+        << numberOfNonZeroElements << std::endl;
+}
+
+int YBusBuilder::countNonZeroElements(
+    const ComplexMatrix& matrix)
+{
+    int numberOfNonZeroElements = 0;
+
+    for (int row = 0; row < static_cast<int>(matrix.size()); ++row)
+    {
+        for (int column = 0; column < static_cast<int>(matrix[row].size()); ++column)
+        {
+            if (std::abs(matrix[row][column]) > 1e-12)
+            {
+                numberOfNonZeroElements++;
+            }
+        }
+    }
+
+    return numberOfNonZeroElements;
 }

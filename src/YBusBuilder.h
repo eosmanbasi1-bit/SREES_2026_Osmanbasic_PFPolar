@@ -16,7 +16,10 @@ public:
         const std::vector<Bus>& buses,
         const std::vector<Branch>& branches);
 
-    static void buildNatIDSparseYBus(
-        const std::vector<Bus>& buses,
-        const std::vector<Branch>& branches);
+    static void createNatIdSparseYBus(
+        const ComplexMatrix& yBus);
+
+private:
+    static int countNonZeroElements(
+        const ComplexMatrix& matrix);
 };
