@@ -6,6 +6,7 @@
 
 #include <complex>
 #include <iostream>
+#include <string>
 #include <vector>
 
 #include <sparse/ISolver.h>
@@ -83,7 +84,8 @@ namespace
         std::cout << std::endl;
         std::cout << "natID sparse Ybus je stvarno popunjen." << std::endl;
         std::cout << "Broj cvorova u sparse Ybus: " << numberOfBuses << std::endl;
-        std::cout << "Broj nenultih elemenata u sparse Ybus: " << numberOfNonZeroElements << std::endl;
+        std::cout << "Broj nenultih elemenata u sparse Ybus: "
+            << numberOfNonZeroElements << std::endl;
     }
 }
 
@@ -150,6 +152,15 @@ int main()
     std::cout << "Converged: " << result.converged << std::endl;
     std::cout << "Iterations: " << result.iterations << std::endl;
     std::cout << "Max mismatch: " << result.maxMismatch << std::endl;
+
+    std::cout << std::endl;
+    std::cout << "Rezultati spremljeni u PowerFlowResult:" << std::endl;
+    std::cout << "Broj sacuvanih napona: " << result.voltages.size() << std::endl;
+    std::cout << "Broj sacuvanih uglova: " << result.angles.size() << std::endl;
+    std::cout << "Broj sacuvanih rezultata po cvorovima: "
+        << result.busPowers.size() << std::endl;
+    std::cout << "Broj sacuvanih tokova po granama: "
+        << result.branchFlows.size() << std::endl;
 
     return 0;
 }
