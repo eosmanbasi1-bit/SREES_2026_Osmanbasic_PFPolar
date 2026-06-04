@@ -50,12 +50,35 @@ protected:
             td::String infoText;
 
             infoText.format(
-                "Converged: %d\nIterations: %d\nMax mismatch: %.12g\n\nSaved bus results: %d\nSaved branch flows: %d",
+                "Converged: %d\nIterations: %d\nMax mismatch: %.12g\n\n",
                 result.converged ? 1 : 0,
                 result.iterations,
-                result.maxMismatch,
+                result.maxMismatch);
+
+            infoText += "Final voltages:\n";
+
+            for (int i = 0; i < static_cast<int>(result.voltages.size()); ++i)
+            {
+                const double angleDegrees =
+                    result.angles[i] * 180.0 / 3.14159265358979323846;
+
+                td::String line;
+                line.format(
+                    "Bus %d: V = %.6f pu, angle = %.6f deg\n",
+                    i + 1,
+                    result.voltages[i],
+                    angleDegrees);
+
+                infoText += line;
+            }
+
+            td::String savedInfo;
+            savedInfo.format(
+                "\nSaved bus results: %d\nSaved branch flows: %d",
                 static_cast<int>(result.busPowers.size()),
                 static_cast<int>(result.branchFlows.size()));
+
+            infoText += savedInfo;
 
             showAlert(msgText, infoText);
 
