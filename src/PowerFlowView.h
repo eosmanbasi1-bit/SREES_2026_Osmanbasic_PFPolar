@@ -72,6 +72,35 @@ protected:
                 infoText += line;
             }
 
+            infoText += "\nBranch power flows:\n";
+
+            for (const auto& branchFlow : result.branchFlows)
+            {
+                td::String line;
+
+                line.format(
+                    "%d-%d: Pij = %.6f, Qij = %.6f, Pji = %.6f, Qji = %.6f\n",
+                    branchFlow.from,
+                    branchFlow.to,
+                    branchFlow.pFromTo,
+                    branchFlow.qFromTo,
+                    branchFlow.pToFrom,
+                    branchFlow.qToFrom);
+
+                infoText += line;
+
+                td::String lossLine;
+
+                lossLine.format(
+                    "Loss %d-%d: Ploss = %.6f, Qloss = %.6f\n",
+                    branchFlow.from,
+                    branchFlow.to,
+                    branchFlow.pLoss,
+                    branchFlow.qLoss);
+
+                infoText += lossLine;
+            }
+
             td::String savedInfo;
             savedInfo.format(
                 "\nSaved bus results: %d\nSaved branch flows: %d",
