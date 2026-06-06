@@ -1,2 +1,40 @@
+# Build folders
+out/
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Visual Studio / CMake generated files
 .vs/
-src/out/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# Executables and binaries
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.obj
+*.exp
+
+# natID RAMDisk/output
+natID.RAMDisk/
+Debug/
+Release/
+x64-Debug/
+x64-Release/
+
+# Temporary files
+*.tmp
+*.log
+*.user
+*.suo
+
+# OS files
+.DS_Store
+Thumbs.db
