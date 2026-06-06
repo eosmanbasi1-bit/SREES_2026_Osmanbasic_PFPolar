@@ -9,6 +9,7 @@
 #include <gui/VerticalLayout.h>
 #include <gui/Label.h>
 #include <gui/Button.h>
+#include <gui/TextEdit.h>
 
 #include <td/String.h>
 
@@ -18,6 +19,8 @@ protected:
     gui::Label _titleLabel;
     gui::Label _descriptionLabel;
     gui::Button _runButton;
+    gui::Label _resultsLabel;
+    gui::TextEdit _resultsTextEdit;
     gui::VerticalLayout _layout;
 
 public:
@@ -25,12 +28,16 @@ public:
         : _titleLabel("SREES 2026 - Power Flow in Polar Coordinates")
         , _descriptionLabel("Klikni dugme za pokretanje Newton-Raphson proracuna.")
         , _runButton("Run Power Flow")
+        , _resultsLabel("Rezultati proracuna:")
         , _layout(8)
     {
         _layout.append(_titleLabel, td::HAlignment::Center);
         _layout.append(_descriptionLabel, td::HAlignment::Center);
-        _layout.appendSpace(20);
+        _layout.appendSpace(15);
         _layout.append(_runButton, td::HAlignment::Center);
+        _layout.appendSpace(15);
+        _layout.append(_resultsLabel, td::HAlignment::Left);
+        _layout.append(_resultsTextEdit);
 
         setLayout(&_layout);
     }
@@ -46,16 +53,15 @@ protected:
             PowerFlowSolver solver;
             const auto result = solver.solve(buses, branches);
 
-            td::String msgText("Power flow result");
-            td::String infoText;
+            td::String resultText;
 
-            infoText.format(
-                "Converged: %d\nIterations: %d\nMax mismatch: %.12g\n\n",
+            resultText.format(
+                "Power flow result\n\nConverged: %d\nIterations: %d\nMax mismatch: %.12g\n\n",
                 result.converged ? 1 : 0,
                 result.iterations,
                 result.maxMismatch);
 
-            infoText += "Final voltages:\n";
+            resultText += "Final voltages:\n";
 
             for (int i = 0; i < static_cast<int>(result.voltages.size()); ++i)
             {
@@ -69,10 +75,10 @@ protected:
                     result.voltages[i],
                     angleDegrees);
 
-                infoText += line;
+                resultText += line;
             }
 
-            infoText += "\nBranch power flows:\n";
+            resultText += "\nBranch power flows:\n";
 
             for (const auto& branchFlow : result.branchFlows)
             {
@@ -87,7 +93,7 @@ protected:
                     branchFlow.pToFrom,
                     branchFlow.qToFrom);
 
-                infoText += line;
+                resultText += line;
 
                 td::String lossLine;
 
@@ -98,7 +104,7 @@ protected:
                     branchFlow.pLoss,
                     branchFlow.qLoss);
 
-                infoText += lossLine;
+                resultText += lossLine;
             }
 
             td::String savedInfo;
@@ -107,9 +113,9 @@ protected:
                 static_cast<int>(result.busPowers.size()),
                 static_cast<int>(result.branchFlows.size()));
 
-            infoText += savedInfo;
+            resultText += savedInfo;
 
-            showAlert(msgText, infoText);
+            _resultsTextEdit.setText(resultText);
 
             return true;
         }
