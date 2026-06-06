@@ -43,6 +43,26 @@ public:
     }
 
 protected:
+    const char* busTypeToString(BusType busType) const
+    {
+        if (busType == BusType::Slack)
+        {
+            return "SLACK";
+        }
+
+        if (busType == BusType::PV)
+        {
+            return "PV";
+        }
+
+        if (busType == BusType::PQ)
+        {
+            return "PQ";
+        }
+
+        return "UNKNOWN";
+    }
+
     bool onClick(gui::Button* pBtn) override
     {
         if (pBtn == &_runButton)
@@ -55,11 +75,49 @@ protected:
 
             td::String resultText;
 
-            resultText.format(
-                "Power flow result\n\nConverged: %d\nIterations: %d\nMax mismatch: %.12g\n\n",
+            resultText += "INPUT BUSES\n";
+
+            for (const auto& bus : buses)
+            {
+                td::String line;
+                line.format(
+                    "Bus %d: type=%s, V=%.6f pu, angle=%.6f rad, Pg=%.6f, Qg=%.6f, Pl=%.6f, Ql=%.6f\n",
+                    bus.id,
+                    busTypeToString(bus.type),
+                    bus.voltage,
+                    bus.angle,
+                    bus.pg,
+                    bus.qg,
+                    bus.pl,
+                    bus.ql);
+
+                resultText += line;
+            }
+
+            resultText += "\nINPUT BRANCHES\n";
+
+            for (const auto& branch : branches)
+            {
+                td::String line;
+                line.format(
+                    "Branch %d-%d: R=%.6f, X=%.6f, B=%.6f\n",
+                    branch.from,
+                    branch.to,
+                    branch.r,
+                    branch.x,
+                    branch.b);
+
+                resultText += line;
+            }
+
+            td::String summaryText;
+            summaryText.format(
+                "\nPOWER FLOW RESULT\n\nConverged: %d\nIterations: %d\nMax mismatch: %.12g\n\n",
                 result.converged ? 1 : 0,
                 result.iterations,
                 result.maxMismatch);
+
+            resultText += summaryText;
 
             resultText += "Final voltages:\n";
 
