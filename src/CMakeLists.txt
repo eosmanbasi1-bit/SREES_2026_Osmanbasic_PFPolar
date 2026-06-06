@@ -36,6 +36,10 @@ add_executable(${SOLUTION_NAME}
     ${PROJECT_INC_GUI}
 )
 
+target_compile_definitions(${SOLUTION_NAME}
+    PRIVATE PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
 source_group("inc" FILES ${PROJECT_HEADERS})
 source_group("src" FILES ${PROJECT_SOURCES})
 source_group("inc\\td" FILES ${PROJECT_INC_TD})
@@ -54,12 +58,26 @@ setIDEPropertiesForGUIExecutable(${SOLUTION_NAME} ${CMAKE_CURRENT_LIST_DIR})
 
 setPlatformDLLPath(${SOLUTION_NAME})
 
+# Copy input data folder next to executable.
 add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_CURRENT_SOURCE_DIR}/data
             $<TARGET_FILE_DIR:${SOLUTION_NAME}>/data
 )
 
+# Create and copy res folder next to executable.
+add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+            $<TARGET_FILE_DIR:${SOLUTION_NAME}>/res
+)
+
+add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_CURRENT_SOURCE_DIR}/res
+            $<TARGET_FILE_DIR:${SOLUTION_NAME}>/res
+)
+
+# Copy required natID DLL files next to executable.
 add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${NATID_SDK_ROOT}/bin/Matrix.dll
@@ -83,6 +101,7 @@ add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
             ${NATID_SDK_ROOT}/bin/natGUID.dll
             $<TARGET_FILE_DIR:${SOLUTION_NAME}>/natGUID.dll
 )
+
 add_custom_command(TARGET ${SOLUTION_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${NATID_SDK_ROOT}/bin/GTK

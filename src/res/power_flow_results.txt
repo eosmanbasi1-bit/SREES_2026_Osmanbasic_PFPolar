@@ -1,0 +1,142 @@
+SREES 2026 - POWER FLOW IN POLAR COORDINATES
+Project: SREES_2026_Osmanbasic_PFPolar
+Method: Newton-Raphson
+State variables: voltage angles and voltage magnitudes
+Input files: data/bus.txt and data/branch.txt
+Input data are changed by editing the text files, not by changing the C++ source code.
+
+============================================================
+
+MATRIX IMPLEMENTATION
+
+This project uses natID matrix structures in the numerical part of the algorithm.
+
+Used matrices and vectors:
+  Ybus matrix             -> natID sparse complex matrix is created in YBusBuilder
+  Jacobian matrix J       -> natID dense::DblMatrix
+  Mismatch vector         -> natID dense::DblMatrix
+  Correction vector dx    -> natID dense::DblMatrix
+  Linear system solution  -> natID dense solver, equation J * dx = mismatch
+
+Ordinary C++ containers are used only for non-matrix data such as buses, branches and result lists.
+
+============================================================
+
+NETWORK TOPOLOGY
+
+Buses:
+  Bus 1 [SLACK]
+  Bus 2 [PV]
+  Bus 3 [PQ]
+
+Branches:
+  Bus 1  <---->  Bus 2     R = 0.020000, X = 0.060000, B = 0.030000
+  Bus 1  <---->  Bus 3     R = 0.080000, X = 0.240000, B = 0.025000
+  Bus 2  <---->  Bus 3     R = 0.060000, X = 0.180000, B = 0.020000
+
+Connection list:
+  Bus 1 is connected to: Bus 2  Bus 3  
+  Bus 2 is connected to: Bus 1  Bus 3  
+  Bus 3 is connected to: Bus 1  Bus 2  
+
+This topology is generated automatically from data/branch.txt.
+
+============================================================
+
+INPUT BUSES
+
+Bus   Type     V [pu]       Angle [rad]      Pg          Qg          Pl          Ql
+----------------------------------------------------------------------------------
+1     SLACK    1.060000     0.000000         0.000000    0.000000    0.000000    0.000000   
+2     PV       1.040000     0.000000         0.500000    0.000000    0.200000    0.100000   
+3     PQ       1.000000     0.000000         0.000000    0.000000    0.600000    0.300000   
+
+============================================================
+
+INPUT BRANCHES
+
+From   To     R             X             B
+------------------------------------------------
+1      2      0.020000      0.060000      0.030000     
+1      3      0.080000      0.240000      0.025000     
+2      3      0.060000      0.180000      0.020000     
+
+============================================================
+
+YBUS MATRIX
+
+The following printed matrix represents the admittance values used in the calculation.
+A natID sparse complex Ybus matrix is also formed in YBusBuilder.
+
+Row 1:
+  Y(1,1) = 6.250000 -18.722500j
+  Y(1,2) = -5.000000 +15.000000j
+  Y(1,3) = -1.250000 +3.750000j
+
+Row 2:
+  Y(2,1) = -5.000000 +15.000000j
+  Y(2,2) = 6.666667 -19.975000j
+  Y(2,3) = -1.666667 +5.000000j
+
+Row 3:
+  Y(3,1) = -1.250000 +3.750000j
+  Y(3,2) = -1.666667 +5.000000j
+  Y(3,3) = 2.916667 -8.727500j
+
+
+============================================================
+
+POWER FLOW RESULT
+
+Converged: 1
+Iterations: 4
+Max mismatch: 3.45689588066e-11
+
+============================================================
+
+FINAL BUS VOLTAGES
+
+Bus   V [pu]        Angle [deg]
+--------------------------------
+1     1.060000      0.000000     
+2     1.040000      0.213828     
+3     0.998045      -2.737724    
+
+============================================================
+
+CALCULATED BUS POWERS
+
+Bus   Type     Pcalc        Qcalc        Pnet         Qnet         dP           dQ
+--------------------------------------------------------------------------------------
+1     SLACK    0.317417     0.495422     0.000000     0.000000     -0.317417    -0.495422   
+2     PV       0.300000     -0.223523    0.300000     -0.100000    1.5305e-12   0.123523    
+3     PQ       -0.600000    -0.300000    -0.600000    -0.300000    -1.69792e-11 -3.4569e-11 
+
+Meaning:
+  Pcalc, Qcalc -> calculated active and reactive power injection at each bus
+  Pnet, Qnet   -> specified net power, calculated as generation minus load
+  dP, dQ       -> final mismatch values after Newton-Raphson convergence
+
+Note:
+  SLACK bus P and Q are not specified equations, so its dP and dQ are not used for convergence.
+  PV bus Q is not a specified equation, so its dQ is not used for convergence.
+
+============================================================
+
+BRANCH POWER FLOWS
+
+Branch      Pij          Qij          Pji          Qji          Ploss        Qloss
+--------------------------------------------------------------------------------
+1-2        0.044326     0.321832     -0.042249    -0.348680    0.002077     -0.026848   
+1-3        0.273091     0.173590     -0.265274    -0.176636    0.007817     -0.003046   
+2-3        0.342249     0.125157     -0.334726    -0.123364    0.007523     0.001794    
+
+============================================================
+
+SUMMARY
+
+Saved bus results: 3
+Saved branch flows: 3
+
+============================================================
+
