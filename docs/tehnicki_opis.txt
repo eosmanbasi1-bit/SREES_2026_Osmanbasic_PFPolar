@@ -1,0 +1,69 @@
+SREES 2026 - Power Flow in Polar Coordinates
+
+Naziv projekta:
+SREES_2026_Osmanbasic_PFPolar
+
+Tema projekta je implementacija proračuna tokova snaga u polarnim koordinatama korištenjem Newton-Raphson metode.
+
+Projekat je implementiran u C++ jeziku i konfigurisan pomoću CMake sistema. Ulazni podaci mreže se čitaju iz tekstualnih fajlova bus.txt i branch.txt. Program podržava osnovne tipove čvorova u elektroenergetskom sistemu: SLACK, PV i PQ čvor.
+
+Struktura projekta:
+- docs: dokumentacija projekta
+- src: C++ izvorni kod, CMake konfiguracija i ulazni podaci
+- presentation: materijali za završnu prezentaciju
+
+U folderu src nalaze se osnovne klase:
+- Bus.h: opis čvora elektroenergetskog sistema
+- Branch.h: opis grane/prenosne linije
+- DataReader.h/.cpp: čitanje ulaznih podataka iz fajlova
+- YBusBuilder.h/.cpp: formiranje Ybus matrice
+- PowerFlowSolver.h/.cpp: Newton-Raphson solver u polarnim koordinatama
+- PowerFlowApplication.h: natID GUI aplikacija
+- PowerFlowMainWindow.h: glavni GUI prozor
+- PowerFlowView.h: GUI prikaz ulaznih podataka i rezultata
+
+Proračun koristi polarne koordinate, odnosno stanje sistema se opisuje preko amplituda napona V i uglova delta. Za SLACK čvor napon i ugao su poznati i ne ulaze u vektor nepoznatih. Za PV čvor nepoznat je ugao delta, dok je amplituda napona zadata. Za PQ čvor nepoznati su i ugao delta i amplituda napona V.
+
+Za testnu mrežu sa 3 čvora nepoznate promjenljive stanja su:
+- delta za Bus 2
+- delta za Bus 3
+- V za Bus 3
+
+Newton-Raphson mismatch vektor se formira po pravilima:
+- SLACK čvor ne ulazi u mismatch vektor
+- PV čvor ulazi samo sa dP
+- PQ čvor ulazi sa dP i dQ
+
+Za testnu mrežu mismatch vektor ima oblik:
+[dP2, dP3, dQ3]
+
+Jacobian matrica se formira u polarnim koordinatama i sastoji se od blokova:
+- H = dP/dDelta
+- N = dP/dV
+- M = dQ/dDelta
+- L = dQ/dV
+
+U projektu se koriste profesorove natID biblioteke:
+- natID sparse matrica za Ybus
+- natID dense matrica za Jacobian
+- natID dense matrica za mismatch vektor
+- natID dense solver za rješavanje sistema J * dx = mismatch
+- natID GUI za grafički prikaz rezultata
+
+Program nakon proračuna prikazuje:
+- učitane čvorove
+- učitane grane
+- Ybus matricu
+- informaciju o konvergenciji
+- broj Newton-Raphson iteracija
+- maksimalni mismatch
+- konačne napone po čvorovima
+- tokove snaga po granama
+- gubitke po granama
+
+Za zadatu testnu mrežu Newton-Raphson metoda konvergira u 4 iteracije. Konačni rezultati napona su:
+- Bus 1: V = 1.060000 pu, angle = 0.000000 deg
+- Bus 2: V = 1.040000 pu, angle = 0.213828 deg
+- Bus 3: V = 0.998045 pu, angle = -2.737724 deg
+
+GUI aplikacija je napravljena pomoću natID GUI biblioteke. U GUI prozoru postoji dugme Run Power Flow koje pokreće proračun i prikazuje rezultate direktno u tekstualnom polju.
