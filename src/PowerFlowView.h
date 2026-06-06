@@ -3,6 +3,7 @@
 #include "Bus.h"
 #include "Branch.h"
 #include "DataReader.h"
+#include "YBusBuilder.h"
 #include "PowerFlowSolver.h"
 
 #include <gui/View.h>
@@ -70,6 +71,8 @@ protected:
             const auto buses = DataReader::readBuses("data/bus.txt");
             const auto branches = DataReader::readBranches("data/branch.txt");
 
+            const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
+
             PowerFlowSolver solver;
             const auto result = solver.solve(buses, branches);
 
@@ -108,6 +111,28 @@ protected:
                     branch.b);
 
                 resultText += line;
+            }
+
+            resultText += "\nYBUS MATRIX\n";
+
+            for (int i = 0; i < static_cast<int>(yBus.size()); ++i)
+            {
+                td::String rowText;
+                rowText.format("Row %d: ", i + 1);
+                resultText += rowText;
+
+                for (int j = 0; j < static_cast<int>(yBus[i].size()); ++j)
+                {
+                    td::String valueText;
+                    valueText.format(
+                        "(%.6f, %.6f) ",
+                        yBus[i][j].real(),
+                        yBus[i][j].imag());
+
+                    resultText += valueText;
+                }
+
+                resultText += "\n";
             }
 
             td::String summaryText;
