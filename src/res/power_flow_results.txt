@@ -1,70 +1,106 @@
-SREES 2026 - POWER FLOW IN POLAR COORDINATES
-Project: SREES_2026_Osmanbasic_PFPolar
-Method: Newton-Raphson
-State variables: voltage angles and voltage magnitudes
-Input files: data/bus.txt and data/branch.txt
-Input data are changed by editing the text files, not by changing the C++ source code.
+KONFIGURACIJA PRORACUNA
+
+Ove vrijednosti mozes promijeniti prije sljedeceg pokretanja proracuna.
+Pazi da ostavis isti format: KLJUC=vrijednost
+
+BUS_FILE=data/bus.txt
+BRANCH_FILE=data/branch.txt
+AUTO_OPEN_CANVAS=DA
+SAVE_SVG=DA
 
 ============================================================
 
-MATRIX IMPLEMENTATION
+SREES 2026 - TOKOVI SNAGA U POLARNIM KOORDINATAMA
+Projekat: SREES_2026_Osmanbasic_PFPolar
+Metoda: Newton-Raphson
+Koordinate: polarne koordinate napona
+Nepoznate velicine: uglovi napona i moduli napona, zavisno od tipa cvora
 
-This project uses natID matrix structures in the numerical part of the algorithm.
+Koristeni ulazni fajlovi:
+  Cvorovi: data/bus.txt
+  Grane:   data/branch.txt
 
-Used matrices and vectors:
-  Ybus matrix             -> natID sparse complex matrix is created in YBusBuilder
-  Jacobian matrix J       -> natID dense::DblMatrix
-  Mismatch vector         -> natID dense::DblMatrix
-  Correction vector dx    -> natID dense::DblMatrix
-  Linear system solution  -> natID dense solver, equation J * dx = mismatch
-
-Ordinary C++ containers are used only for non-matrix data such as buses, branches and result lists.
-
-============================================================
-
-GRAPHICAL IMPLEMENTATION
-
-The network is drawn using a custom natID Canvas view.
-The Canvas is not inserted directly into the main VerticalLayout.
-Instead, the Canvas is placed inside gui::ViewScroller and used as the central view of a separate window.
-This follows the natID TestScrolledCanvas example.
-
-Used graphical classes:
-  NetworkDiagramWindow    -> separate window for graphical network view
-  PowerFlowNetworkPanel   -> gui::ViewScroller wrapper for the Canvas
-  PowerFlowNetworkView    -> custom natID Canvas for drawing the power network
-  gui::Canvas             -> drawing surface
-  gui::Shape              -> lines and circular bus nodes
-  gui::DrawableString     -> text labels
-
-The project also generates an SVG network diagram in src/res/network_diagram.svg.
+GUI opcije:
+  Automatsko otvaranje Canvas prikaza: DA
+  Spremanje SVG dijagrama:             DA
 
 ============================================================
 
-NETWORK TOPOLOGY
+MATEMATICKI MODEL
 
-Buses:
-  Bus 1 [SLACK]
-  Bus 2 [PV]
-  Bus 3 [PQ]
+U projektu se rjesava problem tokova snaga u elektroenergetskoj mrezi.
+Ulazni podaci su tipovi cvorova, pocetni moduli napona, pocetni uglovi, proizvodnja, potrosnja i impedanse grana.
 
-Branches:
-  Bus 1  <---->  Bus 2     R = 0.020000, X = 0.060000, B = 0.030000
-  Bus 1  <---->  Bus 3     R = 0.080000, X = 0.240000, B = 0.025000
-  Bus 2  <---->  Bus 3     R = 0.060000, X = 0.180000, B = 0.020000
+Tipovi cvorova:
+  SLACK cvor: poznati su modul i ugao napona. Aktivna i reaktivna snaga se dobijaju kao rezultat.
+  PV cvor: poznati su aktivna snaga i modul napona. Ugao napona je nepoznata velicina.
+  PQ cvor: poznate su aktivna i reaktivna snaga. Modul i ugao napona su nepoznate velicine.
 
-Connection list:
-  Bus 1 is connected to: Bus 2  Bus 3  
-  Bus 2 is connected to: Bus 1  Bus 3  
-  Bus 3 is connected to: Bus 1  Bus 2  
+Newton-Raphson metoda iterativno rjesava nelinearni sistem jednacina tokova snaga.
+U svakoj iteraciji se formira vektor odstupanja snaga i Jacobian matrica, a zatim se rjesava linearni sistem:
 
-This topology is generated automatically from data/branch.txt.
+  J * dx = mismatch
+
+Nakon rjesavanja sistema, korekcije dx se dodaju na trenutne vrijednosti uglova i modula napona.
+Postupak se ponavlja dok maksimalno odstupanje ne postane dovoljno malo.
 
 ============================================================
 
-INPUT BUSES
+IMPLEMENTACIJA MATRICA
 
-Bus   Type     V [pu]       Angle [rad]      Pg          Qg          Pl          Ql
+Numericki dio projekta koristi natID matrice, u skladu sa zahtjevom projekta.
+
+Koristene strukture:
+  Ybus matrica            -> formira se kao kompleksna admitansna matrica, a dodatno se kreira natID sparse Ybus
+  Jacobian matrica J      -> natID dense::DblMatrix
+  Vektor odstupanja       -> natID dense::DblMatrix
+  Vektor korekcija dx     -> natID dense::DblMatrix
+  Linearni sistem         -> rjesava se natID dense solverom
+
+Standardni C++ kontejneri se koriste za nematricne podatke, kao sto su liste cvorova, liste grana i rezultati.
+
+============================================================
+
+GRAFICKI PRIKAZ
+
+Za graficki prikaz mreze koristi se natID Canvas.
+Canvas nije direktno umetnut u glavni VerticalLayout, jer se takav pristup pokazao nestabilnim u ovoj konfiguraciji GUI-ja.
+Umjesto toga, Canvas je postavljen unutar gui::ViewScroller objekta, a ViewScroller je centralni view posebnog prozora NetworkDiagramWindow.
+Ovaj pristup prati princip iz natID primjera TestScrolledCanvas.
+
+U Canvas prozoru:
+  cvorovi se crtaju kao kruznice,
+  grane se crtaju kao linije izmedu cvorova,
+  oznake cvorova, tipovi cvorova i izracunati naponi se ispisuju tekstualno.
+
+Pored Canvas prikaza, program moze generisati i SVG dijagram mreze za dokumentaciju i prezentaciju.
+
+============================================================
+
+TOPOLOGIJA MREZE
+
+Cvorovi:
+  Cvor 1 [SLACK]
+  Cvor 2 [PV]
+  Cvor 3 [PQ]
+
+Grane:
+  Cvor 1  <---->  Cvor 2     R = 0.020000, X = 0.060000, B = 0.030000
+  Cvor 1  <---->  Cvor 3     R = 0.080000, X = 0.240000, B = 0.025000
+  Cvor 2  <---->  Cvor 3     R = 0.060000, X = 0.180000, B = 0.020000
+
+Lista povezanosti:
+  Cvor 1 je povezan sa: Cvor 2  Cvor 3  
+  Cvor 2 je povezan sa: Cvor 1  Cvor 3  
+  Cvor 3 je povezan sa: Cvor 1  Cvor 2  
+
+Topologija se formira automatski iz fajla sa podacima o granama.
+
+============================================================
+
+ULAZNI PODACI O CVOROVIMA
+
+Cvor  Tip      V [pu]       Ugao [rad]       Pg          Qg          Pl          Ql
 ----------------------------------------------------------------------------------
 1     SLACK    1.060000     0.000000         0.000000    0.000000    0.000000    0.000000   
 2     PV       1.040000     0.000000         0.500000    0.000000    0.200000    0.100000   
@@ -72,9 +108,9 @@ Bus   Type     V [pu]       Angle [rad]      Pg          Qg          Pl         
 
 ============================================================
 
-INPUT BRANCHES
+ULAZNI PODACI O GRANAMA
 
-From   To     R             X             B
+Od     Do     R             X             B
 ------------------------------------------------
 1      2      0.020000      0.060000      0.030000     
 1      3      0.080000      0.240000      0.025000     
@@ -82,22 +118,22 @@ From   To     R             X             B
 
 ============================================================
 
-YBUS MATRIX
+YBUS MATRICA
 
-The following printed matrix represents the admittance values used in the calculation.
-A natID sparse complex Ybus matrix is also formed in YBusBuilder.
+Ispod je prikazana admitansna matrica mreze koja se koristi u proracunu.
+U projektu se dodatno kreira i natID sparse kompleksna Ybus matrica.
 
-Row 1:
+Red 1:
   Y(1,1) = 6.250000 -18.722500j
   Y(1,2) = -5.000000 +15.000000j
   Y(1,3) = -1.250000 +3.750000j
 
-Row 2:
+Red 2:
   Y(2,1) = -5.000000 +15.000000j
   Y(2,2) = 6.666667 -19.975000j
   Y(2,3) = -1.666667 +5.000000j
 
-Row 3:
+Red 3:
   Y(3,1) = -1.250000 +3.750000j
   Y(3,2) = -1.666667 +5.000000j
   Y(3,3) = 2.916667 -8.727500j
@@ -105,46 +141,46 @@ Row 3:
 
 ============================================================
 
-POWER FLOW RESULT
+REZULTAT NEWTON-RAPHSON PRORACUNA
 
-Converged: 1
-Iterations: 4
-Max mismatch: 3.45689588066e-11
+Konvergencija ostvarena: DA
+Broj iteracija:          4
+Maksimalno odstupanje:   3.45689588066e-11
 
 ============================================================
 
-FINAL BUS VOLTAGES
+KONACNI NAPONI U CVOROVIMA
 
-Bus   V [pu]        Angle [deg]
---------------------------------
+Cvor  V [pu]        Ugao [stepeni]
+----------------------------------
 1     1.060000      0.000000     
 2     1.040000      0.213828     
 3     0.998045      -2.737724    
 
 ============================================================
 
-CALCULATED BUS POWERS
+IZRACUNATE SNAGE PO CVOROVIMA
 
-Bus   Type     Pcalc        Qcalc        Pnet         Qnet         dP           dQ
+Cvor  Tip      Pcalc        Qcalc        Pnet         Qnet         dP           dQ
 --------------------------------------------------------------------------------------
 1     SLACK    0.317417     0.495422     0.000000     0.000000     -0.317417    -0.495422   
 2     PV       0.300000     -0.223523    0.300000     -0.100000    1.5305e-12   0.123523    
 3     PQ       -0.600000    -0.300000    -0.600000    -0.300000    -1.69792e-11 -3.4569e-11 
 
-Meaning:
-  Pcalc, Qcalc -> calculated active and reactive power injection at each bus
-  Pnet, Qnet   -> specified net power, calculated as generation minus load
-  dP, dQ       -> final mismatch values after Newton-Raphson convergence
+Tumacenje:
+  Pcalc, Qcalc -> izracunata aktivna i reaktivna injektirana snaga u cvoru
+  Pnet, Qnet   -> zadana neto snaga, odnosno proizvodnja umanjena za potrosnju
+  dP, dQ       -> odstupanja snaga nakon zavrsetka iterativnog postupka
 
-Note:
-  SLACK bus P and Q are not specified equations, so its dP and dQ are not used for convergence.
-  PV bus Q is not a specified equation, so its dQ is not used for convergence.
+Napomena:
+  Kod SLACK cvora P i Q nisu zadane jednacine, pa se njegova odstupanja ne koriste za konvergenciju.
+  Kod PV cvora reaktivna snaga Q nije zadana jednacina, pa se dQ tog cvora ne koristi za konvergenciju.
 
 ============================================================
 
-BRANCH POWER FLOWS
+TOKOVI SNAGA PO GRANAMA
 
-Branch      Pij          Qij          Pji          Qji          Ploss        Qloss
+Grana       Pij          Qij          Pji          Qji          Pgub        Qgub
 --------------------------------------------------------------------------------
 1-2        0.044326     0.321832     -0.042249    -0.348680    0.002077     -0.026848   
 1-3        0.273091     0.173590     -0.265274    -0.176636    0.007817     -0.003046   
@@ -152,10 +188,10 @@ Branch      Pij          Qij          Pji          Qji          Ploss        Qlo
 
 ============================================================
 
-SUMMARY
+SAZETAK
 
-Saved bus results: 3
-Saved branch flows: 3
+Broj sacuvanih rezultata po cvorovima: 3
+Broj sacuvanih rezultata po granama:   3
 
 ============================================================
 
