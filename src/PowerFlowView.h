@@ -5,6 +5,8 @@
 #include "DataReader.h"
 #include "YBusBuilder.h"
 #include "PowerFlowSolver.h"
+#include "NetworkDiagramExporter.h"
+#include "NetworkDiagramWindow.h"
 
 #include <gui/View.h>
 #include <gui/VerticalLayout.h>
@@ -29,23 +31,27 @@ protected:
     gui::Label _titleLabel;
     gui::Label _descriptionLabel;
     gui::Button _runButton;
+
     gui::Label _resultsLabel;
     gui::TextEdit _resultsTextEdit;
+
     gui::VerticalLayout _layout;
 
 public:
     PowerFlowView()
         : _titleLabel("SREES 2026 - Power Flow in Polar Coordinates")
-        , _descriptionLabel("Klikni dugme za pokretanje Newton-Raphson proracuna.")
+        , _descriptionLabel("Klikni Run Power Flow za proracun. Canvas prikaz mreze se otvara u posebnom prozoru.")
         , _runButton("Run Power Flow")
         , _resultsLabel("Rezultati proracuna:")
         , _layout(8)
     {
         _layout.append(_titleLabel, td::HAlignment::Center);
         _layout.append(_descriptionLabel, td::HAlignment::Center);
-        _layout.appendSpace(15);
+
+        _layout.appendSpace(10);
         _layout.append(_runButton, td::HAlignment::Center);
-        _layout.appendSpace(15);
+
+        _layout.appendSpace(10);
         _layout.append(_resultsLabel, td::HAlignment::Left);
         _layout.append(_resultsTextEdit);
 
@@ -78,10 +84,19 @@ protected:
         text += "\n============================================================\n\n";
     }
 
+    void appendHeader(td::String& resultText) const
+    {
+        resultText += "SREES 2026 - POWER FLOW IN POLAR COORDINATES\n";
+        resultText += "Project: SREES_2026_Osmanbasic_PFPolar\n";
+        resultText += "Method: Newton-Raphson\n";
+        resultText += "State variables: voltage angles and voltage magnitudes\n";
+        resultText += "Input files: data/bus.txt and data/branch.txt\n";
+        resultText += "Input data are changed by editing the text files, not by changing the C++ source code.\n";
+    }
+
     void appendMatrixImplementation(td::String& resultText) const
     {
         resultText += "MATRIX IMPLEMENTATION\n\n";
-
         resultText += "This project uses natID matrix structures in the numerical part of the algorithm.\n\n";
 
         resultText += "Used matrices and vectors:\n";
@@ -92,6 +107,26 @@ protected:
         resultText += "  Linear system solution  -> natID dense solver, equation J * dx = mismatch\n\n";
 
         resultText += "Ordinary C++ containers are used only for non-matrix data such as buses, branches and result lists.\n";
+    }
+
+    void appendGraphicalImplementation(td::String& resultText) const
+    {
+        resultText += "GRAPHICAL IMPLEMENTATION\n\n";
+
+        resultText += "The network is drawn using a custom natID Canvas view.\n";
+        resultText += "The Canvas is not inserted directly into the main VerticalLayout.\n";
+        resultText += "Instead, the Canvas is placed inside gui::ViewScroller and used as the central view of a separate window.\n";
+        resultText += "This follows the natID TestScrolledCanvas example.\n\n";
+
+        resultText += "Used graphical classes:\n";
+        resultText += "  NetworkDiagramWindow    -> separate window for graphical network view\n";
+        resultText += "  PowerFlowNetworkPanel   -> gui::ViewScroller wrapper for the Canvas\n";
+        resultText += "  PowerFlowNetworkView    -> custom natID Canvas for drawing the power network\n";
+        resultText += "  gui::Canvas             -> drawing surface\n";
+        resultText += "  gui::Shape              -> lines and circular bus nodes\n";
+        resultText += "  gui::DrawableString     -> text labels\n\n";
+
+        resultText += "The project also generates an SVG network diagram in src/res/network_diagram.svg.\n";
     }
 
     void appendNetworkTopology(
@@ -252,11 +287,12 @@ protected:
         }
     }
 
-    void appendPowerFlowResult(
+    void appendPowerFlowSummary(
         td::String& resultText,
         const PowerFlowResult& result) const
     {
         td::String summaryText;
+
         summaryText.format(
             "POWER FLOW RESULT\n\nConverged: %d\nIterations: %d\nMax mismatch: %.12g\n",
             result.converged ? 1 : 0,
@@ -281,6 +317,7 @@ protected:
                 result.angles[i] * 180.0 / 3.14159265358979323846;
 
             td::String line;
+
             line.format(
                 "%-5d %-13.6f %-13.6f\n",
                 i + 1,
@@ -291,7 +328,7 @@ protected:
         }
     }
 
-    void appendBusPowerResults(
+    void appendBusPowers(
         td::String& resultText,
         const PowerFlowResult& result) const
     {
@@ -322,12 +359,13 @@ protected:
         resultText += "  Pcalc, Qcalc -> calculated active and reactive power injection at each bus\n";
         resultText += "  Pnet, Qnet   -> specified net power, calculated as generation minus load\n";
         resultText += "  dP, dQ       -> final mismatch values after Newton-Raphson convergence\n";
+
         resultText += "\nNote:\n";
         resultText += "  SLACK bus P and Q are not specified equations, so its dP and dQ are not used for convergence.\n";
         resultText += "  PV bus Q is not a specified equation, so its dQ is not used for convergence.\n";
     }
 
-    void appendBranchPowerFlows(
+    void appendBranchFlows(
         td::String& resultText,
         const PowerFlowResult& result) const
     {
@@ -360,6 +398,7 @@ protected:
         const PowerFlowResult& result) const
     {
         td::String savedInfo;
+
         savedInfo.format(
             "SUMMARY\n\nSaved bus results: %d\nSaved branch flows: %d\n",
             static_cast<int>(result.busPowers.size()),
@@ -427,6 +466,66 @@ protected:
         return false;
     }
 
+    bool saveNetworkDiagramToFile(
+        const std::vector<Bus>& buses,
+        const std::vector<Branch>& branches,
+        const PowerFlowResult& result,
+        td::String& saveMessage) const
+    {
+        std::string exporterMessage;
+
+        const std::string sourceDiagramPath =
+            std::string(PROJECT_SOURCE_DIR) + "/res/network_diagram.svg";
+
+        if (NetworkDiagramExporter::exportToSvg(
+            buses,
+            branches,
+            result,
+            sourceDiagramPath,
+            exporterMessage))
+        {
+            saveMessage.format("%s\n", exporterMessage.c_str());
+            return true;
+        }
+
+        const std::string runtimeDiagramPath = "res/network_diagram.svg";
+
+        if (NetworkDiagramExporter::exportToSvg(
+            buses,
+            branches,
+            result,
+            runtimeDiagramPath,
+            exporterMessage))
+        {
+            saveMessage.format(
+                "%s\n"
+                "Note: source res folder was not available, so the SVG file was saved in the runtime res folder.\n",
+                exporterMessage.c_str());
+
+            return true;
+        }
+
+        const std::string fallbackDiagramPath = "network_diagram.svg";
+
+        if (NetworkDiagramExporter::exportToSvg(
+            buses,
+            branches,
+            result,
+            fallbackDiagramPath,
+            exporterMessage))
+        {
+            saveMessage.format(
+                "%s\n"
+                "Note: res folders were not available, so the fallback SVG file was created next to the executable.\n",
+                exporterMessage.c_str());
+
+            return true;
+        }
+
+        saveMessage = "Network diagram file: saving failed. Could not open output SVG file.\n";
+        return false;
+    }
+
     void showValidationError(
         const std::string& validationMessage)
     {
@@ -453,6 +552,22 @@ protected:
         _resultsTextEdit.setText(resultText);
     }
 
+    void openNetworkDiagramWindow(
+        const std::vector<Bus>& buses,
+        const std::vector<Branch>& branches,
+        const PowerFlowResult& result)
+    {
+        NetworkDiagramWindow* networkDiagramWindow = new NetworkDiagramWindow();
+
+        networkDiagramWindow->setNetworkData(
+            buses,
+            branches,
+            result);
+
+        networkDiagramWindow->open();
+        networkDiagramWindow->setFocus();
+    }
+
     bool onClick(gui::Button* pBtn) override
     {
         if (pBtn == &_runButton)
@@ -475,62 +590,59 @@ protected:
 
             td::String resultText;
 
-            resultText += "SREES 2026 - POWER FLOW IN POLAR COORDINATES\n";
-            resultText += "Project: SREES_2026_Osmanbasic_PFPolar\n";
-            resultText += "Method: Newton-Raphson\n";
-            resultText += "State variables: voltage angles and voltage magnitudes\n";
-            resultText += "Input files: data/bus.txt and data/branch.txt\n";
-            resultText += "Input data are changed by editing the text files, not by changing the C++ source code.\n";
+            appendHeader(resultText);
 
             appendSeparator(resultText);
-
             appendMatrixImplementation(resultText);
 
             appendSeparator(resultText);
+            appendGraphicalImplementation(resultText);
 
+            appendSeparator(resultText);
             appendNetworkTopology(resultText, buses, branches);
 
             appendSeparator(resultText);
-
             appendInputBuses(resultText, buses);
 
             appendSeparator(resultText);
-
             appendInputBranches(resultText, branches);
 
             appendSeparator(resultText);
-
             appendYBusMatrix(resultText, yBus);
 
             appendSeparator(resultText);
-
-            appendPowerFlowResult(resultText, result);
+            appendPowerFlowSummary(resultText, result);
 
             appendSeparator(resultText);
-
             appendFinalVoltages(resultText, result);
 
             appendSeparator(resultText);
-
-            appendBusPowerResults(resultText, result);
-
-            appendSeparator(resultText);
-
-            appendBranchPowerFlows(resultText, result);
+            appendBusPowers(resultText, result);
 
             appendSeparator(resultText);
+            appendBranchFlows(resultText, result);
 
+            appendSeparator(resultText);
             appendSummary(resultText, result);
 
             appendSeparator(resultText);
 
-            td::String saveMessage;
-            saveResultsToFile(resultText, saveMessage);
+            td::String resultFileMessage;
+            saveResultsToFile(resultText, resultFileMessage);
 
-            resultText += "OUTPUT FILE\n\n";
-            resultText += saveMessage;
+            td::String diagramFileMessage;
+            saveNetworkDiagramToFile(buses, branches, result, diagramFileMessage);
+
+            resultText += "OUTPUT FILES\n\n";
+            resultText += resultFileMessage;
+            resultText += diagramFileMessage;
+
+            resultText += "\nCANVAS VIEW\n\n";
+            resultText += "A separate natID Canvas window is opened after the calculation.\n";
 
             _resultsTextEdit.setText(resultText);
+
+            openNetworkDiagramWindow(buses, branches, result);
 
             return true;
         }

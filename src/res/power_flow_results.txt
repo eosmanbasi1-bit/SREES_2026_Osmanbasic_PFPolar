@@ -22,6 +22,25 @@ Ordinary C++ containers are used only for non-matrix data such as buses, branche
 
 ============================================================
 
+GRAPHICAL IMPLEMENTATION
+
+The network is drawn using a custom natID Canvas view.
+The Canvas is not inserted directly into the main VerticalLayout.
+Instead, the Canvas is placed inside gui::ViewScroller and used as the central view of a separate window.
+This follows the natID TestScrolledCanvas example.
+
+Used graphical classes:
+  NetworkDiagramWindow    -> separate window for graphical network view
+  PowerFlowNetworkPanel   -> gui::ViewScroller wrapper for the Canvas
+  PowerFlowNetworkView    -> custom natID Canvas for drawing the power network
+  gui::Canvas             -> drawing surface
+  gui::Shape              -> lines and circular bus nodes
+  gui::DrawableString     -> text labels
+
+The project also generates an SVG network diagram in src/res/network_diagram.svg.
+
+============================================================
+
 NETWORK TOPOLOGY
 
 Buses:

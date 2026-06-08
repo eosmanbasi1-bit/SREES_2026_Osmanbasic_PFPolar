@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+<rect x="0" y="0" width="1000" height="560" fill="white"/>
+<rect x="20" y="20" width="960" height="520" fill="none" stroke="black" stroke-width="2"/>
+<text x="500" y="55" text-anchor="middle" font-family="Arial" font-size="24" font-weight="bold">SREES 2026 - Power Flow Network Diagram</text>
+<text x="500" y="85" text-anchor="middle" font-family="Arial" font-size="15">Project: SREES_2026_Osmanbasic_PFPolar</text>
+<text x="500" y="110" text-anchor="middle" font-family="Arial" font-size="14">Topology generated automatically from bus.txt and branch.txt</text>
+<line x1="500" y1="120" x2="621.244" y2="330" stroke="black" stroke-width="3"/>
+<text x="568.622" y="217" font-family="Arial" font-size="13" fill="black">1-2</text>
+<text x="568.622" y="235" font-family="Arial" font-size="11" fill="black">R=0.020, X=0.060</text>
+<line x1="500" y1="120" x2="378.756" y2="330" stroke="black" stroke-width="3"/>
+<text x="447.378" y="217" font-family="Arial" font-size="13" fill="black">1-3</text>
+<text x="447.378" y="235" font-family="Arial" font-size="11" fill="black">R=0.080, X=0.240</text>
+<line x1="621.244" y1="330" x2="378.756" y2="330" stroke="black" stroke-width="3"/>
+<text x="508" y="322" font-family="Arial" font-size="13" fill="black">2-3</text>
+<text x="508" y="340" font-family="Arial" font-size="11" fill="black">R=0.060, X=0.180</text>
+<circle cx="500" cy="120" r="32" fill="#FFE08A" stroke="black" stroke-width="3"/>
+<text x="500" y="126" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">1</text>
+<text x="500" y="172" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 1 [SLACK]</text>
+<text x="500" y="192" text-anchor="middle" font-family="Arial" font-size="13">V=1.0600 pu</text>
+<text x="500" y="210" text-anchor="middle" font-family="Arial" font-size="13">angle=0.00 deg</text>
+<circle cx="621.244" cy="330" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
+<text x="621.244" y="336" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">2</text>
+<text x="621.244" y="382" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 2 [PV]</text>
+<text x="621.244" y="402" text-anchor="middle" font-family="Arial" font-size="13">V=1.0400 pu</text>
+<text x="621.244" y="420" text-anchor="middle" font-family="Arial" font-size="13">angle=0.21 deg</text>
+<circle cx="378.756" cy="330" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
+<text x="378.756" y="336" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">3</text>
+<text x="378.756" y="382" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 3 [PQ]</text>
+<text x="378.756" y="402" text-anchor="middle" font-family="Arial" font-size="13">V=0.9980 pu</text>
+<text x="378.756" y="420" text-anchor="middle" font-family="Arial" font-size="13">angle=-2.74 deg</text>
+<rect x="60" y="440" width="220" height="78" fill="white" stroke="black" stroke-width="1"/>
+<text x="80" y="462" font-family="Arial" font-size="14" font-weight="bold">Legend</text>
+<circle cx="83" cy="482" r="10" fill="#FFE08A" stroke="black"/>
+<text x="105" y="487" font-family="Arial" font-size="13">SLACK bus</text>
+<circle cx="83" cy="502" r="10" fill="#A7F3D0" stroke="black"/>
+<text x="105" y="507" font-family="Arial" font-size="13">PV bus</text>
+<circle cx="183" cy="482" r="10" fill="#BFDBFE" stroke="black"/>
+<text x="205" y="487" font-family="Arial" font-size="13">PQ bus</text>
+</svg>
