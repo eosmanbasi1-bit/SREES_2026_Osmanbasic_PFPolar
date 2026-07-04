@@ -1,155 +1,20 @@
-KONFIGURACIJA PRORACUNA
-
-Ove vrijednosti mozes promijeniti prije sljedeceg pokretanja proracuna.
-Pazi da ostavis isti format: KLJUC=vrijednost
-
-BUS_FILE=data/bus.txt
-BRANCH_FILE=data/branch.txt
-AUTO_OPEN_CANVAS=DA
-SAVE_SVG=DA
+TOKOVI SNAGA U POLARNIM KOORDINATAMA
+Newton-Raphson metoda | natID dense i sparse matrice
 
 ============================================================
 
-SREES 2026 - TOKOVI SNAGA U POLARNIM KOORDINATAMA
-Projekat: SREES_2026_Osmanbasic_PFPolar
-Metoda: Newton-Raphson
-Koordinate: polarne koordinate napona
-Nepoznate velicine: uglovi napona i moduli napona, zavisno od tipa cvora
+REZIME PRORACUNA
 
-Koristeni ulazni fajlovi:
-  Cvorovi: data/bus.txt
-  Grane:   data/branch.txt
-
-GUI opcije:
-  Automatsko otvaranje Canvas prikaza: DA
-  Spremanje SVG dijagrama:             DA
+Status konvergencije:       KONVERGIRAO
+Broj iteracija:             4 / 20
+Maksimalno odstupanje:       3.45689588066e-11
+Koristeni epsilon:           1e-06
+Broj cvorova:               3
+Broj grana:                 3
 
 ============================================================
 
-MATEMATICKI MODEL
-
-U projektu se rjesava problem tokova snaga u elektroenergetskoj mrezi.
-Ulazni podaci su tipovi cvorova, pocetni moduli napona, pocetni uglovi, proizvodnja, potrosnja i impedanse grana.
-
-Tipovi cvorova:
-  SLACK cvor: poznati su modul i ugao napona. Aktivna i reaktivna snaga se dobijaju kao rezultat.
-  PV cvor: poznati su aktivna snaga i modul napona. Ugao napona je nepoznata velicina.
-  PQ cvor: poznate su aktivna i reaktivna snaga. Modul i ugao napona su nepoznate velicine.
-
-Newton-Raphson metoda iterativno rjesava nelinearni sistem jednacina tokova snaga.
-U svakoj iteraciji se formira vektor odstupanja snaga i Jacobian matrica, a zatim se rjesava linearni sistem:
-
-  J * dx = mismatch
-
-Nakon rjesavanja sistema, korekcije dx se dodaju na trenutne vrijednosti uglova i modula napona.
-Postupak se ponavlja dok maksimalno odstupanje ne postane dovoljno malo.
-
-============================================================
-
-IMPLEMENTACIJA MATRICA
-
-Numericki dio projekta koristi natID matrice, u skladu sa zahtjevom projekta.
-
-Koristene strukture:
-  Ybus matrica            -> formira se kao kompleksna admitansna matrica, a dodatno se kreira natID sparse Ybus
-  Jacobian matrica J      -> natID dense::DblMatrix
-  Vektor odstupanja       -> natID dense::DblMatrix
-  Vektor korekcija dx     -> natID dense::DblMatrix
-  Linearni sistem         -> rjesava se natID dense solverom
-
-Standardni C++ kontejneri se koriste za nematricne podatke, kao sto su liste cvorova, liste grana i rezultati.
-
-============================================================
-
-GRAFICKI PRIKAZ
-
-Za graficki prikaz mreze koristi se natID Canvas.
-Canvas nije direktno umetnut u glavni VerticalLayout, jer se takav pristup pokazao nestabilnim u ovoj konfiguraciji GUI-ja.
-Umjesto toga, Canvas je postavljen unutar gui::ViewScroller objekta, a ViewScroller je centralni view posebnog prozora NetworkDiagramWindow.
-Ovaj pristup prati princip iz natID primjera TestScrolledCanvas.
-
-U Canvas prozoru:
-  cvorovi se crtaju kao kruznice,
-  grane se crtaju kao linije izmedu cvorova,
-  oznake cvorova, tipovi cvorova i izracunati naponi se ispisuju tekstualno.
-
-Pored Canvas prikaza, program moze generisati i SVG dijagram mreze za dokumentaciju i prezentaciju.
-
-============================================================
-
-TOPOLOGIJA MREZE
-
-Cvorovi:
-  Cvor 1 [SLACK]
-  Cvor 2 [PV]
-  Cvor 3 [PQ]
-
-Grane:
-  Cvor 1  <---->  Cvor 2     R = 0.020000, X = 0.060000, B = 0.030000
-  Cvor 1  <---->  Cvor 3     R = 0.080000, X = 0.240000, B = 0.025000
-  Cvor 2  <---->  Cvor 3     R = 0.060000, X = 0.180000, B = 0.020000
-
-Lista povezanosti:
-  Cvor 1 je povezan sa: Cvor 2  Cvor 3  
-  Cvor 2 je povezan sa: Cvor 1  Cvor 3  
-  Cvor 3 je povezan sa: Cvor 1  Cvor 2  
-
-Topologija se formira automatski iz fajla sa podacima o granama.
-
-============================================================
-
-ULAZNI PODACI O CVOROVIMA
-
-Cvor  Tip      V [pu]       Ugao [rad]       Pg          Qg          Pl          Ql
-----------------------------------------------------------------------------------
-1     SLACK    1.060000     0.000000         0.000000    0.000000    0.000000    0.000000   
-2     PV       1.040000     0.000000         0.500000    0.000000    0.200000    0.100000   
-3     PQ       1.000000     0.000000         0.000000    0.000000    0.600000    0.300000   
-
-============================================================
-
-ULAZNI PODACI O GRANAMA
-
-Od     Do     R             X             B
-------------------------------------------------
-1      2      0.020000      0.060000      0.030000     
-1      3      0.080000      0.240000      0.025000     
-2      3      0.060000      0.180000      0.020000     
-
-============================================================
-
-YBUS MATRICA
-
-Ispod je prikazana admitansna matrica mreze koja se koristi u proracunu.
-U projektu se dodatno kreira i natID sparse kompleksna Ybus matrica.
-
-Red 1:
-  Y(1,1) = 6.250000 -18.722500j
-  Y(1,2) = -5.000000 +15.000000j
-  Y(1,3) = -1.250000 +3.750000j
-
-Red 2:
-  Y(2,1) = -5.000000 +15.000000j
-  Y(2,2) = 6.666667 -19.975000j
-  Y(2,3) = -1.666667 +5.000000j
-
-Red 3:
-  Y(3,1) = -1.250000 +3.750000j
-  Y(3,2) = -1.666667 +5.000000j
-  Y(3,3) = 2.916667 -8.727500j
-
-
-============================================================
-
-REZULTAT NEWTON-RAPHSON PRORACUNA
-
-Konvergencija ostvarena: DA
-Broj iteracija:          4
-Maksimalno odstupanje:   3.45689588066e-11
-
-============================================================
-
-KONACNI NAPONI U CVOROVIMA
+KONACNI NAPONI PO CVOROVIMA
 
 Cvor  V [pu]        Ugao [stepeni]
 ----------------------------------
@@ -167,15 +32,6 @@ Cvor  Tip      Pcalc        Qcalc        Pnet         Qnet         dP           
 2     PV       0.300000     -0.223523    0.300000     -0.100000    1.5305e-12   0.123523    
 3     PQ       -0.600000    -0.300000    -0.600000    -0.300000    -1.69792e-11 -3.4569e-11 
 
-Tumacenje:
-  Pcalc, Qcalc -> izracunata aktivna i reaktivna injektirana snaga u cvoru
-  Pnet, Qnet   -> zadana neto snaga, odnosno proizvodnja umanjena za potrosnju
-  dP, dQ       -> odstupanja snaga nakon zavrsetka iterativnog postupka
-
-Napomena:
-  Kod SLACK cvora P i Q nisu zadane jednacine, pa se njegova odstupanja ne koriste za konvergenciju.
-  Kod PV cvora reaktivna snaga Q nije zadana jednacina, pa se dQ tog cvora ne koristi za konvergenciju.
-
 ============================================================
 
 TOKOVI SNAGA PO GRANAMA
@@ -188,10 +44,36 @@ Grana       Pij          Qij          Pji          Qji          Pgub        Qgub
 
 ============================================================
 
-SAZETAK
+ULAZNI PODACI
 
-Broj sacuvanih rezultata po cvorovima: 3
-Broj sacuvanih rezultata po granama:   3
+Cvorovi:
+  Cvor 1 [SLACK]: V=1.060000, ugao=0.000000 rad, Pg=0.000000, Qg=0.000000, Pl=0.000000, Ql=0.000000
+  Cvor 2 [PV]: V=1.040000, ugao=0.000000 rad, Pg=0.500000, Qg=0.000000, Pl=0.200000, Ql=0.100000
+  Cvor 3 [PQ]: V=1.000000, ugao=0.000000 rad, Pg=0.000000, Qg=0.000000, Pl=0.600000, Ql=0.300000
+
+Grane:
+  Grana 1-2: R=0.020000, X=0.060000, B=0.030000
+  Grana 1-3: R=0.080000, X=0.240000, B=0.025000
+  Grana 2-3: R=0.060000, X=0.180000, B=0.020000
+
+============================================================
+
+YBUS MATRICA
+
+Ybus = G + jB
+
+Y(1,1) = 6.250000 -18.722500j
+Y(1,2) = -5.000000 +15.000000j
+Y(1,3) = -1.250000 +3.750000j
+
+Y(2,1) = -5.000000 +15.000000j
+Y(2,2) = 6.666667 -19.975000j
+Y(2,3) = -1.666667 +5.000000j
+
+Y(3,1) = -1.250000 +3.750000j
+Y(3,2) = -1.666667 +5.000000j
+Y(3,3) = 2.916667 -8.727500j
+
 
 ============================================================
 
