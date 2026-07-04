@@ -7,40 +7,142 @@
 #include <sparse/ISolver.h>
 #include <sparse/Format.h>
 
-YBusBuilder::ComplexMatrix YBusBuilder::buildDenseYBus(
+void YBusBuilder::buildYBus(
     const std::vector<Bus>& buses,
-    const std::vector<Branch>& branches)
+    const std::vector<Branch>& branches,
+    YBusData& yBusData)
 {
-    const int numberOfBuses = static_cast<int>(buses.size());
+    const int numberOfBuses =
+        static_cast<int>(buses.size());
 
-    ComplexMatrix yBus(
-        numberOfBuses,
-        std::vector<Complex>(numberOfBuses, Complex(0.0, 0.0)));
+    if (yBusData.numberOfBuses != numberOfBuses)
+    {
+        yBusData.numberOfBuses = numberOfBuses;
+
+        yBusData.gMatrix.setDimension(
+            numberOfBuses,
+            numberOfBuses);
+
+        yBusData.bMatrix.setDimension(
+            numberOfBuses,
+            numberOfBuses);
+    }
+
+    initializeDenseMatrices(yBusData);
+
+    auto gManipulator =
+        yBusData.gMatrix.getManipulator();
+
+    auto bManipulator =
+        yBusData.bMatrix.getManipulator();
 
     for (const auto& branch : branches)
     {
         const int fromIndex = branch.from - 1;
         const int toIndex = branch.to - 1;
 
-        const Complex impedance(branch.r, branch.x);
-        const Complex admittance = 1.0 / impedance;
-        const Complex shuntAdmittance(0.0, branch.b / 2.0);
+        if (fromIndex < 0 || fromIndex >= numberOfBuses ||
+            toIndex < 0 || toIndex >= numberOfBuses)
+        {
+            std::cout
+                << "Greska: grana "
+                << branch.from
+                << "-"
+                << branch.to
+                << " pokazuje na cvor koji ne postoji."
+                << std::endl;
 
-        yBus[fromIndex][fromIndex] += admittance + shuntAdmittance;
-        yBus[toIndex][toIndex] += admittance + shuntAdmittance;
+            continue;
+        }
 
-        yBus[fromIndex][toIndex] -= admittance;
-        yBus[toIndex][fromIndex] -= admittance;
+        const std::complex<double> impedance(
+            branch.r,
+            branch.x);
+
+        if (std::abs(impedance) < 1e-12)
+        {
+            std::cout
+                << "Greska: impedansa grane "
+                << branch.from
+                << "-"
+                << branch.to
+                << " je jednaka nuli."
+                << std::endl;
+
+            continue;
+        }
+
+        const std::complex<double> admittance =
+            1.0 / impedance;
+
+        const double gSeries =
+            admittance.real();
+
+        const double bSeries =
+            admittance.imag();
+
+        const double bShunt =
+            branch.b / 2.0;
+
+        /*
+            Yii = yij + jB/2
+            Yjj = yij + jB/2
+            Yij = -yij
+            Yji = -yij
+        */
+
+        gManipulator(fromIndex, fromIndex) += gSeries;
+        bManipulator(fromIndex, fromIndex) +=
+            bSeries + bShunt;
+
+        gManipulator(toIndex, toIndex) += gSeries;
+        bManipulator(toIndex, toIndex) +=
+            bSeries + bShunt;
+
+        gManipulator(fromIndex, toIndex) -= gSeries;
+        bManipulator(fromIndex, toIndex) -= bSeries;
+
+        gManipulator(toIndex, fromIndex) -= gSeries;
+        bManipulator(toIndex, fromIndex) -= bSeries;
     }
 
-    return yBus;
+    createNatIdSparseYBus(yBusData);
+
+    std::cout << std::endl;
+    std::cout
+        << "natID dense G i B matrice Ybus su formirane."
+        << std::endl;
+}
+
+void YBusBuilder::initializeDenseMatrices(
+    YBusData& yBusData)
+{
+    auto gManipulator =
+        yBusData.gMatrix.getManipulator();
+
+    auto bManipulator =
+        yBusData.bMatrix.getManipulator();
+
+    for (int row = 0; row < yBusData.numberOfBuses; ++row)
+    {
+        for (int column = 0;
+            column < yBusData.numberOfBuses;
+            ++column)
+        {
+            gManipulator(row, column) = 0.0;
+            bManipulator(row, column) = 0.0;
+        }
+    }
 }
 
 void YBusBuilder::createNatIdSparseYBus(
-    const ComplexMatrix& yBus)
+    YBusData& yBusData)
 {
-    const int numberOfBuses = static_cast<int>(yBus.size());
-    const int numberOfNonZeroElements = countNonZeroElements(yBus);
+    const int numberOfBuses =
+        yBusData.numberOfBuses;
+
+    const int numberOfNonZeroElements =
+        countNonZeroElements(yBusData);
 
     sparse::CmplxSolverReleaser sparseYBus(
         sparse::createCmplxSolver(
@@ -51,38 +153,77 @@ void YBusBuilder::createNatIdSparseYBus(
             sparse::Pivoting::DiagonalMultiPass));
 
     td::cmplx zeroValue(0.0, 0.0);
+
     sparseYBus->populateDiagonals(zeroValue);
+
+    auto gManipulator =
+        yBusData.gMatrix.getManipulator();
+
+    auto bManipulator =
+        yBusData.bMatrix.getManipulator();
 
     for (int row = 0; row < numberOfBuses; ++row)
     {
-        for (int column = 0; column < numberOfBuses; ++column)
+        for (int column = 0;
+            column < numberOfBuses;
+            ++column)
         {
-            const Complex value = yBus[row][column];
+            const double gij =
+                gManipulator(row, column);
 
-            if (std::abs(value) > 1e-12)
+            const double bij =
+                bManipulator(row, column);
+
+            if (isNonZero(gij) || isNonZero(bij))
             {
-                sparseYBus->addTriple(row, column, value);
+                sparseYBus->addTriple(
+                    row,
+                    column,
+                    td::cmplx(gij, bij));
             }
         }
     }
 
     std::cout << std::endl;
-    std::cout << "natID sparse Ybus je stvarno popunjen." << std::endl;
-    std::cout << "Broj cvorova u sparse Ybus: " << numberOfBuses << std::endl;
-    std::cout << "Broj nenultih elemenata u sparse Ybus: "
-        << numberOfNonZeroElements << std::endl;
+    std::cout
+        << "natID sparse kompleksna Ybus matrica je formirana."
+        << std::endl;
+
+    std::cout
+        << "Broj cvorova u sparse Ybus: "
+        << numberOfBuses
+        << std::endl;
+
+    std::cout
+        << "Broj nenultih elemenata u sparse Ybus: "
+        << numberOfNonZeroElements
+        << std::endl;
 }
 
 int YBusBuilder::countNonZeroElements(
-    const ComplexMatrix& matrix)
+    YBusData& yBusData)
 {
     int numberOfNonZeroElements = 0;
 
-    for (int row = 0; row < static_cast<int>(matrix.size()); ++row)
+    auto gManipulator =
+        yBusData.gMatrix.getManipulator();
+
+    auto bManipulator =
+        yBusData.bMatrix.getManipulator();
+
+    for (int row = 0; row < yBusData.numberOfBuses; ++row)
     {
-        for (int column = 0; column < static_cast<int>(matrix[row].size()); ++column)
+        for (int column = 0;
+            column < yBusData.numberOfBuses;
+            ++column)
         {
-            if (std::abs(matrix[row][column]) > 1e-12)
+            const double gij =
+                gManipulator(row, column);
+
+            const double bij =
+                bManipulator(row, column);
+
+            if (isNonZero(gij) || isNonZero(bij))
             {
                 numberOfNonZeroElements++;
             }
@@ -90,4 +231,10 @@ int YBusBuilder::countNonZeroElements(
     }
 
     return numberOfNonZeroElements;
+}
+
+bool YBusBuilder::isNonZero(
+    double value)
+{
+    return std::abs(value) > 1e-12;
 }

@@ -5,22 +5,26 @@
 #include "DataReader.h"
 #include "YBusBuilder.h"
 #include "PowerFlowSolver.h"
+#include "PowerFlowSettings.h"
 #include "NetworkDiagramExporter.h"
 #include "NetworkDiagramWindow.h"
 
 #include <gui/View.h>
-#include <gui/VerticalLayout.h>
 #include <gui/Label.h>
+#include <gui/LineEdit.h>
+#include <gui/CheckBox.h>
 #include <gui/Button.h>
 #include <gui/TextEdit.h>
+#include <gui/GridLayout.h>
+#include <gui/GridComposer.h>
+#include <gui/HorizontalLayout.h>
 
 #include <td/String.h>
 
-#include <complex>
+#include <cmath>
 #include <fstream>
 #include <string>
 #include <vector>
-#include <cctype>
 
 #ifndef PROJECT_SOURCE_DIR
 #define PROJECT_SOURCE_DIR "."
@@ -31,165 +35,355 @@ class PowerFlowView : public gui::View
 protected:
     gui::Label _titleLabel;
     gui::Label _descriptionLabel;
+
+    gui::Label _busFileLabel;
+    gui::LineEdit _busFileEdit;
+
+    gui::Label _branchFileLabel;
+    gui::LineEdit _branchFileEdit;
+
+    gui::Label _toleranceLabel;
+    gui::LineEdit _toleranceEdit;
+
+    gui::Label _maxIterationsLabel;
+    gui::LineEdit _maxIterationsEdit;
+
+    gui::CheckBox _autoOpenCanvasCheckBox;
+    gui::CheckBox _saveSvgCheckBox;
+
+    gui::Button _resetButton;
+    gui::Button _clearButton;
+    gui::Button _showNetworkButton;
+    gui::Button _saveSvgButton;
     gui::Button _runButton;
-    gui::Label _resultsLabel;
+
+    gui::HorizontalLayout _buttonLayout;
+
+    gui::Label _statusLabel;
     gui::TextEdit _resultsTextEdit;
-    gui::VerticalLayout _layout;
+
+    gui::GridLayout _gridLayout;
+
+    std::vector<Bus> _lastBuses;
+    std::vector<Branch> _lastBranches;
+    PowerFlowResult _lastResult;
+    bool _hasSolvedResult = false;
 
 public:
     PowerFlowView()
-        : _titleLabel("SREES 2026 - Tokovi snaga u polarnim koordinatama")
-        , _descriptionLabel("Na vrhu tekstualnog polja mozes promijeniti ulazne fajlove i opcije prikaza.")
+        : _titleLabel("Tokovi snaga u polarnim koordinatama")
+        , _descriptionLabel("Newton-Raphson metoda | natID dense i sparse matrice")
+        , _busFileLabel("Datoteka cvorova:")
+        , _branchFileLabel("Datoteka grana:")
+        , _toleranceLabel("Tolerancija epsilon:")
+        , _maxIterationsLabel("Maksimalan broj iteracija:")
+        , _autoOpenCanvasCheckBox("Automatski otvori Canvas prikaz mreze")
+        , _saveSvgCheckBox("Sacuvaj SVG dijagram mreze")
+        , _resetButton("Vrati pocetne")
+        , _clearButton("Ocisti rezultate")
+        , _showNetworkButton("Otvori mrezu")
+        , _saveSvgButton("Generisi SVG")
         , _runButton("Pokreni proracun")
-        , _resultsLabel("Konfiguracija i rezultati:")
-        , _layout(8)
+        , _buttonLayout(6)
+        , _statusLabel("Status: aplikacija je spremna za pokretanje proracuna.")
+        , _gridLayout(9, 4)
     {
-        _layout.append(_titleLabel, td::HAlignment::Center);
-        _layout.append(_descriptionLabel, td::HAlignment::Center);
+        _busFileEdit.setToolTip(
+            "Relativna ili apsolutna putanja do fajla sa podacima o cvorovima.");
 
-        _layout.appendSpace(10);
-        _layout.append(_runButton, td::HAlignment::Center);
+        _branchFileEdit.setToolTip(
+            "Relativna ili apsolutna putanja do fajla sa podacima o granama.");
 
-        _layout.appendSpace(10);
-        _layout.append(_resultsLabel, td::HAlignment::Left);
-        _layout.append(_resultsTextEdit);
+        _toleranceEdit.setToolTip(
+            "Pozitivna vrijednost epsilon. Newton-Raphson staje kada je maksimalno odstupanje manje od ove vrijednosti.");
 
-        setLayout(&_layout);
+        _maxIterationsEdit.setToolTip(
+            "Najveci dozvoljeni broj Newton-Raphson iteracija.");
 
-        showInitialConfiguration();
+        _resetButton.setType(
+            gui::Button::Type::Default);
+
+        _clearButton.setType(
+            gui::Button::Type::Destructive);
+
+        _showNetworkButton.setType(
+            gui::Button::Type::Constructive);
+
+        _saveSvgButton.setType(
+            gui::Button::Type::Constructive);
+
+        _runButton.setAsDefault();
+
+        _runButton.setType(
+            gui::Button::Type::Constructive);
+
+        _buttonLayout
+            << _resetButton
+            << _clearButton;
+
+        _buttonLayout.appendSpacer();
+
+        _buttonLayout
+            << _showNetworkButton
+            << _saveSvgButton
+            << _runButton;
+
+        gui::GridComposer gridComposer(
+            _gridLayout);
+
+        gridComposer.appendRow(
+            _titleLabel,
+            0);
+
+        gridComposer.appendRow(
+            _descriptionLabel,
+            0);
+
+        gridComposer.appendRow(
+            _busFileLabel)
+            << _busFileEdit
+            << _branchFileLabel
+            << _branchFileEdit;
+
+        gridComposer.appendRow(
+            _toleranceLabel)
+            << _toleranceEdit
+            << _maxIterationsLabel
+            << _maxIterationsEdit;
+
+        gridComposer.appendRow(
+            _autoOpenCanvasCheckBox,
+            0);
+
+        gridComposer.appendRow(
+            _saveSvgCheckBox,
+            0);
+
+        gridComposer.appendRow(
+            _buttonLayout,
+            0);
+
+        gridComposer.appendRow(
+            _statusLabel,
+            0);
+
+        gridComposer.appendRow(
+            _resultsTextEdit,
+            0);
+
+        setLayout(&_gridLayout);
+
+        setDefaultConfiguration();
+        showStartMessage();
     }
 
 protected:
-    void showInitialConfiguration()
+    void setDefaultConfiguration()
+    {
+        _busFileEdit.setText("data/bus.txt");
+        _branchFileEdit.setText("data/branch.txt");
+
+        _toleranceEdit.setText("0.000001");
+        _maxIterationsEdit.setText("20");
+
+        _autoOpenCanvasCheckBox.setChecked(
+            true,
+            false);
+
+        _saveSvgCheckBox.setChecked(
+            true,
+            false);
+    }
+
+    void showStartMessage()
     {
         td::String text;
 
-        text += "KONFIGURACIJA PRORACUNA\n\n";
-        text += "Ove vrijednosti mozes promijeniti prije pokretanja proracuna.\n";
-        text += "Pazi da ostavis isti format: KLJUC=vrijednost\n\n";
+        text += "TOKOVI SNAGA U POLARNIM KOORDINATAMA\n\n";
 
-        text += "BUS_FILE=data/bus.txt\n";
-        text += "BRANCH_FILE=data/branch.txt\n";
-        text += "AUTO_OPEN_CANVAS=DA\n";
-        text += "SAVE_SVG=DA\n\n";
+        text += "1. Provjerite putanje do ulaznih fajlova.\n";
+        text += "2. Postavite epsilon i maksimalan broj iteracija.\n";
+        text += "3. Odaberite Canvas prikaz i SVG izlaz po potrebi.\n";
+        text += "4. Kliknite 'Pokreni proracun'.\n\n";
 
-        text += "Objasnjenje opcija:\n";
-        text += "  BUS_FILE           -> fajl sa podacima o cvorovima\n";
-        text += "  BRANCH_FILE        -> fajl sa podacima o granama\n";
-        text += "  AUTO_OPEN_CANVAS   -> DA/NE, automatsko otvaranje Canvas prikaza mreze\n";
-        text += "  SAVE_SVG           -> DA/NE, spremanje SVG dijagrama mreze\n\n";
-
-        text += "Nakon izmjene konfiguracije klikni 'Pokreni proracun'.\n";
+        text += "Napomena:\n";
+        text += "  Epsilon predstavlja maksimalno dozvoljeno odstupanje snaga pri zavrsetku Newton-Raphson iteracija.\n";
+        text += "  Manji epsilon daje strozi kriterij konvergencije, ali moze zahtijevati vise iteracija.\n";
+        text += "  Proracun koristi polarne velicine: modul napona V i ugao napona delta.\n";
 
         _resultsTextEdit.setText(text);
     }
 
-    std::string trimText(const std::string& text) const
+    std::string getLineEditText(
+        const gui::LineEdit& lineEdit) const
     {
-        int firstIndex = 0;
-        int lastIndex = static_cast<int>(text.size()) - 1;
+        td::String text =
+            lineEdit.getText();
 
-        while (firstIndex <= lastIndex &&
-            std::isspace(static_cast<unsigned char>(text[firstIndex])))
-        {
-            firstIndex++;
-        }
+        return trim(text.c_str());
+    }
 
-        while (lastIndex >= firstIndex &&
-            std::isspace(static_cast<unsigned char>(text[lastIndex])))
-        {
-            lastIndex--;
-        }
+    std::string trim(
+        const std::string& text) const
+    {
+        const std::size_t first =
+            text.find_first_not_of(
+                " \t\r\n");
 
-        if (firstIndex > lastIndex)
+        if (first == std::string::npos)
         {
             return "";
         }
 
+        const std::size_t last =
+            text.find_last_not_of(
+                " \t\r\n");
+
         return text.substr(
-            static_cast<std::size_t>(firstIndex),
-            static_cast<std::size_t>(lastIndex - firstIndex + 1));
+            first,
+            last - first + 1);
     }
 
-    std::string toUpperCase(const std::string& text) const
+    bool parsePositiveDouble(
+        const std::string& text,
+        double& value) const
     {
-        std::string result = text;
-
-        for (char& character : result)
+        try
         {
-            character = static_cast<char>(
-                std::toupper(static_cast<unsigned char>(character)));
+            std::size_t consumedCharacters =
+                0;
+
+            value = std::stod(
+                text,
+                &consumedCharacters);
+
+            if (consumedCharacters != text.size())
+            {
+                return false;
+            }
+
+            return value > 0.0
+                && std::isfinite(value);
         }
-
-        return result;
-    }
-
-    std::string getTextEditContent(gui::TextEdit& textEdit) const
-    {
-        td::String text = textEdit.getText();
-        return text.c_str();
-    }
-
-    std::string getConfigValue(
-        const std::string& fullText,
-        const std::string& key,
-        const std::string& defaultValue) const
-    {
-        const std::string searchKey = key + "=";
-
-        std::size_t position = fullText.find(searchKey);
-
-        if (position == std::string::npos)
-        {
-            return defaultValue;
-        }
-
-        position += searchKey.size();
-
-        std::size_t endPosition = fullText.find('\n', position);
-
-        if (endPosition == std::string::npos)
-        {
-            endPosition = fullText.size();
-        }
-
-        return trimText(fullText.substr(position, endPosition - position));
-    }
-
-    bool readYesNoValue(
-        const std::string& fullText,
-        const std::string& key,
-        bool defaultValue) const
-    {
-        const std::string value =
-            toUpperCase(getConfigValue(fullText, key, defaultValue ? "DA" : "NE"));
-
-        if (value == "DA" || value == "YES" || value == "1" || value == "TRUE")
-        {
-            return true;
-        }
-
-        if (value == "NE" || value == "NO" || value == "0" || value == "FALSE")
+        catch (...)
         {
             return false;
         }
-
-        return defaultValue;
     }
 
-    const char* busTypeToString(BusType busType) const
+    bool parsePositiveInteger(
+        const std::string& text,
+        int& value) const
     {
-        if (busType == BusType::Slack)
+        try
+        {
+            std::size_t consumedCharacters =
+                0;
+
+            value = std::stoi(
+                text,
+                &consumedCharacters);
+
+            if (consumedCharacters != text.size())
+            {
+                return false;
+            }
+
+            return value > 0;
+        }
+        catch (...)
+        {
+            return false;
+        }
+    }
+
+    bool readSettings(
+        std::string& busFilePath,
+        std::string& branchFilePath,
+        PowerFlowSettings& settings,
+        std::string& errorMessage) const
+    {
+        busFilePath =
+            getLineEditText(_busFileEdit);
+
+        branchFilePath =
+            getLineEditText(_branchFileEdit);
+
+        const std::string toleranceText =
+            getLineEditText(_toleranceEdit);
+
+        const std::string maxIterationsText =
+            getLineEditText(_maxIterationsEdit);
+
+        if (busFilePath.empty())
+        {
+            errorMessage =
+                "Putanja do fajla sa cvorovima nije unesena.";
+
+            return false;
+        }
+
+        if (branchFilePath.empty())
+        {
+            errorMessage =
+                "Putanja do fajla sa granama nije unesena.";
+
+            return false;
+        }
+
+        if (!parsePositiveDouble(
+            toleranceText,
+            settings.tolerance))
+        {
+            errorMessage =
+                "Epsilon mora biti pozitivna realna vrijednost, na primjer 0.000001.";
+
+            return false;
+        }
+
+        if (settings.tolerance < 1e-15)
+        {
+            errorMessage =
+                "Epsilon je premali. Minimalna dozvoljena vrijednost je 1e-15.";
+
+            return false;
+        }
+
+        if (!parsePositiveInteger(
+            maxIterationsText,
+            settings.maxIterations))
+        {
+            errorMessage =
+                "Maksimalan broj iteracija mora biti pozitivan cijeli broj.";
+
+            return false;
+        }
+
+        if (settings.maxIterations > 1000)
+        {
+            errorMessage =
+                "Maksimalan broj iteracija je ogranicen na 1000.";
+
+            return false;
+        }
+
+        return true;
+    }
+
+    const char* busTypeToString(
+        BusType type) const
+    {
+        if (type == BusType::Slack)
         {
             return "SLACK";
         }
 
-        if (busType == BusType::PV)
+        if (type == BusType::PV)
         {
             return "PV";
         }
 
-        if (busType == BusType::PQ)
+        if (type == BusType::PQ)
         {
             return "PQ";
         }
@@ -197,309 +391,59 @@ protected:
         return "UNKNOWN";
     }
 
-    void appendSeparator(td::String& text) const
+    void appendSeparator(
+        td::String& text) const
     {
         text += "\n============================================================\n\n";
     }
 
-    void appendConfigurationBlock(
-        td::String& resultText,
-        const std::string& busFilePath,
-        const std::string& branchFilePath,
-        bool autoOpenCanvas,
-        bool saveSvg) const
-    {
-        resultText += "KONFIGURACIJA PRORACUNA\n\n";
-        resultText += "Ove vrijednosti mozes promijeniti prije sljedeceg pokretanja proracuna.\n";
-        resultText += "Pazi da ostavis isti format: KLJUC=vrijednost\n\n";
-
-        td::String configText;
-
-        configText.format(
-            "BUS_FILE=%s\n"
-            "BRANCH_FILE=%s\n"
-            "AUTO_OPEN_CANVAS=%s\n"
-            "SAVE_SVG=%s\n",
-            busFilePath.c_str(),
-            branchFilePath.c_str(),
-            autoOpenCanvas ? "DA" : "NE",
-            saveSvg ? "DA" : "NE");
-
-        resultText += configText;
-    }
-
-    void appendHeader(
-        td::String& resultText,
-        const std::string& busFilePath,
-        const std::string& branchFilePath,
-        bool autoOpenCanvas,
-        bool saveSvg) const
-    {
-        resultText += "SREES 2026 - TOKOVI SNAGA U POLARNIM KOORDINATAMA\n";
-        resultText += "Projekat: SREES_2026_Osmanbasic_PFPolar\n";
-        resultText += "Metoda: Newton-Raphson\n";
-        resultText += "Koordinate: polarne koordinate napona\n";
-        resultText += "Nepoznate velicine: uglovi napona i moduli napona, zavisno od tipa cvora\n\n";
-
-        td::String inputInfo;
-
-        inputInfo.format(
-            "Koristeni ulazni fajlovi:\n"
-            "  Cvorovi: %s\n"
-            "  Grane:   %s\n\n"
-            "GUI opcije:\n"
-            "  Automatsko otvaranje Canvas prikaza: %s\n"
-            "  Spremanje SVG dijagrama:             %s\n",
-            busFilePath.c_str(),
-            branchFilePath.c_str(),
-            autoOpenCanvas ? "DA" : "NE",
-            saveSvg ? "DA" : "NE");
-
-        resultText += inputInfo;
-    }
-
-    void appendMathematicalDescription(td::String& resultText) const
-    {
-        resultText += "MATEMATICKI MODEL\n\n";
-
-        resultText += "U projektu se rjesava problem tokova snaga u elektroenergetskoj mrezi.\n";
-        resultText += "Ulazni podaci su tipovi cvorova, pocetni moduli napona, pocetni uglovi, proizvodnja, potrosnja i impedanse grana.\n\n";
-
-        resultText += "Tipovi cvorova:\n";
-        resultText += "  SLACK cvor: poznati su modul i ugao napona. Aktivna i reaktivna snaga se dobijaju kao rezultat.\n";
-        resultText += "  PV cvor: poznati su aktivna snaga i modul napona. Ugao napona je nepoznata velicina.\n";
-        resultText += "  PQ cvor: poznate su aktivna i reaktivna snaga. Modul i ugao napona su nepoznate velicine.\n\n";
-
-        resultText += "Newton-Raphson metoda iterativno rjesava nelinearni sistem jednacina tokova snaga.\n";
-        resultText += "U svakoj iteraciji se formira vektor odstupanja snaga i Jacobian matrica, a zatim se rjesava linearni sistem:\n\n";
-        resultText += "  J * dx = mismatch\n\n";
-
-        resultText += "Nakon rjesavanja sistema, korekcije dx se dodaju na trenutne vrijednosti uglova i modula napona.\n";
-        resultText += "Postupak se ponavlja dok maksimalno odstupanje ne postane dovoljno malo.\n";
-    }
-
-    void appendMatrixImplementation(td::String& resultText) const
-    {
-        resultText += "IMPLEMENTACIJA MATRICA\n\n";
-
-        resultText += "Numericki dio projekta koristi natID matrice, u skladu sa zahtjevom projekta.\n\n";
-
-        resultText += "Koristene strukture:\n";
-        resultText += "  Ybus matrica            -> formira se kao kompleksna admitansna matrica, a dodatno se kreira natID sparse Ybus\n";
-        resultText += "  Jacobian matrica J      -> natID dense::DblMatrix\n";
-        resultText += "  Vektor odstupanja       -> natID dense::DblMatrix\n";
-        resultText += "  Vektor korekcija dx     -> natID dense::DblMatrix\n";
-        resultText += "  Linearni sistem         -> rjesava se natID dense solverom\n\n";
-
-        resultText += "Standardni C++ kontejneri se koriste za nematricne podatke, kao sto su liste cvorova, liste grana i rezultati.\n";
-    }
-
-    void appendGraphicalImplementation(td::String& resultText) const
-    {
-        resultText += "GRAFICKI PRIKAZ\n\n";
-
-        resultText += "Za graficki prikaz mreze koristi se natID Canvas.\n";
-        resultText += "Canvas nije direktno umetnut u glavni VerticalLayout, jer se takav pristup pokazao nestabilnim u ovoj konfiguraciji GUI-ja.\n";
-        resultText += "Umjesto toga, Canvas je postavljen unutar gui::ViewScroller objekta, a ViewScroller je centralni view posebnog prozora NetworkDiagramWindow.\n";
-        resultText += "Ovaj pristup prati princip iz natID primjera TestScrolledCanvas.\n\n";
-
-        resultText += "U Canvas prozoru:\n";
-        resultText += "  cvorovi se crtaju kao kruznice,\n";
-        resultText += "  grane se crtaju kao linije izmedu cvorova,\n";
-        resultText += "  oznake cvorova, tipovi cvorova i izracunati naponi se ispisuju tekstualno.\n\n";
-
-        resultText += "Pored Canvas prikaza, program moze generisati i SVG dijagram mreze za dokumentaciju i prezentaciju.\n";
-    }
-
-    void appendNetworkTopology(
-        td::String& resultText,
+    void appendSummary(
+        td::String& text,
+        const PowerFlowResult& result,
+        const PowerFlowSettings& settings,
         const std::vector<Bus>& buses,
         const std::vector<Branch>& branches) const
     {
-        resultText += "TOPOLOGIJA MREZE\n\n";
+        text += "REZIME PRORACUNA\n\n";
 
-        resultText += "Cvorovi:\n";
+        td::String summary;
 
-        for (const auto& bus : buses)
-        {
-            td::String line;
-            line.format(
-                "  Cvor %d [%s]\n",
-                bus.id,
-                busTypeToString(bus.type));
-
-            resultText += line;
-        }
-
-        resultText += "\nGrane:\n";
-
-        for (const auto& branch : branches)
-        {
-            td::String line;
-            line.format(
-                "  Cvor %d  <---->  Cvor %d     R = %.6f, X = %.6f, B = %.6f\n",
-                branch.from,
-                branch.to,
-                branch.r,
-                branch.x,
-                branch.b);
-
-            resultText += line;
-        }
-
-        resultText += "\nLista povezanosti:\n";
-
-        for (const auto& bus : buses)
-        {
-            td::String line;
-            line.format("  Cvor %d je povezan sa: ", bus.id);
-            resultText += line;
-
-            bool hasConnection = false;
-
-            for (const auto& branch : branches)
-            {
-                if (branch.from == bus.id)
-                {
-                    td::String neighborText;
-                    neighborText.format("Cvor %d  ", branch.to);
-                    resultText += neighborText;
-                    hasConnection = true;
-                }
-                else if (branch.to == bus.id)
-                {
-                    td::String neighborText;
-                    neighborText.format("Cvor %d  ", branch.from);
-                    resultText += neighborText;
-                    hasConnection = true;
-                }
-            }
-
-            if (!hasConnection)
-            {
-                resultText += "nema veza";
-            }
-
-            resultText += "\n";
-        }
-
-        resultText += "\nTopologija se formira automatski iz fajla sa podacima o granama.\n";
-    }
-
-    void appendInputBuses(
-        td::String& resultText,
-        const std::vector<Bus>& buses) const
-    {
-        resultText += "ULAZNI PODACI O CVOROVIMA\n\n";
-
-        resultText += "Cvor  Tip      V [pu]       Ugao [rad]       Pg          Qg          Pl          Ql\n";
-        resultText += "----------------------------------------------------------------------------------\n";
-
-        for (const auto& bus : buses)
-        {
-            td::String line;
-            line.format(
-                "%-5d %-8s %-12.6f %-16.6f %-11.6f %-11.6f %-11.6f %-11.6f\n",
-                bus.id,
-                busTypeToString(bus.type),
-                bus.voltage,
-                bus.angle,
-                bus.pg,
-                bus.qg,
-                bus.pl,
-                bus.ql);
-
-            resultText += line;
-        }
-    }
-
-    void appendInputBranches(
-        td::String& resultText,
-        const std::vector<Branch>& branches) const
-    {
-        resultText += "ULAZNI PODACI O GRANAMA\n\n";
-
-        resultText += "Od     Do     R             X             B\n";
-        resultText += "------------------------------------------------\n";
-
-        for (const auto& branch : branches)
-        {
-            td::String line;
-            line.format(
-                "%-6d %-6d %-13.6f %-13.6f %-13.6f\n",
-                branch.from,
-                branch.to,
-                branch.r,
-                branch.x,
-                branch.b);
-
-            resultText += line;
-        }
-    }
-
-    void appendYBusMatrix(
-        td::String& resultText,
-        const std::vector<std::vector<std::complex<double>>>& yBus) const
-    {
-        resultText += "YBUS MATRICA\n\n";
-
-        resultText += "Ispod je prikazana admitansna matrica mreze koja se koristi u proracunu.\n";
-        resultText += "U projektu se dodatno kreira i natID sparse kompleksna Ybus matrica.\n\n";
-
-        for (int i = 0; i < static_cast<int>(yBus.size()); ++i)
-        {
-            td::String rowText;
-            rowText.format("Red %d:\n", i + 1);
-            resultText += rowText;
-
-            for (int j = 0; j < static_cast<int>(yBus[i].size()); ++j)
-            {
-                td::String valueText;
-                valueText.format(
-                    "  Y(%d,%d) = %.6f %+.6fj\n",
-                    i + 1,
-                    j + 1,
-                    yBus[i][j].real(),
-                    yBus[i][j].imag());
-
-                resultText += valueText;
-            }
-
-            resultText += "\n";
-        }
-    }
-
-    void appendPowerFlowSummary(
-        td::String& resultText,
-        const PowerFlowResult& result) const
-    {
-        td::String summaryText;
-
-        summaryText.format(
-            "REZULTAT NEWTON-RAPHSON PRORACUNA\n\n"
-            "Konvergencija ostvarena: %s\n"
-            "Broj iteracija:          %d\n"
-            "Maksimalno odstupanje:   %.12g\n",
-            result.converged ? "DA" : "NE",
+        summary.format(
+            "Status konvergencije:       %s\n"
+            "Broj iteracija:             %d / %d\n"
+            "Maksimalno odstupanje:       %.12g\n"
+            "Koristeni epsilon:           %.12g\n"
+            "Broj cvorova:               %d\n"
+            "Broj grana:                 %d\n",
+            result.converged
+            ? "KONVERGIRAO"
+            : "NIJE KONVERGIRAO",
             result.iterations,
-            result.maxMismatch);
+            settings.maxIterations,
+            result.maxMismatch,
+            settings.tolerance,
+            static_cast<int>(buses.size()),
+            static_cast<int>(branches.size()));
 
-        resultText += summaryText;
+        text += summary;
     }
 
     void appendFinalVoltages(
-        td::String& resultText,
+        td::String& text,
         const PowerFlowResult& result) const
     {
-        resultText += "KONACNI NAPONI U CVOROVIMA\n\n";
+        text += "KONACNI NAPONI PO CVOROVIMA\n\n";
+        text += "Cvor  V [pu]        Ugao [stepeni]\n";
+        text += "----------------------------------\n";
 
-        resultText += "Cvor  V [pu]        Ugao [stepeni]\n";
-        resultText += "----------------------------------\n";
-
-        for (int i = 0; i < static_cast<int>(result.voltages.size()); ++i)
+        for (int i = 0;
+            i < static_cast<int>(result.voltages.size());
+            ++i)
         {
             const double angleDegrees =
-                result.angles[i] * 180.0 / 3.14159265358979323846;
+                result.angles[i]
+                * 180.0
+                / 3.14159265358979323846;
 
             td::String line;
 
@@ -509,20 +453,20 @@ protected:
                 result.voltages[i],
                 angleDegrees);
 
-            resultText += line;
+            text += line;
         }
     }
 
     void appendBusPowers(
-        td::String& resultText,
+        td::String& text,
         const PowerFlowResult& result) const
     {
-        resultText += "IZRACUNATE SNAGE PO CVOROVIMA\n\n";
+        text += "IZRACUNATE SNAGE PO CVOROVIMA\n\n";
+        text += "Cvor  Tip      Pcalc        Qcalc        Pnet         Qnet         dP           dQ\n";
+        text += "--------------------------------------------------------------------------------------\n";
 
-        resultText += "Cvor  Tip      Pcalc        Qcalc        Pnet         Qnet         dP           dQ\n";
-        resultText += "--------------------------------------------------------------------------------------\n";
-
-        for (const auto& busPower : result.busPowers)
+        for (const auto& busPower :
+            result.busPowers)
         {
             td::String line;
 
@@ -537,29 +481,20 @@ protected:
                 busPower.deltaP,
                 busPower.deltaQ);
 
-            resultText += line;
+            text += line;
         }
-
-        resultText += "\nTumacenje:\n";
-        resultText += "  Pcalc, Qcalc -> izracunata aktivna i reaktivna injektirana snaga u cvoru\n";
-        resultText += "  Pnet, Qnet   -> zadana neto snaga, odnosno proizvodnja umanjena za potrosnju\n";
-        resultText += "  dP, dQ       -> odstupanja snaga nakon zavrsetka iterativnog postupka\n";
-
-        resultText += "\nNapomena:\n";
-        resultText += "  Kod SLACK cvora P i Q nisu zadane jednacine, pa se njegova odstupanja ne koriste za konvergenciju.\n";
-        resultText += "  Kod PV cvora reaktivna snaga Q nije zadana jednacina, pa se dQ tog cvora ne koristi za konvergenciju.\n";
     }
 
     void appendBranchFlows(
-        td::String& resultText,
+        td::String& text,
         const PowerFlowResult& result) const
     {
-        resultText += "TOKOVI SNAGA PO GRANAMA\n\n";
+        text += "TOKOVI SNAGA PO GRANAMA\n\n";
+        text += "Grana       Pij          Qij          Pji          Qji          Pgub        Qgub\n";
+        text += "--------------------------------------------------------------------------------\n";
 
-        resultText += "Grana       Pij          Qij          Pji          Qji          Pgub        Qgub\n";
-        resultText += "--------------------------------------------------------------------------------\n";
-
-        for (const auto& branchFlow : result.branchFlows)
+        for (const auto& branchFlow :
+            result.branchFlows)
         {
             td::String line;
 
@@ -574,313 +509,406 @@ protected:
                 branchFlow.pLoss,
                 branchFlow.qLoss);
 
-            resultText += line;
+            text += line;
         }
     }
 
-    void appendSummary(
-        td::String& resultText,
-        const PowerFlowResult& result) const
+    void appendYBus(
+        td::String& text,
+        YBusBuilder::YBusData& yBusData) const
     {
-        td::String savedInfo;
+        text += "YBUS MATRICA\n\n";
+        text += "Ybus = G + jB\n\n";
 
-        savedInfo.format(
-            "SAZETAK\n\n"
-            "Broj sacuvanih rezultata po cvorovima: %d\n"
-            "Broj sacuvanih rezultata po granama:   %d\n",
-            static_cast<int>(result.busPowers.size()),
-            static_cast<int>(result.branchFlows.size()));
+        auto gManipulator =
+            yBusData.gMatrix.getManipulator();
 
-        resultText += savedInfo;
+        auto bManipulator =
+            yBusData.bMatrix.getManipulator();
+
+        for (int i = 0;
+            i < yBusData.numberOfBuses;
+            ++i)
+        {
+            for (int j = 0;
+                j < yBusData.numberOfBuses;
+                ++j)
+            {
+                td::String element;
+
+                element.format(
+                    "Y(%d,%d) = %.6f %+.6fj\n",
+                    i + 1,
+                    j + 1,
+                    gManipulator(i, j),
+                    bManipulator(i, j));
+
+                text += element;
+            }
+
+            text += "\n";
+        }
+    }
+
+    void appendInputData(
+        td::String& text,
+        const std::vector<Bus>& buses,
+        const std::vector<Branch>& branches) const
+    {
+        text += "ULAZNI PODACI\n\n";
+        text += "Cvorovi:\n";
+
+        for (const auto& bus : buses)
+        {
+            td::String line;
+
+            line.format(
+                "  Cvor %d [%s]: V=%.6f, ugao=%.6f rad, Pg=%.6f, Qg=%.6f, Pl=%.6f, Ql=%.6f\n",
+                bus.id,
+                busTypeToString(bus.type),
+                bus.voltage,
+                bus.angle,
+                bus.pg,
+                bus.qg,
+                bus.pl,
+                bus.ql);
+
+            text += line;
+        }
+
+        text += "\nGrane:\n";
+
+        for (const auto& branch : branches)
+        {
+            td::String line;
+
+            line.format(
+                "  Grana %d-%d: R=%.6f, X=%.6f, B=%.6f\n",
+                branch.from,
+                branch.to,
+                branch.r,
+                branch.x,
+                branch.b);
+
+            text += line;
+        }
     }
 
     bool saveResultsToFile(
         const td::String& resultText,
-        td::String& saveMessage) const
+        td::String& message) const
     {
-        const std::string sourceResultPath =
-            std::string(PROJECT_SOURCE_DIR) + "/res/power_flow_results.txt";
+        const std::string outputPath =
+            std::string(PROJECT_SOURCE_DIR)
+            + "/res/power_flow_results.txt";
 
-        std::ofstream sourceFile(sourceResultPath);
+        std::ofstream outputFile(outputPath);
 
-        if (sourceFile.is_open())
+        if (!outputFile.is_open())
         {
-            sourceFile << resultText.c_str();
-            sourceFile.close();
+            message =
+                "Fajl sa rezultatima nije mogao biti sacuvan.\n";
 
-            saveMessage.format(
-                "Fajl sa rezultatima: %s\n",
-                sourceResultPath.c_str());
-
-            return true;
+            return false;
         }
 
-        const char* runtimePath = "res/power_flow_results.txt";
+        outputFile << resultText.c_str();
+        outputFile.close();
 
-        std::ofstream runtimeFile(runtimePath);
+        message.format(
+            "Fajl sa rezultatima: %s\n",
+            outputPath.c_str());
 
-        if (runtimeFile.is_open())
-        {
-            runtimeFile << resultText.c_str();
-            runtimeFile.close();
-
-            saveMessage.format(
-                "Fajl sa rezultatima: %s\n"
-                "Napomena: izvorni res folder nije bio dostupan, pa je fajl sacuvan u runtime res folder.\n",
-                runtimePath);
-
-            return true;
-        }
-
-        const char* fallbackPath = "power_flow_results.txt";
-
-        std::ofstream fallbackFile(fallbackPath);
-
-        if (fallbackFile.is_open())
-        {
-            fallbackFile << resultText.c_str();
-            fallbackFile.close();
-
-            saveMessage.format(
-                "Fajl sa rezultatima: %s\n"
-                "Napomena: res folderi nisu bili dostupni, pa je fajl sacuvan pored izvrsne datoteke.\n",
-                fallbackPath);
-
-            return true;
-        }
-
-        saveMessage = "Fajl sa rezultatima: spremanje nije uspjelo.\n";
-        return false;
+        return true;
     }
 
-    bool saveNetworkDiagramToFile(
+    bool saveSvg(
         const std::vector<Bus>& buses,
         const std::vector<Branch>& branches,
         const PowerFlowResult& result,
-        td::String& saveMessage) const
+        td::String& message) const
     {
         std::string exporterMessage;
 
-        const std::string sourceDiagramPath =
-            std::string(PROJECT_SOURCE_DIR) + "/res/network_diagram.svg";
+        const std::string outputPath =
+            std::string(PROJECT_SOURCE_DIR)
+            + "/res/network_diagram.svg";
 
-        if (NetworkDiagramExporter::exportToSvg(
-            buses,
-            branches,
-            result,
-            sourceDiagramPath,
-            exporterMessage))
-        {
-            saveMessage.format("%s\n", exporterMessage.c_str());
-            return true;
-        }
+        const bool saved =
+            NetworkDiagramExporter::exportToSvg(
+                buses,
+                branches,
+                result,
+                outputPath,
+                exporterMessage);
 
-        const std::string runtimeDiagramPath = "res/network_diagram.svg";
+        message.format(
+            "%s\n",
+            exporterMessage.c_str());
 
-        if (NetworkDiagramExporter::exportToSvg(
-            buses,
-            branches,
-            result,
-            runtimeDiagramPath,
-            exporterMessage))
-        {
-            saveMessage.format(
-                "%s\n"
-                "Napomena: izvorni res folder nije bio dostupan, pa je SVG sacuvan u runtime res folder.\n",
-                exporterMessage.c_str());
-
-            return true;
-        }
-
-        const std::string fallbackDiagramPath = "network_diagram.svg";
-
-        if (NetworkDiagramExporter::exportToSvg(
-            buses,
-            branches,
-            result,
-            fallbackDiagramPath,
-            exporterMessage))
-        {
-            saveMessage.format(
-                "%s\n"
-                "Napomena: res folderi nisu bili dostupni, pa je SVG sacuvan pored izvrsne datoteke.\n",
-                exporterMessage.c_str());
-
-            return true;
-        }
-
-        saveMessage = "SVG dijagram mreze: spremanje nije uspjelo.\n";
-        return false;
+        return saved;
     }
 
-    void showValidationError(
-        const std::string& validationMessage)
+    void openNetworkDiagram()
     {
-        td::String resultText;
+        if (!_hasSolvedResult)
+        {
+            _statusLabel.setTitle(
+                "Status: prvo pokrenite proracun, zatim otvorite graficki prikaz.");
 
-        resultText += "KONFIGURACIJA PRORACUNA\n\n";
-        resultText += "BUS_FILE=data/bus.txt\n";
-        resultText += "BRANCH_FILE=data/branch.txt\n";
-        resultText += "AUTO_OPEN_CANVAS=DA\n";
-        resultText += "SAVE_SVG=DA\n";
+            return;
+        }
 
-        appendSeparator(resultText);
-
-        resultText += "GRESKA U ULAZNIM PODACIMA\n\n";
-
-        td::String errorLine;
-        errorLine.format(
-            "Poruka validacije: %s\n",
-            validationMessage.c_str());
-
-        resultText += errorLine;
-
-        resultText += "\nProracun nije pokrenut jer ulazni podaci nisu ispravni.\n";
-        resultText += "Provjeri fajlove sa podacima o cvorovima i granama, pa ponovo pokreni proracun.\n";
-
-        _resultsTextEdit.setText(resultText);
-    }
-
-    void openNetworkDiagramWindow(
-        const std::vector<Bus>& buses,
-        const std::vector<Branch>& branches,
-        const PowerFlowResult& result)
-    {
-        NetworkDiagramWindow* networkDiagramWindow = new NetworkDiagramWindow();
+        NetworkDiagramWindow* networkDiagramWindow =
+            new NetworkDiagramWindow();
 
         networkDiagramWindow->setNetworkData(
-            buses,
-            branches,
-            result);
+            _lastBuses,
+            _lastBranches,
+            _lastResult);
 
         networkDiagramWindow->open();
         networkDiagramWindow->setFocus();
     }
 
-    bool onClick(gui::Button* pBtn) override
+    void showError(
+        const std::string& errorMessage)
     {
-        if (pBtn == &_runButton)
+        _statusLabel.setTitle(
+            "Status: greska pri pokretanju proracuna.");
+
+        td::String text;
+
+        text += "GRESKA\n\n";
+
+        td::String message;
+
+        message.format(
+            "%s\n",
+            errorMessage.c_str());
+
+        text += message;
+        text += "\nProvjerite ulazne vrijednosti i pokusajte ponovo.\n";
+
+        _resultsTextEdit.setText(text);
+    }
+
+    void runPowerFlow()
+    {
+        std::string busFilePath;
+        std::string branchFilePath;
+        std::string settingsError;
+
+        PowerFlowSettings settings;
+
+        if (!readSettings(
+            busFilePath,
+            branchFilePath,
+            settings,
+            settingsError))
         {
-            const std::string configurationText =
-                getTextEditContent(_resultsTextEdit);
+            showError(settingsError);
+            return;
+        }
 
-            const std::string busFilePath =
-                getConfigValue(configurationText, "BUS_FILE", "data/bus.txt");
+        const auto buses =
+            DataReader::readBuses(busFilePath);
 
-            const std::string branchFilePath =
-                getConfigValue(configurationText, "BRANCH_FILE", "data/branch.txt");
+        const auto branches =
+            DataReader::readBranches(branchFilePath);
 
-            const bool autoOpenCanvas =
-                readYesNoValue(configurationText, "AUTO_OPEN_CANVAS", true);
+        std::string validationMessage;
 
-            const bool saveSvg =
-                readYesNoValue(configurationText, "SAVE_SVG", true);
+        if (!DataReader::validateInputData(
+            buses,
+            branches,
+            validationMessage))
+        {
+            showError(validationMessage);
+            return;
+        }
 
-            const auto buses = DataReader::readBuses(busFilePath);
-            const auto branches = DataReader::readBranches(branchFilePath);
+        YBusBuilder::YBusData yBusData(
+            static_cast<int>(buses.size()));
 
-            std::string validationMessage;
+        YBusBuilder::buildYBus(
+            buses,
+            branches,
+            yBusData);
 
-            if (!DataReader::validateInputData(buses, branches, validationMessage))
+        PowerFlowSolver solver;
+
+        const auto result =
+            solver.solve(
+                buses,
+                branches,
+                settings,
+                yBusData);
+
+        _lastBuses = buses;
+        _lastBranches = branches;
+        _lastResult = result;
+        _hasSolvedResult = true;
+
+        td::String resultText;
+
+        resultText += "TOKOVI SNAGA U POLARNIM KOORDINATAMA\n";
+        resultText += "Newton-Raphson metoda | natID dense i sparse matrice\n";
+
+        appendSeparator(resultText);
+
+        appendSummary(
+            resultText,
+            result,
+            settings,
+            buses,
+            branches);
+
+        appendSeparator(resultText);
+
+        appendFinalVoltages(
+            resultText,
+            result);
+
+        appendSeparator(resultText);
+
+        appendBusPowers(
+            resultText,
+            result);
+
+        appendSeparator(resultText);
+
+        appendBranchFlows(
+            resultText,
+            result);
+
+        appendSeparator(resultText);
+
+        appendInputData(
+            resultText,
+            buses,
+            branches);
+
+        appendSeparator(resultText);
+
+        appendYBus(
+            resultText,
+            yBusData);
+
+        appendSeparator(resultText);
+
+        td::String resultsFileMessage;
+
+        saveResultsToFile(
+            resultText,
+            resultsFileMessage);
+
+        resultText += "IZLAZNI FAJLOVI\n\n";
+        resultText += resultsFileMessage;
+
+        if (_saveSvgCheckBox.isChecked())
+        {
+            td::String svgMessage;
+
+            saveSvg(
+                buses,
+                branches,
+                result,
+                svgMessage);
+
+            resultText += svgMessage;
+        }
+        else
+        {
+            resultText +=
+                "SVG dijagram nije generisan jer opcija nije odabrana.\n";
+        }
+
+        _resultsTextEdit.setText(resultText);
+
+        td::String status;
+
+        status.format(
+            "Status: %s | iteracije: %d | max odstupanje: %.3e",
+            result.converged
+            ? "konvergirao"
+            : "nije konvergirao",
+            result.iterations,
+            result.maxMismatch);
+
+        _statusLabel.setTitle(status);
+
+        if (_autoOpenCanvasCheckBox.isChecked())
+        {
+            openNetworkDiagram();
+        }
+    }
+
+    bool onClick(
+        gui::Button* button) override
+    {
+        if (button == &_runButton)
+        {
+            runPowerFlow();
+            return true;
+        }
+
+        if (button == &_resetButton)
+        {
+            setDefaultConfiguration();
+            showStartMessage();
+
+            _statusLabel.setTitle(
+                "Status: pocetne vrijednosti su vracene.");
+
+            return true;
+        }
+
+        if (button == &_clearButton)
+        {
+            _resultsTextEdit.clean();
+
+            _statusLabel.setTitle(
+                "Status: rezultati su obrisani.");
+
+            return true;
+        }
+
+        if (button == &_showNetworkButton)
+        {
+            openNetworkDiagram();
+            return true;
+        }
+
+        if (button == &_saveSvgButton)
+        {
+            if (!_hasSolvedResult)
             {
-                showValidationError(validationMessage);
+                _statusLabel.setTitle(
+                    "Status: SVG se moze generisati tek nakon proracuna.");
+
                 return true;
             }
 
-            const auto yBus = YBusBuilder::buildDenseYBus(buses, branches);
+            td::String svgMessage;
 
-            PowerFlowSolver solver;
-            const auto result = solver.solve(buses, branches);
+            const bool saved =
+                saveSvg(
+                    _lastBuses,
+                    _lastBranches,
+                    _lastResult,
+                    svgMessage);
 
-            td::String resultText;
+            _resultsTextEdit.appendString(
+                "\nSVG IZLAZ\n");
 
-            appendConfigurationBlock(
-                resultText,
-                busFilePath,
-                branchFilePath,
-                autoOpenCanvas,
-                saveSvg);
+            _resultsTextEdit.appendString(
+                svgMessage);
 
-            appendSeparator(resultText);
-            appendHeader(
-                resultText,
-                busFilePath,
-                branchFilePath,
-                autoOpenCanvas,
-                saveSvg);
-
-            appendSeparator(resultText);
-            appendMathematicalDescription(resultText);
-
-            appendSeparator(resultText);
-            appendMatrixImplementation(resultText);
-
-            appendSeparator(resultText);
-            appendGraphicalImplementation(resultText);
-
-            appendSeparator(resultText);
-            appendNetworkTopology(resultText, buses, branches);
-
-            appendSeparator(resultText);
-            appendInputBuses(resultText, buses);
-
-            appendSeparator(resultText);
-            appendInputBranches(resultText, branches);
-
-            appendSeparator(resultText);
-            appendYBusMatrix(resultText, yBus);
-
-            appendSeparator(resultText);
-            appendPowerFlowSummary(resultText, result);
-
-            appendSeparator(resultText);
-            appendFinalVoltages(resultText, result);
-
-            appendSeparator(resultText);
-            appendBusPowers(resultText, result);
-
-            appendSeparator(resultText);
-            appendBranchFlows(resultText, result);
-
-            appendSeparator(resultText);
-            appendSummary(resultText, result);
-
-            appendSeparator(resultText);
-
-            td::String resultFileMessage;
-            saveResultsToFile(resultText, resultFileMessage);
-
-            resultText += "IZLAZNI FAJLOVI\n\n";
-            resultText += resultFileMessage;
-
-            if (saveSvg)
-            {
-                td::String diagramFileMessage;
-                saveNetworkDiagramToFile(buses, branches, result, diagramFileMessage);
-                resultText += diagramFileMessage;
-            }
-            else
-            {
-                resultText += "SVG dijagram mreze nije sacuvan jer je opcija SAVE_SVG postavljena na NE.\n";
-            }
-
-            resultText += "\nCANVAS PRIKAZ\n\n";
-
-            if (autoOpenCanvas)
-            {
-                resultText += "Canvas prozor se automatski otvara nakon zavrsetka proracuna.\n";
-            }
-            else
-            {
-                resultText += "Canvas prozor nije automatski otvoren jer je opcija AUTO_OPEN_CANVAS postavljena na NE.\n";
-            }
-
-            _resultsTextEdit.setText(resultText);
-
-            if (autoOpenCanvas)
-            {
-                openNetworkDiagramWindow(buses, branches, result);
-            }
+            _statusLabel.setTitle(
+                saved
+                ? "Status: SVG dijagram je uspjesno generisan."
+                : "Status: generisanje SVG dijagrama nije uspjelo.");
 
             return true;
         }

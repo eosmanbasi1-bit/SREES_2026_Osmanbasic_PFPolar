@@ -3,6 +3,7 @@
 #include "Bus.h"
 #include "Branch.h"
 #include "YBusBuilder.h"
+#include "PowerFlowSettings.h"
 
 #include <complex>
 #include <vector>
@@ -45,6 +46,9 @@ struct PowerFlowResult
     int iterations = 0;
     double maxMismatch = 0.0;
 
+    double toleranceUsed = 1e-6;
+    int maxIterationsUsed = 20;
+
     std::vector<double> voltages;
     std::vector<double> angles;
 
@@ -77,15 +81,29 @@ public:
         const std::vector<Bus>& buses,
         const std::vector<Branch>& branches);
 
+    PowerFlowResult solve(
+        const std::vector<Bus>& buses,
+        const std::vector<Branch>& branches,
+        const PowerFlowSettings& settings);
+
+    PowerFlowResult solve(
+        const std::vector<Bus>& buses,
+        const std::vector<Branch>& branches,
+        const PowerFlowSettings& settings,
+        YBusBuilder::YBusData& yBusData);
+
 private:
-    double calculateNetP(const Bus& bus) const;
-    double calculateNetQ(const Bus& bus) const;
+    double calculateNetP(
+        const Bus& bus) const;
+
+    double calculateNetQ(
+        const Bus& bus) const;
 
     CalculatedPower calculatePowerAtBus(
         int busIndex,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus) const;
+        YBusBuilder::YBusData& yBusData) const;
 
     PowerMismatch calculateMismatch(
         const Bus& bus,
@@ -106,7 +124,7 @@ private:
         dense::DblMatrix& jacobian,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus,
+        YBusBuilder::YBusData& yBusData,
         const std::vector<CalculatedPower>& calculatedPowers,
         const StateVariableIndices& stateVariableIndices) const;
 
@@ -115,7 +133,7 @@ private:
         int columnBusIndex,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus,
+        YBusBuilder::YBusData& yBusData,
         const std::vector<CalculatedPower>& calculatedPowers) const;
 
     double calculateNElement(
@@ -123,7 +141,7 @@ private:
         int columnBusIndex,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus,
+        YBusBuilder::YBusData& yBusData,
         const std::vector<CalculatedPower>& calculatedPowers) const;
 
     double calculateMElement(
@@ -131,7 +149,7 @@ private:
         int columnBusIndex,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus,
+        YBusBuilder::YBusData& yBusData,
         const std::vector<CalculatedPower>& calculatedPowers) const;
 
     double calculateLElement(
@@ -139,10 +157,10 @@ private:
         int columnBusIndex,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus,
+        YBusBuilder::YBusData& yBusData,
         const std::vector<CalculatedPower>& calculatedPowers) const;
 
-    std::vector<double> solveLinearSystemWithNatIdDense(
+    dense::DblMatrix solveLinearSystemWithNatIdDense(
         dense::DblMatrix& jacobian,
         dense::DblMatrix& mismatchVector,
         int numberOfUnknowns) const;
@@ -151,13 +169,13 @@ private:
         std::vector<double>& voltages,
         std::vector<double>& angles,
         const StateVariableIndices& stateVariableIndices,
-        const std::vector<double>& correctionVector) const;
+        dense::DblMatrix& correctionVector) const;
 
     std::vector<BusPowerResult> calculateBusPowerResults(
         const std::vector<Bus>& buses,
         const std::vector<double>& voltages,
         const std::vector<double>& angles,
-        const YBusBuilder::ComplexMatrix& yBus) const;
+        YBusBuilder::YBusData& yBusData) const;
 
     std::vector<BranchPowerFlowResult> calculateBranchPowerFlows(
         const std::vector<Branch>& branches,

@@ -16,9 +16,9 @@ protected:
 
 public:
     NetworkDiagramWindow()
-        : gui::Window(gui::Geometry(100, 100, 1000, 420))
+        : gui::Window(gui::Geometry(100, 100, 1100, 650))
     {
-        setTitle("SREES 2026 - Network Diagram");
+        setTitle("Prikaz elektroenergetske mreze");
         setCentralView(&_networkPanel);
     }
 

@@ -11,8 +11,9 @@ protected:
 
 public:
     PowerFlowMainWindow()
-        : gui::Window(gui::Geometry(50, 50, 900, 600))
+        : gui::Window(gui::Geometry(50, 50, 1280, 820))
     {
+        setTitle("Tokovi snaga - polarne koordinate");
         setCentralView(&_powerFlowView);
     }
 

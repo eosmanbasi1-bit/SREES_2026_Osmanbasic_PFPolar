@@ -35,8 +35,8 @@ public:
 
     bool getModelSize(gui::Size& modelSize) const override
     {
-        modelSize.width = 1000.0;
-        modelSize.height = 360.0;
+        modelSize.width = 1350.0;
+        modelSize.height = 780.0;
         return true;
     }
 
@@ -49,20 +49,6 @@ public:
         _branches = branches;
         _result = result;
         _hasData = true;
-    }
-
-    void toolbarZoomIn()
-    {
-        const double oldScale = getScale();
-        const double newScale = oldScale * 1.2;
-        setScale(newScale);
-    }
-
-    void toolbarZoomOut()
-    {
-        const double oldScale = getScale();
-        const double newScale = oldScale / 1.2;
-        setScale(newScale);
     }
 
 protected:
@@ -84,6 +70,26 @@ protected:
         }
 
         return "UNKNOWN";
+    }
+
+    td::ColorID busFillColor(BusType busType) const
+    {
+        if (busType == BusType::Slack)
+        {
+            return td::ColorID::Yellow;
+        }
+
+        if (busType == BusType::PV)
+        {
+            return td::ColorID::Green;
+        }
+
+        if (busType == BusType::PQ)
+        {
+            return td::ColorID::LightBlue;
+        }
+
+        return td::ColorID::SysCtrlBack;
     }
 
     int findBusIndexById(int busId) const
@@ -112,9 +118,25 @@ protected:
             return;
         }
 
-        const double centerX = 500.0;
-        const double centerY = 190.0;
-        const double radius = 105.0;
+        /*
+            Za mrežu od tri čvora koristimo fiksni raspored:
+                    1
+                   / \
+                  3---2
+
+            Tako su oznake grana i podaci čvorova uvijek pregledni.
+        */
+        if (numberOfBuses == 3)
+        {
+            positions[0] = gui::Point(760.0, 190.0);
+            positions[1] = gui::Point(985.0, 500.0);
+            positions[2] = gui::Point(535.0, 500.0);
+            return;
+        }
+
+        const double centerX = 800.0;
+        const double centerY = 390.0;
+        const double radius = 220.0;
         const double pi = 3.14159265358979323846;
 
         for (int i = 0; i < numberOfBuses; ++i)
@@ -131,25 +153,33 @@ protected:
 
     void drawBackground() const
     {
-        gui::Rect backgroundRect(0.0, 0.0, 1000.0, 360.0);
+        gui::Rect backgroundRect(0.0, 0.0, 1350.0, 780.0);
 
         gui::Shape::drawRect(
             backgroundRect,
             td::ColorID::SysCtrlBack);
 
-        gui::Rect borderRect(8.0, 8.0, 992.0, 352.0);
+        gui::Rect outerBorder(15.0, 15.0, 1335.0, 765.0);
 
         gui::Shape::drawRect(
-            borderRect,
+            outerBorder,
             td::ColorID::SysText,
-            1.0f);
+            2.0f);
+
+        gui::Rect drawingArea(330.0, 120.0, 1290.0, 690.0);
+
+        gui::Shape::drawRect(
+            drawingArea,
+            td::ColorID::SysText,
+            1.0f,
+            td::LinePattern::Dot);
     }
 
     void drawTitle() const
     {
-        td::String title("Network diagram - generated from bus.txt and branch.txt");
+        td::String title("Mreza nakon proracuna");
 
-        gui::Rect titleRect(20.0, 15.0, 980.0, 42.0);
+        gui::Rect titleRect(20.0, 30.0, 1330.0, 60.0);
 
         gui::DrawableString::draw(
             title,
@@ -158,28 +188,237 @@ protected:
             td::ColorID::SysText,
             td::TextAlignment::Center,
             td::VAlignment::Center);
-    }
 
-    void drawEmptyMessage() const
-    {
-        td::String message("Click Run Power Flow to draw the network.");
+        td::String subtitle(
+            "Topologija mreze, tipovi cvorova i konacne vrijednosti napona");
 
-        gui::Rect messageRect(20.0, 155.0, 980.0, 190.0);
+        gui::Rect subtitleRect(20.0, 62.0, 1330.0, 90.0);
 
         gui::DrawableString::draw(
-            message,
-            messageRect,
+            subtitle,
+            subtitleRect,
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText,
             td::TextAlignment::Center,
             td::VAlignment::Center);
     }
 
+    void drawLegendItem(
+        const gui::Point& position,
+        td::ColorID fillColor,
+        const char* title,
+        const char* description) const
+    {
+        gui::Shape circleShape;
+
+        circleShape.createCircle(
+            gui::Circle(position.x, position.y, 12.0),
+            1.0f);
+
+        circleShape.drawFillAndWire(
+            fillColor,
+            td::ColorID::SysText,
+            1.0f);
+
+        gui::DrawableString::draw(
+            td::String(title),
+            gui::Point(position.x + 28.0, position.y - 14.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        gui::DrawableString::draw(
+            td::String(description),
+            gui::Point(position.x + 28.0, position.y + 7.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+    }
+
+    void drawLegend() const
+    {
+        gui::Rect legendRect(35.0, 125.0, 300.0, 330.0);
+
+        gui::Shape::drawRect(
+            legendRect,
+            td::ColorID::SysText,
+            1.0f);
+
+        gui::DrawableString::draw(
+            td::String("Legenda"),
+            gui::Point(58.0, 150.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        drawLegendItem(
+            gui::Point(70.0, 190.0),
+            td::ColorID::Yellow,
+            "SLACK cvor",
+            "poznati modul i ugao napona");
+
+        drawLegendItem(
+            gui::Point(70.0, 245.0),
+            td::ColorID::Green,
+            "PV cvor",
+            "poznati P i modul napona");
+
+        drawLegendItem(
+            gui::Point(70.0, 300.0),
+            td::ColorID::LightBlue,
+            "PQ cvor",
+            "poznati P i Q");
+    }
+
+    void drawCalculationInfo() const
+    {
+        gui::Rect infoRect(35.0, 375.0, 300.0, 605.0);
+
+        gui::Shape::drawRect(
+            infoRect,
+            td::ColorID::SysText,
+            1.0f);
+
+        gui::DrawableString::draw(
+            td::String("Rezime proracuna"),
+            gui::Point(58.0, 400.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        td::String convergenceText;
+
+        convergenceText.format(
+            "Konvergencija: %s",
+            _result.converged ? "DA" : "NE");
+
+        gui::DrawableString::draw(
+            convergenceText,
+            gui::Point(58.0, 440.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        td::String iterationText;
+
+        iterationText.format(
+            "Iteracije: %d",
+            _result.iterations);
+
+        gui::DrawableString::draw(
+            iterationText,
+            gui::Point(58.0, 470.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        td::String mismatchText;
+
+        mismatchText.format(
+            "Max odstupanje: %.3e",
+            _result.maxMismatch);
+
+        gui::DrawableString::draw(
+            mismatchText,
+            gui::Point(58.0, 500.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        gui::DrawableString::draw(
+            td::String("Upravljanje prikazom:"),
+            gui::Point(58.0, 545.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        gui::DrawableString::draw(
+            td::String("Lijevi klik ili tockic: uvecanje"),
+            gui::Point(58.0, 570.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        gui::DrawableString::draw(
+            td::String("Desni klik: umanjenje"),
+            gui::Point(58.0, 592.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+    }
+
+    gui::Point calculateGenericBranchLabelPosition(
+        const gui::Point& p1,
+        const gui::Point& p2,
+        int branchIndex) const
+    {
+        const double middleX = (p1.x + p2.x) / 2.0;
+        const double middleY = (p1.y + p2.y) / 2.0;
+
+        const double dx = p2.x - p1.x;
+        const double dy = p2.y - p1.y;
+
+        const double length = std::sqrt(dx * dx + dy * dy);
+
+        if (length < 1e-9)
+        {
+            return gui::Point(middleX, middleY);
+        }
+
+        const double normalX = -dy / length;
+        const double normalY = dx / length;
+
+        const double offset =
+            branchIndex % 2 == 0 ? 45.0 : -45.0;
+
+        return gui::Point(
+            middleX + normalX * offset,
+            middleY + normalY * offset);
+    }
+
+    gui::Point calculateBranchLabelPosition(
+        const Branch& branch,
+        const gui::Point& p1,
+        const gui::Point& p2,
+        int branchIndex) const
+    {
+        /*
+            Posebne pozicije za trosabirnicku mrezu.
+            Time se uklanja preklapanje oznaka 1-2, 1-3 i 2-3.
+        */
+        if (_buses.size() == 3)
+        {
+            const bool isBranch12 =
+                (branch.from == 1 && branch.to == 2) ||
+                (branch.from == 2 && branch.to == 1);
+
+            const bool isBranch13 =
+                (branch.from == 1 && branch.to == 3) ||
+                (branch.from == 3 && branch.to == 1);
+
+            const bool isBranch23 =
+                (branch.from == 2 && branch.to == 3) ||
+                (branch.from == 3 && branch.to == 2);
+
+            if (isBranch12)
+            {
+                return gui::Point(930.0, 320.0);
+            }
+
+            if (isBranch13)
+            {
+                return gui::Point(480.0, 320.0);
+            }
+
+            if (isBranch23)
+            {
+                return gui::Point(700.0, 570.0);
+            }
+        }
+
+        return calculateGenericBranchLabelPosition(
+            p1,
+            p2,
+            branchIndex);
+    }
+
     void drawBranches(
         const std::vector<gui::Point>& positions) const
     {
-        for (const auto& branch : _branches)
+        for (int i = 0; i < static_cast<int>(_branches.size()); ++i)
         {
+            const auto& branch = _branches[i];
+
             const int fromIndex = findBusIndexById(branch.from);
             const int toIndex = findBusIndexById(branch.to);
 
@@ -195,50 +434,101 @@ protected:
                 p1,
                 p2,
                 td::ColorID::SysText,
-                2.0f);
+                3.0f);
 
-            const double midX = (p1.x + p2.x) / 2.0;
-            const double midY = (p1.y + p2.y) / 2.0;
+            const gui::Point labelPosition =
+                calculateBranchLabelPosition(
+                    branch,
+                    p1,
+                    p2,
+                    i);
 
-            td::String branchText;
-            branchText.format("%d-%d", branch.from, branch.to);
+            td::String branchTitle;
+
+            branchTitle.format(
+                "Grana %d-%d",
+                branch.from,
+                branch.to);
 
             gui::DrawableString::draw(
-                branchText,
-                gui::Point(midX + 6.0, midY + 6.0),
+                branchTitle,
+                gui::Point(labelPosition.x, labelPosition.y),
+                gui::Font::ID::SystemNormal,
+                td::ColorID::SysText);
+
+            td::String branchParameters;
+
+            branchParameters.format(
+                "R=%.3f   X=%.3f   B=%.3f",
+                branch.r,
+                branch.x,
+                branch.b);
+
+            gui::DrawableString::draw(
+                branchParameters,
+                gui::Point(labelPosition.x, labelPosition.y + 23.0),
                 gui::Font::ID::SystemNormal,
                 td::ColorID::SysText);
         }
+    }
+
+    gui::Point calculateBusInformationPosition(
+        const Bus& bus,
+        const gui::Point& position) const
+    {
+        if (_buses.size() == 3)
+        {
+            if (bus.id == 1)
+            {
+                return gui::Point(position.x + 50.0, position.y - 10.0);
+            }
+
+            if (bus.id == 2)
+            {
+                return gui::Point(position.x + 52.0, position.y - 12.0);
+            }
+
+            if (bus.id == 3)
+            {
+                return gui::Point(position.x - 195.0, position.y - 12.0);
+            }
+        }
+
+        return gui::Point(
+            position.x + 45.0,
+            position.y - 12.0);
     }
 
     void drawBus(
         int busIndex,
         const gui::Point& position) const
     {
-        const double nodeRadius = 25.0;
+        const Bus& bus = _buses[busIndex];
+        const double nodeRadius = 32.0;
 
-        gui::Shape circleShape;
+        gui::Shape nodeShape;
 
-        circleShape.createCircle(
+        nodeShape.createCircle(
             gui::Circle(position.x, position.y, nodeRadius),
             2.0f);
 
-        circleShape.drawFillAndWire(
-            td::ColorID::SysCtrlBack,
+        nodeShape.drawFillAndWire(
+            busFillColor(bus.type),
             td::ColorID::SysText,
             2.0f);
 
-        td::String busNumberText;
-        busNumberText.format("%d", _buses[busIndex].id);
+        td::String busNumber;
+
+        busNumber.format("%d", bus.id);
 
         gui::Rect numberRect(
             position.x - nodeRadius,
-            position.y - 11.0,
+            position.y - 12.0,
             position.x + nodeRadius,
-            position.y + 11.0);
+            position.y + 12.0);
 
         gui::DrawableString::draw(
-            busNumberText,
+            busNumber,
             numberRect,
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText,
@@ -246,41 +536,55 @@ protected:
             td::VAlignment::Center);
 
         td::String typeText;
+
         typeText.format(
-            "Bus %d [%s]",
-            _buses[busIndex].id,
-            busTypeToString(_buses[busIndex].type));
+            "Cvor %d [%s]",
+            bus.id,
+            busTypeToString(bus.type));
 
         gui::DrawableString::draw(
             typeText,
-            gui::Point(position.x - 45.0, position.y + 35.0),
+            gui::Point(position.x - 55.0, position.y + 48.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
-        if (busIndex < static_cast<int>(_result.voltages.size()) &&
-            busIndex < static_cast<int>(_result.angles.size()))
+        if (busIndex >= static_cast<int>(_result.voltages.size()) ||
+            busIndex >= static_cast<int>(_result.angles.size()))
         {
-            const double angleDegrees =
-                _result.angles[busIndex] * 180.0 / 3.14159265358979323846;
-
-            td::String voltageText;
-            voltageText.format("V=%.4f pu", _result.voltages[busIndex]);
-
-            td::String angleText;
-            angleText.format("ang=%.2f deg", angleDegrees);
-
-            gui::DrawableString::draw(
-                voltageText,
-                gui::Point(position.x + 34.0, position.y - 13.0),
-                gui::Font::ID::SystemNormal,
-                td::ColorID::SysText);
-
-            gui::DrawableString::draw(
-                angleText,
-                gui::Point(position.x + 34.0, position.y + 7.0),
-                gui::Font::ID::SystemNormal,
-                td::ColorID::SysText);
+            return;
         }
+
+        const double angleDegrees =
+            _result.angles[busIndex] * 180.0 / 3.14159265358979323846;
+
+        const gui::Point infoPosition =
+            calculateBusInformationPosition(
+                bus,
+                position);
+
+        td::String voltageText;
+
+        voltageText.format(
+            "V = %.4f pu",
+            _result.voltages[busIndex]);
+
+        gui::DrawableString::draw(
+            voltageText,
+            infoPosition,
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+
+        td::String angleText;
+
+        angleText.format(
+            "ugao = %.2f deg",
+            angleDegrees);
+
+        gui::DrawableString::draw(
+            angleText,
+            gui::Point(infoPosition.x, infoPosition.y + 24.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
     }
 
     void drawBuses(
@@ -292,37 +596,75 @@ protected:
         }
     }
 
-    void onPrimaryButtonPressed(const gui::InputDevice& inputDevice) override
+    void drawFooter() const
     {
-        const double oldScale = getScale();
-        const double newScale = oldScale * 1.2;
-        const gui::Point& modelPoint = inputDevice.getModelPoint();
+        td::String footer(
+            "Prikaz se automatski formira prema ucitanim podacima o cvorovima i granama.");
 
-        scaleToPoint(newScale, modelPoint);
+        gui::Rect footerRect(20.0, 720.0, 1330.0, 750.0);
+
+        gui::DrawableString::draw(
+            footer,
+            footerRect,
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText,
+            td::TextAlignment::Center,
+            td::VAlignment::Center);
     }
 
-    void onSecondaryButtonPressed(const gui::InputDevice& inputDevice) override
+    void drawEmptyMessage() const
     {
-        const double oldScale = getScale();
-        const double newScale = oldScale / 1.2;
-        const gui::Point& modelPoint = inputDevice.getModelPoint();
+        td::String message(
+            "Najprije pokrenite proracun, a zatim otvorite prikaz mreze.");
 
-        scaleToPoint(newScale, modelPoint);
+        gui::Rect messageRect(20.0, 350.0, 1330.0, 390.0);
+
+        gui::DrawableString::draw(
+            message,
+            messageRect,
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText,
+            td::TextAlignment::Center,
+            td::VAlignment::Center);
     }
 
-    bool onZoom(const gui::InputDevice& inputDevice) override
+    void onPrimaryButtonPressed(
+        const gui::InputDevice& inputDevice) override
     {
-        const gui::Point& modelPoint = inputDevice.getModelPoint();
-        const double scale = inputDevice.getScale();
-        const double oldScale = getScale();
-        const double newScale = oldScale * scale;
+        const double newScale =
+            getScale() * 1.2;
 
-        scaleToPoint(newScale, modelPoint);
+        scaleToPoint(
+            newScale,
+            inputDevice.getModelPoint());
+    }
+
+    void onSecondaryButtonPressed(
+        const gui::InputDevice& inputDevice) override
+    {
+        const double newScale =
+            getScale() / 1.2;
+
+        scaleToPoint(
+            newScale,
+            inputDevice.getModelPoint());
+    }
+
+    bool onZoom(
+        const gui::InputDevice& inputDevice) override
+    {
+        const double newScale =
+            getScale() * inputDevice.getScale();
+
+        scaleToPoint(
+            newScale,
+            inputDevice.getModelPoint());
 
         return true;
     }
 
-    void onDraw(const gui::Rect& rect) override
+    void onDraw(
+        const gui::Rect& rect) override
     {
         drawBackground();
         drawTitle();
@@ -334,9 +676,13 @@ protected:
         }
 
         std::vector<gui::Point> positions;
+
         calculateBusPositions(positions);
 
+        drawLegend();
+        drawCalculationInfo();
         drawBranches(positions);
         drawBuses(positions);
+        drawFooter();
     }
 };
