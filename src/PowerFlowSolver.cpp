@@ -92,6 +92,7 @@ PowerFlowResult PowerFlowSolver::solve(
 
     result.voltages.reserve(buses.size());
     result.angles.reserve(buses.size());
+    result.mismatchHistory.reserve(maxIterations);
 
     for (const auto& bus : buses)
     {
@@ -207,6 +208,9 @@ PowerFlowResult PowerFlowSolver::solve(
                 mismatchVector);
 
         result.iterations = iteration + 1;
+
+        result.mismatchHistory.push_back(
+            result.maxMismatch);
 
         std::cout
             << "Iteracija "

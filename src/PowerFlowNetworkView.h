@@ -108,7 +108,8 @@ protected:
     void calculateBusPositions(
         std::vector<gui::Point>& positions) const
     {
-        const int numberOfBuses = static_cast<int>(_buses.size());
+        const int numberOfBuses =
+            static_cast<int>(_buses.size());
 
         positions.clear();
         positions.resize(numberOfBuses);
@@ -119,12 +120,11 @@ protected:
         }
 
         /*
-            Za mrežu od tri čvora koristimo fiksni raspored:
+            Fiksni raspored za trosabirnicku mrezu:
+
                     1
                    / \
                   3---2
-
-            Tako su oznake grana i podaci čvorova uvijek pregledni.
         */
         if (numberOfBuses == 3)
         {
@@ -142,8 +142,10 @@ protected:
         for (int i = 0; i < numberOfBuses; ++i)
         {
             const double angle =
-                -pi / 2.0 +
-                2.0 * pi * static_cast<double>(i) / static_cast<double>(numberOfBuses);
+                -pi / 2.0
+                + 2.0 * pi
+                * static_cast<double>(i)
+                / static_cast<double>(numberOfBuses);
 
             positions[i] = gui::Point(
                 centerX + radius * std::cos(angle),
@@ -153,20 +155,32 @@ protected:
 
     void drawBackground() const
     {
-        gui::Rect backgroundRect(0.0, 0.0, 1350.0, 780.0);
+        gui::Rect backgroundRect(
+            0.0,
+            0.0,
+            1350.0,
+            780.0);
 
         gui::Shape::drawRect(
             backgroundRect,
             td::ColorID::SysCtrlBack);
 
-        gui::Rect outerBorder(15.0, 15.0, 1335.0, 765.0);
+        gui::Rect outerBorder(
+            15.0,
+            15.0,
+            1335.0,
+            765.0);
 
         gui::Shape::drawRect(
             outerBorder,
             td::ColorID::SysText,
             2.0f);
 
-        gui::Rect drawingArea(330.0, 120.0, 1290.0, 690.0);
+        gui::Rect drawingArea(
+            330.0,
+            120.0,
+            1290.0,
+            690.0);
 
         gui::Shape::drawRect(
             drawingArea,
@@ -177,9 +191,14 @@ protected:
 
     void drawTitle() const
     {
-        td::String title("Mreza nakon proracuna");
+        td::String title(
+            "Mreza nakon proracuna");
 
-        gui::Rect titleRect(20.0, 30.0, 1330.0, 60.0);
+        gui::Rect titleRect(
+            20.0,
+            30.0,
+            1330.0,
+            60.0);
 
         gui::DrawableString::draw(
             title,
@@ -192,7 +211,11 @@ protected:
         td::String subtitle(
             "Topologija mreze, tipovi cvorova i konacne vrijednosti napona");
 
-        gui::Rect subtitleRect(20.0, 62.0, 1330.0, 90.0);
+        gui::Rect subtitleRect(
+            20.0,
+            62.0,
+            1330.0,
+            90.0);
 
         gui::DrawableString::draw(
             subtitle,
@@ -212,7 +235,10 @@ protected:
         gui::Shape circleShape;
 
         circleShape.createCircle(
-            gui::Circle(position.x, position.y, 12.0),
+            gui::Circle(
+                position.x,
+                position.y,
+                12.0),
             1.0f);
 
         circleShape.drawFillAndWire(
@@ -222,20 +248,28 @@ protected:
 
         gui::DrawableString::draw(
             td::String(title),
-            gui::Point(position.x + 28.0, position.y - 14.0),
+            gui::Point(
+                position.x + 28.0,
+                position.y - 14.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String(description),
-            gui::Point(position.x + 28.0, position.y + 7.0),
+            gui::Point(
+                position.x + 28.0,
+                position.y + 7.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
     }
 
     void drawLegend() const
     {
-        gui::Rect legendRect(35.0, 125.0, 300.0, 330.0);
+        gui::Rect legendRect(
+            35.0,
+            125.0,
+            310.0,
+            330.0);
 
         gui::Shape::drawRect(
             legendRect,
@@ -252,24 +286,28 @@ protected:
             gui::Point(70.0, 190.0),
             td::ColorID::Yellow,
             "SLACK cvor",
-            "poznati modul i ugao napona");
+            "V i ugao zadati");
 
         drawLegendItem(
             gui::Point(70.0, 245.0),
             td::ColorID::Green,
             "PV cvor",
-            "poznati P i modul napona");
+            "P i modul V zadati");
 
         drawLegendItem(
             gui::Point(70.0, 300.0),
             td::ColorID::LightBlue,
             "PQ cvor",
-            "poznati P i Q");
+            "P i Q zadati");
     }
 
     void drawCalculationInfo() const
     {
-        gui::Rect infoRect(35.0, 375.0, 300.0, 605.0);
+        gui::Rect infoRect(
+            35.0,
+            375.0,
+            310.0,
+            635.0);
 
         gui::Shape::drawRect(
             infoRect,
@@ -290,7 +328,7 @@ protected:
 
         gui::DrawableString::draw(
             convergenceText,
-            gui::Point(58.0, 440.0),
+            gui::Point(58.0, 438.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
@@ -302,7 +340,7 @@ protected:
 
         gui::DrawableString::draw(
             iterationText,
-            gui::Point(58.0, 470.0),
+            gui::Point(58.0, 466.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
@@ -314,25 +352,25 @@ protected:
 
         gui::DrawableString::draw(
             mismatchText,
-            gui::Point(58.0, 500.0),
+            gui::Point(58.0, 494.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String("Upravljanje prikazom:"),
-            gui::Point(58.0, 545.0),
+            gui::Point(58.0, 540.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String("Lijevi klik ili tockic: uvecanje"),
-            gui::Point(58.0, 570.0),
+            gui::Point(58.0, 568.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String("Desni klik: umanjenje"),
-            gui::Point(58.0, 592.0),
+            gui::Point(58.0, 596.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
     }
@@ -342,24 +380,38 @@ protected:
         const gui::Point& p2,
         int branchIndex) const
     {
-        const double middleX = (p1.x + p2.x) / 2.0;
-        const double middleY = (p1.y + p2.y) / 2.0;
+        const double middleX =
+            (p1.x + p2.x) / 2.0;
 
-        const double dx = p2.x - p1.x;
-        const double dy = p2.y - p1.y;
+        const double middleY =
+            (p1.y + p2.y) / 2.0;
 
-        const double length = std::sqrt(dx * dx + dy * dy);
+        const double dx =
+            p2.x - p1.x;
+
+        const double dy =
+            p2.y - p1.y;
+
+        const double length =
+            std::sqrt(dx * dx + dy * dy);
 
         if (length < 1e-9)
         {
-            return gui::Point(middleX, middleY);
+            return gui::Point(
+                middleX,
+                middleY);
         }
 
-        const double normalX = -dy / length;
-        const double normalY = dx / length;
+        const double normalX =
+            -dy / length;
+
+        const double normalY =
+            dx / length;
 
         const double offset =
-            branchIndex % 2 == 0 ? 45.0 : -45.0;
+            branchIndex % 2 == 0
+            ? 45.0
+            : -45.0;
 
         return gui::Point(
             middleX + normalX * offset,
@@ -372,37 +424,39 @@ protected:
         const gui::Point& p2,
         int branchIndex) const
     {
-        /*
-            Posebne pozicije za trosabirnicku mrezu.
-            Time se uklanja preklapanje oznaka 1-2, 1-3 i 2-3.
-        */
         if (_buses.size() == 3)
         {
             const bool isBranch12 =
-                (branch.from == 1 && branch.to == 2) ||
-                (branch.from == 2 && branch.to == 1);
+                (branch.from == 1 && branch.to == 2)
+                || (branch.from == 2 && branch.to == 1);
 
             const bool isBranch13 =
-                (branch.from == 1 && branch.to == 3) ||
-                (branch.from == 3 && branch.to == 1);
+                (branch.from == 1 && branch.to == 3)
+                || (branch.from == 3 && branch.to == 1);
 
             const bool isBranch23 =
-                (branch.from == 2 && branch.to == 3) ||
-                (branch.from == 3 && branch.to == 2);
+                (branch.from == 2 && branch.to == 3)
+                || (branch.from == 3 && branch.to == 2);
 
             if (isBranch12)
             {
-                return gui::Point(930.0, 320.0);
+                return gui::Point(
+                    930.0,
+                    320.0);
             }
 
             if (isBranch13)
             {
-                return gui::Point(480.0, 320.0);
+                return gui::Point(
+                    480.0,
+                    320.0);
             }
 
             if (isBranch23)
             {
-                return gui::Point(700.0, 570.0);
+                return gui::Point(
+                    700.0,
+                    570.0);
             }
         }
 
@@ -415,20 +469,31 @@ protected:
     void drawBranches(
         const std::vector<gui::Point>& positions) const
     {
-        for (int i = 0; i < static_cast<int>(_branches.size()); ++i)
+        for (int i = 0;
+            i < static_cast<int>(_branches.size());
+            ++i)
         {
-            const auto& branch = _branches[i];
+            const auto& branch =
+                _branches[i];
 
-            const int fromIndex = findBusIndexById(branch.from);
-            const int toIndex = findBusIndexById(branch.to);
+            const int fromIndex =
+                findBusIndexById(
+                    branch.from);
+
+            const int toIndex =
+                findBusIndexById(
+                    branch.to);
 
             if (fromIndex < 0 || toIndex < 0)
             {
                 continue;
             }
 
-            const gui::Point p1 = positions[fromIndex];
-            const gui::Point p2 = positions[toIndex];
+            const gui::Point p1 =
+                positions[fromIndex];
+
+            const gui::Point p2 =
+                positions[toIndex];
 
             gui::Shape::drawLine(
                 p1,
@@ -452,7 +517,9 @@ protected:
 
             gui::DrawableString::draw(
                 branchTitle,
-                gui::Point(labelPosition.x, labelPosition.y),
+                gui::Point(
+                    labelPosition.x,
+                    labelPosition.y),
                 gui::Font::ID::SystemNormal,
                 td::ColorID::SysText);
 
@@ -466,7 +533,9 @@ protected:
 
             gui::DrawableString::draw(
                 branchParameters,
-                gui::Point(labelPosition.x, labelPosition.y + 23.0),
+                gui::Point(
+                    labelPosition.x,
+                    labelPosition.y + 23.0),
                 gui::Font::ID::SystemNormal,
                 td::ColorID::SysText);
         }
@@ -480,17 +549,23 @@ protected:
         {
             if (bus.id == 1)
             {
-                return gui::Point(position.x + 50.0, position.y - 10.0);
+                return gui::Point(
+                    position.x + 50.0,
+                    position.y - 10.0);
             }
 
             if (bus.id == 2)
             {
-                return gui::Point(position.x + 52.0, position.y - 12.0);
+                return gui::Point(
+                    position.x + 52.0,
+                    position.y - 12.0);
             }
 
             if (bus.id == 3)
             {
-                return gui::Point(position.x - 195.0, position.y - 12.0);
+                return gui::Point(
+                    position.x - 195.0,
+                    position.y - 12.0);
             }
         }
 
@@ -503,13 +578,19 @@ protected:
         int busIndex,
         const gui::Point& position) const
     {
-        const Bus& bus = _buses[busIndex];
-        const double nodeRadius = 32.0;
+        const Bus& bus =
+            _buses[busIndex];
+
+        const double nodeRadius =
+            32.0;
 
         gui::Shape nodeShape;
 
         nodeShape.createCircle(
-            gui::Circle(position.x, position.y, nodeRadius),
+            gui::Circle(
+                position.x,
+                position.y,
+                nodeRadius),
             2.0f);
 
         nodeShape.drawFillAndWire(
@@ -519,7 +600,9 @@ protected:
 
         td::String busNumber;
 
-        busNumber.format("%d", bus.id);
+        busNumber.format(
+            "%d",
+            bus.id);
 
         gui::Rect numberRect(
             position.x - nodeRadius,
@@ -544,18 +627,24 @@ protected:
 
         gui::DrawableString::draw(
             typeText,
-            gui::Point(position.x - 55.0, position.y + 48.0),
+            gui::Point(
+                position.x - 55.0,
+                position.y + 48.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
-        if (busIndex >= static_cast<int>(_result.voltages.size()) ||
-            busIndex >= static_cast<int>(_result.angles.size()))
+        if (busIndex >=
+            static_cast<int>(_result.voltages.size())
+            || busIndex >=
+            static_cast<int>(_result.angles.size()))
         {
             return;
         }
 
         const double angleDegrees =
-            _result.angles[busIndex] * 180.0 / 3.14159265358979323846;
+            _result.angles[busIndex]
+            * 180.0
+            / 3.14159265358979323846;
 
         const gui::Point infoPosition =
             calculateBusInformationPosition(
@@ -582,7 +671,9 @@ protected:
 
         gui::DrawableString::draw(
             angleText,
-            gui::Point(infoPosition.x, infoPosition.y + 24.0),
+            gui::Point(
+                infoPosition.x,
+                infoPosition.y + 24.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
     }
@@ -590,9 +681,13 @@ protected:
     void drawBuses(
         const std::vector<gui::Point>& positions) const
     {
-        for (int i = 0; i < static_cast<int>(_buses.size()); ++i)
+        for (int i = 0;
+            i < static_cast<int>(_buses.size());
+            ++i)
         {
-            drawBus(i, positions[i]);
+            drawBus(
+                i,
+                positions[i]);
         }
     }
 
@@ -601,7 +696,11 @@ protected:
         td::String footer(
             "Prikaz se automatski formira prema ucitanim podacima o cvorovima i granama.");
 
-        gui::Rect footerRect(20.0, 720.0, 1330.0, 750.0);
+        gui::Rect footerRect(
+            20.0,
+            720.0,
+            1330.0,
+            750.0);
 
         gui::DrawableString::draw(
             footer,
@@ -617,7 +716,11 @@ protected:
         td::String message(
             "Najprije pokrenite proracun, a zatim otvorite prikaz mreze.");
 
-        gui::Rect messageRect(20.0, 350.0, 1330.0, 390.0);
+        gui::Rect messageRect(
+            20.0,
+            350.0,
+            1330.0,
+            390.0);
 
         gui::DrawableString::draw(
             message,

@@ -57,7 +57,7 @@ add_executable(${SOLUTION_NAME}
     ${PROJECT_SOURCES}
     ${PROJECT_INC_TD}
     ${PROJECT_INC_GUI}
-)
+ "ConvergenceGraphPanel.h" "ConvergenceGraphWindow.h")
 
 target_compile_definitions(${SOLUTION_NAME}
     PRIVATE

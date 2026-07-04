@@ -46,6 +46,10 @@ struct PowerFlowResult
     int iterations = 0;
     double maxMismatch = 0.0;
 
+    // Najvece odstupanje nakon svake Newton-Raphson iteracije.
+    // Koristi se za graf konvergencije.
+    std::vector<double> mismatchHistory;
+
     double toleranceUsed = 1e-6;
     int maxIterationsUsed = 20;
 

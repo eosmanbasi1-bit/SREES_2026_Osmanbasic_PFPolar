@@ -8,7 +8,9 @@
 #include "PowerFlowSettings.h"
 #include "NetworkDiagramExporter.h"
 #include "NetworkDiagramWindow.h"
+#include "ConvergenceGraphWindow.h"
 
+#include <gui/StandardTabView.h>
 #include <gui/View.h>
 #include <gui/Label.h>
 #include <gui/LineEdit.h>
@@ -23,6 +25,7 @@
 
 #include <cmath>
 #include <fstream>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -30,7 +33,43 @@
 #define PROJECT_SOURCE_DIR "."
 #endif
 
-class PowerFlowView : public gui::View
+
+class PowerFlowTextPage : public gui::View
+{
+protected:
+    gui::TextEdit _textEdit;
+    gui::GridLayout _gridLayout;
+
+public:
+    PowerFlowTextPage()
+        : _gridLayout(1, 1)
+    {
+        gui::GridComposer gridComposer(_gridLayout);
+
+        gridComposer.appendRow(_textEdit, 0);
+
+        setLayout(&_gridLayout);
+    }
+
+    void setText(
+        const td::String& text)
+    {
+        _textEdit.setText(text);
+    }
+
+    void clean()
+    {
+        _textEdit.clean();
+    }
+
+    gui::TextEdit& getTextEdit()
+    {
+        return _textEdit;
+    }
+};
+
+
+class PowerFlowCalculationPage : public gui::View
 {
 protected:
     gui::Label _titleLabel;
@@ -54,37 +93,41 @@ protected:
     gui::Button _resetButton;
     gui::Button _clearButton;
     gui::Button _showNetworkButton;
+    gui::Button _showConvergenceButton;
     gui::Button _saveSvgButton;
     gui::Button _runButton;
 
     gui::HorizontalLayout _buttonLayout;
 
     gui::Label _statusLabel;
-    gui::TextEdit _resultsTextEdit;
+    gui::TextEdit _informationTextEdit;
 
     gui::GridLayout _gridLayout;
 
-    std::vector<Bus> _lastBuses;
-    std::vector<Branch> _lastBranches;
-    PowerFlowResult _lastResult;
-    bool _hasSolvedResult = false;
+    std::function<void()> _onRun;
+    std::function<void()> _onReset;
+    std::function<void()> _onClear;
+    std::function<void()> _onShowNetwork;
+    std::function<void()> _onShowConvergence;
+    std::function<void()> _onSaveSvg;
 
 public:
-    PowerFlowView()
+    PowerFlowCalculationPage()
         : _titleLabel("Tokovi snaga u polarnim koordinatama")
         , _descriptionLabel("Newton-Raphson metoda | natID dense i sparse matrice")
         , _busFileLabel("Datoteka cvorova:")
         , _branchFileLabel("Datoteka grana:")
         , _toleranceLabel("Tolerancija epsilon:")
         , _maxIterationsLabel("Maksimalan broj iteracija:")
-        , _autoOpenCanvasCheckBox("Automatski otvori Canvas prikaz mreze")
+        , _autoOpenCanvasCheckBox("Automatski otvori prikaz mreze")
         , _saveSvgCheckBox("Sacuvaj SVG dijagram mreze")
         , _resetButton("Vrati pocetne")
         , _clearButton("Ocisti rezultate")
         , _showNetworkButton("Otvori mrezu")
+        , _showConvergenceButton("Graf konvergencije")
         , _saveSvgButton("Generisi SVG")
         , _runButton("Pokreni proracun")
-        , _buttonLayout(6)
+        , _buttonLayout(7)
         , _statusLabel("Status: aplikacija je spremna za pokretanje proracuna.")
         , _gridLayout(9, 4)
     {
@@ -95,27 +138,19 @@ public:
             "Relativna ili apsolutna putanja do fajla sa podacima o granama.");
 
         _toleranceEdit.setToolTip(
-            "Pozitivna vrijednost epsilon. Newton-Raphson staje kada je maksimalno odstupanje manje od ove vrijednosti.");
+            "Newton-Raphson staje kada maksimalno odstupanje postane manje od epsilon.");
 
         _maxIterationsEdit.setToolTip(
             "Najveci dozvoljeni broj Newton-Raphson iteracija.");
 
-        _resetButton.setType(
-            gui::Button::Type::Default);
-
-        _clearButton.setType(
-            gui::Button::Type::Destructive);
-
-        _showNetworkButton.setType(
-            gui::Button::Type::Constructive);
-
-        _saveSvgButton.setType(
-            gui::Button::Type::Constructive);
+        _resetButton.setType(gui::Button::Type::Default);
+        _clearButton.setType(gui::Button::Type::Destructive);
+        _showNetworkButton.setType(gui::Button::Type::Constructive);
+        _showConvergenceButton.setType(gui::Button::Type::Constructive);
+        _saveSvgButton.setType(gui::Button::Type::Constructive);
 
         _runButton.setAsDefault();
-
-        _runButton.setType(
-            gui::Button::Type::Constructive);
+        _runButton.setType(gui::Button::Type::Constructive);
 
         _buttonLayout
             << _resetButton
@@ -125,59 +160,53 @@ public:
 
         _buttonLayout
             << _showNetworkButton
+            << _showConvergenceButton
             << _saveSvgButton
             << _runButton;
 
-        gui::GridComposer gridComposer(
-            _gridLayout);
+        gui::GridComposer gridComposer(_gridLayout);
 
-        gridComposer.appendRow(
-            _titleLabel,
-            0);
+        gridComposer.appendRow(_titleLabel, 0);
+        gridComposer.appendRow(_descriptionLabel, 0);
 
-        gridComposer.appendRow(
-            _descriptionLabel,
-            0);
-
-        gridComposer.appendRow(
-            _busFileLabel)
+        gridComposer.appendRow(_busFileLabel)
             << _busFileEdit
             << _branchFileLabel
             << _branchFileEdit;
 
-        gridComposer.appendRow(
-            _toleranceLabel)
+        gridComposer.appendRow(_toleranceLabel)
             << _toleranceEdit
             << _maxIterationsLabel
             << _maxIterationsEdit;
 
-        gridComposer.appendRow(
-            _autoOpenCanvasCheckBox,
-            0);
-
-        gridComposer.appendRow(
-            _saveSvgCheckBox,
-            0);
-
-        gridComposer.appendRow(
-            _buttonLayout,
-            0);
-
-        gridComposer.appendRow(
-            _statusLabel,
-            0);
-
-        gridComposer.appendRow(
-            _resultsTextEdit,
-            0);
+        gridComposer.appendRow(_autoOpenCanvasCheckBox, 0);
+        gridComposer.appendRow(_saveSvgCheckBox, 0);
+        gridComposer.appendRow(_buttonLayout, 0);
+        gridComposer.appendRow(_statusLabel, 0);
+        gridComposer.appendRow(_informationTextEdit, 0);
 
         setLayout(&_gridLayout);
 
         setDefaultConfiguration();
-        showStartMessage();
+        setStartInformation();
     }
 
-protected:
+    void setHandlers(
+        std::function<void()> onRun,
+        std::function<void()> onReset,
+        std::function<void()> onClear,
+        std::function<void()> onShowNetwork,
+        std::function<void()> onShowConvergence,
+        std::function<void()> onSaveSvg)
+    {
+        _onRun = onRun;
+        _onReset = onReset;
+        _onClear = onClear;
+        _onShowNetwork = onShowNetwork;
+        _onShowConvergence = onShowConvergence;
+        _onSaveSvg = onSaveSvg;
+    }
+
     void setDefaultConfiguration()
     {
         _busFileEdit.setText("data/bus.txt");
@@ -186,49 +215,81 @@ protected:
         _toleranceEdit.setText("0.000001");
         _maxIterationsEdit.setText("20");
 
-        _autoOpenCanvasCheckBox.setChecked(
-            true,
-            false);
-
-        _saveSvgCheckBox.setChecked(
-            true,
-            false);
+        _autoOpenCanvasCheckBox.setChecked(true, false);
+        _saveSvgCheckBox.setChecked(true, false);
     }
 
-    void showStartMessage()
+    void setStartInformation()
     {
         td::String text;
 
-        text += "TOKOVI SNAGA U POLARNIM KOORDINATAMA\n\n";
+        text += "KORACI ZA PRORACUN\n\n";
+        text += "1. Provjerite putanje do fajlova sa cvorovima i granama.\n";
+        text += "2. Postavite toleranciju epsilon i maksimalan broj iteracija.\n";
+        text += "3. Kliknite 'Pokreni proracun'.\n\n";
 
-        text += "1. Provjerite putanje do ulaznih fajlova.\n";
-        text += "2. Postavite epsilon i maksimalan broj iteracija.\n";
-        text += "3. Odaberite Canvas prikaz i SVG izlaz po potrebi.\n";
-        text += "4. Kliknite 'Pokreni proracun'.\n\n";
+        text += "Nakon uspjesnog proracuna:\n";
+        text += "  - Rezultati: sazet pregled napona, tokova i konvergencije.\n";
+        text += "  - Detalji: ulazni podaci, snage po cvorovima i Ybus.\n";
+        text += "  - Pomoc: kratko objasnjenje tipova cvorova i parametara.\n";
 
-        text += "Napomena:\n";
-        text += "  Epsilon predstavlja maksimalno dozvoljeno odstupanje snaga pri zavrsetku Newton-Raphson iteracija.\n";
-        text += "  Manji epsilon daje strozi kriterij konvergencije, ali moze zahtijevati vise iteracija.\n";
-        text += "  Proracun koristi polarne velicine: modul napona V i ugao napona delta.\n";
-
-        _resultsTextEdit.setText(text);
+        _informationTextEdit.setText(text);
     }
 
-    std::string getLineEditText(
+    void setStatus(
+        const char* text)
+    {
+        _statusLabel.setTitle(text);
+    }
+
+    void setStatus(
+        const td::String& text)
+    {
+        _statusLabel.setTitle(text);
+    }
+
+    std::string getBusFilePath() const
+    {
+        return getTrimmedText(_busFileEdit);
+    }
+
+    std::string getBranchFilePath() const
+    {
+        return getTrimmedText(_branchFileEdit);
+    }
+
+    std::string getToleranceText() const
+    {
+        return getTrimmedText(_toleranceEdit);
+    }
+
+    std::string getMaxIterationsText() const
+    {
+        return getTrimmedText(_maxIterationsEdit);
+    }
+
+    bool shouldAutoOpenNetwork() const
+    {
+        return _autoOpenCanvasCheckBox.isChecked();
+    }
+
+    bool shouldSaveSvg() const
+    {
+        return _saveSvgCheckBox.isChecked();
+    }
+
+protected:
+    std::string getTrimmedText(
         const gui::LineEdit& lineEdit) const
     {
-        td::String text =
+        const td::String text =
             lineEdit.getText();
 
-        return trim(text.c_str());
-    }
+        const std::string stdText =
+            text.c_str();
 
-    std::string trim(
-        const std::string& text) const
-    {
         const std::size_t first =
-            text.find_first_not_of(
-                " \t\r\n");
+            stdText.find_first_not_of(" \t\r\n");
 
         if (first == std::string::npos)
         {
@@ -236,12 +297,219 @@ protected:
         }
 
         const std::size_t last =
-            text.find_last_not_of(
-                " \t\r\n");
+            stdText.find_last_not_of(" \t\r\n");
 
-        return text.substr(
+        return stdText.substr(
             first,
             last - first + 1);
+    }
+
+    bool onClick(
+        gui::Button* button) override
+    {
+        if (button == &_runButton)
+        {
+            if (_onRun)
+            {
+                _onRun();
+            }
+
+            return true;
+        }
+
+        if (button == &_resetButton)
+        {
+            setDefaultConfiguration();
+            setStartInformation();
+
+            if (_onReset)
+            {
+                _onReset();
+            }
+
+            return true;
+        }
+
+        if (button == &_clearButton)
+        {
+            if (_onClear)
+            {
+                _onClear();
+            }
+
+            return true;
+        }
+
+        if (button == &_showNetworkButton)
+        {
+            if (_onShowNetwork)
+            {
+                _onShowNetwork();
+            }
+
+            return true;
+        }
+
+        if (button == &_showConvergenceButton)
+        {
+            if (_onShowConvergence)
+            {
+                _onShowConvergence();
+            }
+
+            return true;
+        }
+
+        if (button == &_saveSvgButton)
+        {
+            if (_onSaveSvg)
+            {
+                _onSaveSvg();
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+};
+
+
+class PowerFlowView : public gui::StandardTabView
+{
+protected:
+    PowerFlowCalculationPage _calculationPage;
+    PowerFlowTextPage _resultsPage;
+    PowerFlowTextPage _detailsPage;
+    PowerFlowTextPage _helpPage;
+
+    std::vector<Bus> _lastBuses;
+    std::vector<Branch> _lastBranches;
+    PowerFlowResult _lastResult;
+
+    bool _hasSolvedResult = false;
+
+public:
+    PowerFlowView()
+    {
+        addView(&_calculationPage, "Proracun");
+        addView(&_resultsPage, "Rezultati");
+        addView(&_detailsPage, "Detalji");
+        addView(&_helpPage, "Pomoc");
+
+        _calculationPage.setHandlers(
+            [this]()
+            {
+                runPowerFlow();
+            },
+            [this]()
+            {
+                resetApplication();
+            },
+            [this]()
+            {
+                clearResults();
+            },
+            [this]()
+            {
+                openNetworkDiagram();
+            },
+            [this]()
+            {
+                openConvergenceGraph();
+            },
+            [this]()
+            {
+                generateSvg();
+            });
+
+        setHelpText();
+        setStartResultText();
+        setStartDetailsText();
+    }
+
+protected:
+    void setHelpText()
+    {
+        td::String text;
+
+        text += "POMOC\n\n";
+
+        text += "1. Tipovi cvorova\n\n";
+        text += "SLACK cvor\n";
+        text += "  Referentni cvor. Poznati su modul i ugao napona.\n\n";
+
+        text += "PV cvor\n";
+        text += "  Poznati su aktivna snaga P i modul napona V.\n";
+        text += "  U Newton-Raphson postupku odredjuje se ugao napona.\n\n";
+
+        text += "PQ cvor\n";
+        text += "  Poznate su aktivna i reaktivna snaga, P i Q.\n";
+        text += "  Odredjuju se modul i ugao napona.\n\n";
+
+        text += "2. Epsilon\n\n";
+        text += "Epsilon je kriterij zaustavljanja Newton-Raphson postupka.\n";
+        text += "Proracun konvergira kada maksimalno odstupanje postane manje od epsilon.\n";
+        text += "Manja vrijednost epsilon daje strozi kriterij i obicno vise iteracija.\n\n";
+
+        text += "3. Graf konvergencije\n\n";
+        text += "Graf prikazuje maksimalno odstupanje nakon svake iteracije.\n";
+        text += "Vertikalna osa je logaritamska, jer se odstupanje moze smanjiti za vise redova velicine.\n\n";
+
+        text += "4. Koordinate\n\n";
+        text += "Proracun koristi polarni oblik napona: V_i * exp(j * delta_i).\n";
+        text += "Nepoznate su uglovi PV i PQ cvorova te moduli PQ cvorova.\n";
+
+        _helpPage.setText(text);
+    }
+
+    void setStartResultText()
+    {
+        td::String text;
+
+        text += "REZULTATI PRORACUNA\n\n";
+        text += "Nakon pokretanja proracuna ovdje ce biti prikazani:\n\n";
+        text += "  - status konvergencije,\n";
+        text += "  - broj iteracija,\n";
+        text += "  - tok konvergencije,\n";
+        text += "  - konacni naponi,\n";
+        text += "  - tokovi snaga po granama.\n";
+
+        _resultsPage.setText(text);
+    }
+
+    void setStartDetailsText()
+    {
+        td::String text;
+
+        text += "DETALJI PRORACUNA\n\n";
+        text += "Nakon pokretanja proracuna ovdje ce biti prikazani:\n\n";
+        text += "  - ulazni podaci o cvorovima i granama,\n";
+        text += "  - izracunate snage po cvorovima,\n";
+        text += "  - admitansna matrica Ybus = G + jB,\n";
+        text += "  - putanje izlaznih fajlova.\n";
+
+        _detailsPage.setText(text);
+    }
+
+    void resetApplication()
+    {
+        setStartResultText();
+        setStartDetailsText();
+
+        _hasSolvedResult = false;
+
+        _calculationPage.setStatus(
+            "Status: pocetne vrijednosti su vracene.");
+    }
+
+    void clearResults()
+    {
+        _resultsPage.clean();
+        _detailsPage.clean();
+
+        _calculationPage.setStatus(
+            "Status: rezultati su obrisani.");
     }
 
     bool parsePositiveDouble(
@@ -250,8 +518,7 @@ protected:
     {
         try
         {
-            std::size_t consumedCharacters =
-                0;
+            std::size_t consumedCharacters = 0;
 
             value = std::stod(
                 text,
@@ -277,8 +544,7 @@ protected:
     {
         try
         {
-            std::size_t consumedCharacters =
-                0;
+            std::size_t consumedCharacters = 0;
 
             value = std::stoi(
                 text,
@@ -304,16 +570,16 @@ protected:
         std::string& errorMessage) const
     {
         busFilePath =
-            getLineEditText(_busFileEdit);
+            _calculationPage.getBusFilePath();
 
         branchFilePath =
-            getLineEditText(_branchFileEdit);
+            _calculationPage.getBranchFilePath();
 
         const std::string toleranceText =
-            getLineEditText(_toleranceEdit);
+            _calculationPage.getToleranceText();
 
         const std::string maxIterationsText =
-            getLineEditText(_maxIterationsEdit);
+            _calculationPage.getMaxIterationsText();
 
         if (busFilePath.empty())
         {
@@ -428,6 +694,29 @@ protected:
         text += summary;
     }
 
+    void appendConvergenceHistory(
+        td::String& text,
+        const PowerFlowResult& result) const
+    {
+        text += "TOK KONVERGENCIJE\n\n";
+        text += "Iteracija    Maksimalno odstupanje\n";
+        text += "----------------------------------\n";
+
+        for (int i = 0;
+            i < static_cast<int>(result.mismatchHistory.size());
+            ++i)
+        {
+            td::String line;
+
+            line.format(
+                "%-12d %.12e\n",
+                i + 1,
+                result.mismatchHistory[i]);
+
+            text += line;
+        }
+    }
+
     void appendFinalVoltages(
         td::String& text,
         const PowerFlowResult& result) const
@@ -465,8 +754,7 @@ protected:
         text += "Cvor  Tip      Pcalc        Qcalc        Pnet         Qnet         dP           dQ\n";
         text += "--------------------------------------------------------------------------------------\n";
 
-        for (const auto& busPower :
-            result.busPowers)
+        for (const auto& busPower : result.busPowers)
         {
             td::String line;
 
@@ -493,8 +781,7 @@ protected:
         text += "Grana       Pij          Qij          Pji          Qji          Pgub        Qgub\n";
         text += "--------------------------------------------------------------------------------\n";
 
-        for (const auto& branchFlow :
-            result.branchFlows)
+        for (const auto& branchFlow : result.branchFlows)
         {
             td::String line;
 
@@ -649,37 +936,12 @@ protected:
         return saved;
     }
 
-    void openNetworkDiagram()
-    {
-        if (!_hasSolvedResult)
-        {
-            _statusLabel.setTitle(
-                "Status: prvo pokrenite proracun, zatim otvorite graficki prikaz.");
-
-            return;
-        }
-
-        NetworkDiagramWindow* networkDiagramWindow =
-            new NetworkDiagramWindow();
-
-        networkDiagramWindow->setNetworkData(
-            _lastBuses,
-            _lastBranches,
-            _lastResult);
-
-        networkDiagramWindow->open();
-        networkDiagramWindow->setFocus();
-    }
-
     void showError(
         const std::string& errorMessage)
     {
-        _statusLabel.setTitle(
-            "Status: greska pri pokretanju proracuna.");
+        td::String resultText;
 
-        td::String text;
-
-        text += "GRESKA\n\n";
+        resultText += "GRESKA PRI POKRETANJU PRORACUNA\n\n";
 
         td::String message;
 
@@ -687,10 +949,13 @@ protected:
             "%s\n",
             errorMessage.c_str());
 
-        text += message;
-        text += "\nProvjerite ulazne vrijednosti i pokusajte ponovo.\n";
+        resultText += message;
+        resultText += "\nProvjerite ulazne vrijednosti i pokusajte ponovo.\n";
 
-        _resultsTextEdit.setText(text);
+        _resultsPage.setText(resultText);
+
+        _calculationPage.setStatus(
+            "Status: greska pri pokretanju proracuna.");
     }
 
     void runPowerFlow()
@@ -766,13 +1031,13 @@ protected:
 
         appendSeparator(resultText);
 
-        appendFinalVoltages(
+        appendConvergenceHistory(
             resultText,
             result);
 
         appendSeparator(resultText);
 
-        appendBusPowers(
+        appendFinalVoltages(
             resultText,
             result);
 
@@ -782,31 +1047,51 @@ protected:
             resultText,
             result);
 
-        appendSeparator(resultText);
+        td::String detailsText;
+
+        detailsText += "DETALJI PRORACUNA\n";
+
+        appendSeparator(detailsText);
 
         appendInputData(
-            resultText,
+            detailsText,
             buses,
             branches);
 
-        appendSeparator(resultText);
+        appendSeparator(detailsText);
+
+        appendBusPowers(
+            detailsText,
+            result);
+
+        appendSeparator(detailsText);
 
         appendYBus(
-            resultText,
+            detailsText,
             yBusData);
 
-        appendSeparator(resultText);
+        td::String fullReport;
+
+        fullReport += resultText;
+
+        appendSeparator(fullReport);
+
+        fullReport += detailsText;
 
         td::String resultsFileMessage;
 
         saveResultsToFile(
-            resultText,
+            fullReport,
             resultsFileMessage);
 
-        resultText += "IZLAZNI FAJLOVI\n\n";
-        resultText += resultsFileMessage;
+        detailsText += "\n";
 
-        if (_saveSvgCheckBox.isChecked())
+        appendSeparator(detailsText);
+
+        detailsText += "IZLAZNI FAJLOVI\n\n";
+        detailsText += resultsFileMessage;
+
+        if (_calculationPage.shouldSaveSvg())
         {
             td::String svgMessage;
 
@@ -816,15 +1101,16 @@ protected:
                 result,
                 svgMessage);
 
-            resultText += svgMessage;
+            detailsText += svgMessage;
         }
         else
         {
-            resultText +=
+            detailsText +=
                 "SVG dijagram nije generisan jer opcija nije odabrana.\n";
         }
 
-        _resultsTextEdit.setText(resultText);
+        _resultsPage.setText(resultText);
+        _detailsPage.setText(detailsText);
 
         td::String status;
 
@@ -836,83 +1122,94 @@ protected:
             result.iterations,
             result.maxMismatch);
 
-        _statusLabel.setTitle(status);
+        _calculationPage.setStatus(status);
 
-        if (_autoOpenCanvasCheckBox.isChecked())
+        if (_calculationPage.shouldAutoOpenNetwork())
         {
             openNetworkDiagram();
         }
     }
 
-    bool onClick(
-        gui::Button* button) override
+    void openNetworkDiagram()
     {
-        if (button == &_runButton)
+        if (!_hasSolvedResult)
         {
-            runPowerFlow();
-            return true;
+            _calculationPage.setStatus(
+                "Status: prvo pokrenite proracun, zatim otvorite prikaz mreze.");
+
+            return;
         }
 
-        if (button == &_resetButton)
+        NetworkDiagramWindow* networkDiagramWindow =
+            new NetworkDiagramWindow();
+
+        networkDiagramWindow->setNetworkData(
+            _lastBuses,
+            _lastBranches,
+            _lastResult);
+
+        networkDiagramWindow->open();
+        networkDiagramWindow->setFocus();
+    }
+
+    void openConvergenceGraph()
+    {
+        if (!_hasSolvedResult)
         {
-            setDefaultConfiguration();
-            showStartMessage();
+            _calculationPage.setStatus(
+                "Status: prvo pokrenite proracun, zatim otvorite graf konvergencije.");
 
-            _statusLabel.setTitle(
-                "Status: pocetne vrijednosti su vracene.");
-
-            return true;
+            return;
         }
 
-        if (button == &_clearButton)
+        if (_lastResult.mismatchHistory.empty())
         {
-            _resultsTextEdit.clean();
+            _calculationPage.setStatus(
+                "Status: podaci o konvergenciji nisu dostupni.");
 
-            _statusLabel.setTitle(
-                "Status: rezultati su obrisani.");
-
-            return true;
+            return;
         }
 
-        if (button == &_showNetworkButton)
+        ConvergenceGraphWindow* convergenceGraphWindow =
+            new ConvergenceGraphWindow();
+
+        convergenceGraphWindow->setResult(
+            _lastResult);
+
+        convergenceGraphWindow->open();
+        convergenceGraphWindow->setFocus();
+    }
+
+    void generateSvg()
+    {
+        if (!_hasSolvedResult)
         {
-            openNetworkDiagram();
-            return true;
+            _calculationPage.setStatus(
+                "Status: SVG se moze generisati tek nakon proracuna.");
+
+            return;
         }
 
-        if (button == &_saveSvgButton)
-        {
-            if (!_hasSolvedResult)
-            {
-                _statusLabel.setTitle(
-                    "Status: SVG se moze generisati tek nakon proracuna.");
+        td::String svgMessage;
 
-                return true;
-            }
-
-            td::String svgMessage;
-
-            const bool saved =
-                saveSvg(
-                    _lastBuses,
-                    _lastBranches,
-                    _lastResult,
-                    svgMessage);
-
-            _resultsTextEdit.appendString(
-                "\nSVG IZLAZ\n");
-
-            _resultsTextEdit.appendString(
+        const bool saved =
+            saveSvg(
+                _lastBuses,
+                _lastBranches,
+                _lastResult,
                 svgMessage);
 
-            _statusLabel.setTitle(
-                saved
-                ? "Status: SVG dijagram je uspjesno generisan."
-                : "Status: generisanje SVG dijagrama nije uspjelo.");
+        td::String detailsText;
 
-            return true;
-        }
+        detailsText += "\nSVG IZLAZ\n";
+        detailsText += svgMessage;
 
-        return false;
+        _detailsPage.getTextEdit().appendString(
+            detailsText);
+
+        _calculationPage.setStatus(
+            saved
+            ? "Status: SVG dijagram je uspjesno generisan."
+            : "Status: generisanje SVG dijagrama nije uspjelo.");
     }
 };
