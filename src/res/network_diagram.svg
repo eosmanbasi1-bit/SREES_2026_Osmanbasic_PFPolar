@@ -6,29 +6,77 @@
 <text x="500" y="85" text-anchor="middle" font-family="Arial" font-size="15">Project: SREES_2026_Osmanbasic_PFPolar</text>
 <text x="500" y="110" text-anchor="middle" font-family="Arial" font-size="14">Topology generated automatically from bus.txt and branch.txt</text>
 <line x1="500" y1="120" x2="621.244" y2="330" stroke="black" stroke-width="3"/>
-<text x="568.622" y="217" font-family="Arial" font-size="13" fill="black">1-2</text>
-<text x="568.622" y="235" font-family="Arial" font-size="11" fill="black">R=0.020, X=0.060</text>
-<line x1="500" y1="120" x2="378.756" y2="330" stroke="black" stroke-width="3"/>
-<text x="447.378" y="217" font-family="Arial" font-size="13" fill="black">1-3</text>
-<text x="447.378" y="235" font-family="Arial" font-size="11" fill="black">R=0.080, X=0.240</text>
-<line x1="621.244" y1="330" x2="378.756" y2="330" stroke="black" stroke-width="3"/>
-<text x="508" y="322" font-family="Arial" font-size="13" fill="black">2-3</text>
-<text x="508" y="340" font-family="Arial" font-size="11" fill="black">R=0.060, X=0.180</text>
+<text x="568.622" y="217" font-family="Arial" font-size="13" fill="black">1-4</text>
+<text x="568.622" y="235" font-family="Arial" font-size="11" fill="black">R=0.000, X=0.058</text>
+<line x1="621.244" y1="330" x2="547.883" y2="391.557" stroke="black" stroke-width="3"/>
+<text x="592.563" y="352.778" font-family="Arial" font-size="13" fill="black">4-5</text>
+<text x="592.563" y="370.778" font-family="Arial" font-size="11" fill="black">R=0.017, X=0.092</text>
+<line x1="547.883" y1="391.557" x2="452.117" y2="391.557" stroke="black" stroke-width="3"/>
+<text x="508" y="383.557" font-family="Arial" font-size="13" fill="black">5-6</text>
+<text x="508" y="401.557" font-family="Arial" font-size="11" fill="black">R=0.039, X=0.170</text>
+<line x1="637.873" y1="235.689" x2="452.117" y2="391.557" stroke="black" stroke-width="3"/>
+<text x="552.995" y="305.623" font-family="Arial" font-size="13" fill="black">3-6</text>
+<text x="552.995" y="323.623" font-family="Arial" font-size="11" fill="black">R=0.000, X=0.059</text>
+<line x1="452.117" y1="391.557" x2="378.756" y2="330" stroke="black" stroke-width="3"/>
+<text x="423.437" y="352.778" font-family="Arial" font-size="13" fill="black">6-7</text>
+<text x="423.437" y="370.778" font-family="Arial" font-size="11" fill="black">R=0.012, X=0.101</text>
+<line x1="378.756" y1="330" x2="362.127" y2="235.689" stroke="black" stroke-width="3"/>
+<text x="378.442" y="274.845" font-family="Arial" font-size="13" fill="black">7-8</text>
+<text x="378.442" y="292.845" font-family="Arial" font-size="11" fill="black">R=0.009, X=0.072</text>
+<line x1="362.127" y1="235.689" x2="589.99" y2="152.754" stroke="black" stroke-width="3"/>
+<text x="484.059" y="186.222" font-family="Arial" font-size="13" fill="black">8-2</text>
+<text x="484.059" y="204.222" font-family="Arial" font-size="11" fill="black">R=0.000, X=0.062</text>
+<line x1="362.127" y1="235.689" x2="410.01" y2="152.754" stroke="black" stroke-width="3"/>
+<text x="394.068" y="186.222" font-family="Arial" font-size="13" fill="black">8-9</text>
+<text x="394.068" y="204.222" font-family="Arial" font-size="11" fill="black">R=0.032, X=0.161</text>
+<line x1="410.01" y1="152.754" x2="621.244" y2="330" stroke="black" stroke-width="3"/>
+<text x="523.627" y="233.377" font-family="Arial" font-size="13" fill="black">9-4</text>
+<text x="523.627" y="251.377" font-family="Arial" font-size="11" fill="black">R=0.010, X=0.085</text>
 <circle cx="500" cy="120" r="32" fill="#FFE08A" stroke="black" stroke-width="3"/>
 <text x="500" y="126" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">1</text>
 <text x="500" y="172" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 1 [SLACK]</text>
-<text x="500" y="192" text-anchor="middle" font-family="Arial" font-size="13">V=1.0600 pu</text>
+<text x="500" y="192" text-anchor="middle" font-family="Arial" font-size="13">V=1.0000 pu</text>
 <text x="500" y="210" text-anchor="middle" font-family="Arial" font-size="13">angle=0.00 deg</text>
-<circle cx="621.244" cy="330" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
-<text x="621.244" y="336" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">2</text>
-<text x="621.244" y="382" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 2 [PV]</text>
-<text x="621.244" y="402" text-anchor="middle" font-family="Arial" font-size="13">V=1.0400 pu</text>
-<text x="621.244" y="420" text-anchor="middle" font-family="Arial" font-size="13">angle=0.21 deg</text>
+<circle cx="589.99" cy="152.754" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
+<text x="589.99" y="158.754" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">2</text>
+<text x="589.99" y="204.754" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 2 [PV]</text>
+<text x="589.99" y="224.754" text-anchor="middle" font-family="Arial" font-size="13">V=1.0000 pu</text>
+<text x="589.99" y="242.754" text-anchor="middle" font-family="Arial" font-size="13">angle=9.67 deg</text>
+<circle cx="637.873" cy="235.689" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
+<text x="637.873" y="241.689" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">3</text>
+<text x="637.873" y="287.689" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 3 [PV]</text>
+<text x="637.873" y="307.689" text-anchor="middle" font-family="Arial" font-size="13">V=1.0000 pu</text>
+<text x="637.873" y="325.689" text-anchor="middle" font-family="Arial" font-size="13">angle=4.77 deg</text>
+<circle cx="621.244" cy="330" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
+<text x="621.244" y="336" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">4</text>
+<text x="621.244" y="382" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 4 [PQ]</text>
+<text x="621.244" y="402" text-anchor="middle" font-family="Arial" font-size="13">V=0.9870 pu</text>
+<text x="621.244" y="420" text-anchor="middle" font-family="Arial" font-size="13">angle=-2.41 deg</text>
+<circle cx="547.883" cy="391.557" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
+<text x="547.883" y="397.557" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">5</text>
+<text x="547.883" y="443.557" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 5 [PQ]</text>
+<text x="547.883" y="463.557" text-anchor="middle" font-family="Arial" font-size="13">V=0.9755 pu</text>
+<text x="547.883" y="481.557" text-anchor="middle" font-family="Arial" font-size="13">angle=-4.02 deg</text>
+<circle cx="452.117" cy="391.557" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
+<text x="452.117" y="397.557" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">6</text>
+<text x="452.117" y="443.557" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 6 [PQ]</text>
+<text x="452.117" y="463.557" text-anchor="middle" font-family="Arial" font-size="13">V=1.0034 pu</text>
+<text x="452.117" y="481.557" text-anchor="middle" font-family="Arial" font-size="13">angle=1.93 deg</text>
 <circle cx="378.756" cy="330" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
-<text x="378.756" y="336" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">3</text>
-<text x="378.756" y="382" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 3 [PQ]</text>
-<text x="378.756" y="402" text-anchor="middle" font-family="Arial" font-size="13">V=0.9980 pu</text>
-<text x="378.756" y="420" text-anchor="middle" font-family="Arial" font-size="13">angle=-2.74 deg</text>
+<text x="378.756" y="336" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">7</text>
+<text x="378.756" y="382" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 7 [PQ]</text>
+<text x="378.756" y="402" text-anchor="middle" font-family="Arial" font-size="13">V=0.9856 pu</text>
+<text x="378.756" y="420" text-anchor="middle" font-family="Arial" font-size="13">angle=0.62 deg</text>
+<circle cx="362.127" cy="235.689" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
+<text x="362.127" y="241.689" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">8</text>
+<text x="362.127" y="287.689" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 8 [PQ]</text>
+<text x="362.127" y="307.689" text-anchor="middle" font-family="Arial" font-size="13">V=0.9962 pu</text>
+<text x="362.127" y="325.689" text-anchor="middle" font-family="Arial" font-size="13">angle=3.80 deg</text>
+<circle cx="410.01" cy="152.754" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
+<text x="410.01" y="158.754" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">9</text>
+<text x="410.01" y="204.754" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 9 [PQ]</text>
+<text x="410.01" y="224.754" text-anchor="middle" font-family="Arial" font-size="13">V=0.9576 pu</text>
+<text x="410.01" y="242.754" text-anchor="middle" font-family="Arial" font-size="13">angle=-4.35 deg</text>
 <rect x="60" y="440" width="220" height="78" fill="white" stroke="black" stroke-width="1"/>
 <text x="80" y="462" font-family="Arial" font-size="14" font-weight="bold">Legend</text>
 <circle cx="83" cy="482" r="10" fill="#FFE08A" stroke="black"/>
