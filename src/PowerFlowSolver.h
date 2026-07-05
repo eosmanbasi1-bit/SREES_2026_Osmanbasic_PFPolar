@@ -21,6 +21,11 @@ struct BusPowerResult
     double pNet = 0.0;
     double qNet = 0.0;
 
+    double qGeneration = 0.0;
+    bool hasReactivePowerLimits = false;
+    double qMin = 0.0;
+    double qMax = 0.0;
+
     double deltaP = 0.0;
     double deltaQ = 0.0;
 };
@@ -40,14 +45,22 @@ struct BranchPowerFlowResult
     double qLoss = 0.0;
 };
 
+struct ReactivePowerLimitEvent
+{
+    int busId = 0;
+
+    double requiredQg = 0.0;
+    double appliedQg = 0.0;
+
+    bool upperLimitReached = false;
+};
+
 struct PowerFlowResult
 {
     bool converged = false;
     int iterations = 0;
     double maxMismatch = 0.0;
 
-    // Najvece odstupanje nakon svake Newton-Raphson iteracije.
-    // Koristi se za graf konvergencije.
     std::vector<double> mismatchHistory;
 
     double toleranceUsed = 1e-6;
@@ -56,6 +69,10 @@ struct PowerFlowResult
     std::vector<double> voltages;
     std::vector<double> angles;
 
+    // Konacni tipovi cvorova nakon eventualnog PV -> PQ prelaza.
+    std::vector<Bus> finalBuses;
+
+    std::vector<ReactivePowerLimitEvent> reactivePowerLimitEvents;
     std::vector<BusPowerResult> busPowers;
     std::vector<BranchPowerFlowResult> branchFlows;
 };
@@ -112,6 +129,11 @@ private:
     PowerMismatch calculateMismatch(
         const Bus& bus,
         const CalculatedPower& calculatedPower) const;
+
+    bool updateReactivePowerForPvBuses(
+        std::vector<Bus>& buses,
+        const std::vector<CalculatedPower>& calculatedPowers,
+        std::vector<ReactivePowerLimitEvent>& events) const;
 
     StateVariableIndices buildStateVariableIndices(
         const std::vector<Bus>& buses) const;

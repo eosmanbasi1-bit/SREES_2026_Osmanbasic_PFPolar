@@ -141,7 +141,6 @@ std::vector<Bus> DataReader::readBuses(
             parseBusType(upperType);
 
         // Opcionalno: Gsh Bsh.
-        // Ako nisu uneseni, oba ostaju 0.0.
         if (ss >> bus.gSh)
         {
             if (!(ss >> bus.bSh))
@@ -156,11 +155,39 @@ std::vector<Bus> DataReader::readBuses(
 
                 continue;
             }
+
+            // Opcionalno iza Gsh i Bsh: Qmin Qmax.
+            if (ss >> bus.qMin)
+            {
+                if (!(ss >> bus.qMax))
+                {
+                    std::cout
+                        << "Greska u fajlu "
+                        << filePath
+                        << ", red "
+                        << lineNumber
+                        << ": nakon Qmin mora biti unesen i Qmax."
+                        << std::endl;
+
+                    continue;
+                }
+
+                bus.hasReactivePowerLimits = true;
+            }
+            else
+            {
+                bus.qMin = 0.0;
+                bus.qMax = 0.0;
+                bus.hasReactivePowerLimits = false;
+            }
         }
         else
         {
             bus.gSh = 0.0;
             bus.bSh = 0.0;
+            bus.qMin = 0.0;
+            bus.qMax = 0.0;
+            bus.hasReactivePowerLimits = false;
         }
 
         buses.push_back(bus);
@@ -221,7 +248,6 @@ std::vector<Branch> DataReader::readBranches(
         }
 
         // Opcionalno: tapMagnitude phaseShiftDegrees.
-        // Ako nisu uneseni, grana je obican vod.
         if (ss >> branch.tapMagnitude)
         {
             if (!(ss >> branch.phaseShiftDegrees))
@@ -259,7 +285,7 @@ bool DataReader::validateInputData(
     if (buses.empty())
     {
         errorMessage =
-            "Nije ucitan nijedan cvor. Provjeri data/bus.txt.";
+            "Nije ucitan nijedan cvor. Provjeri fajl sa cvorovima.";
 
         return false;
     }
@@ -267,7 +293,7 @@ bool DataReader::validateInputData(
     if (branches.empty())
     {
         errorMessage =
-            "Nije ucitana nijedna grana. Provjeri data/branch.txt.";
+            "Nije ucitana nijedna grana. Provjeri fajl sa granama.";
 
         return false;
     }
@@ -332,10 +358,21 @@ bool DataReader::validateInputData(
             || !isFinite(bus.pl)
             || !isFinite(bus.ql)
             || !isFinite(bus.gSh)
-            || !isFinite(bus.bSh))
+            || !isFinite(bus.bSh)
+            || !isFinite(bus.qMin)
+            || !isFinite(bus.qMax))
         {
             errorMessage =
                 "Podaci o cvoru sadrze neispravnu numericku vrijednost.";
+
+            return false;
+        }
+
+        if (bus.hasReactivePowerLimits
+            && bus.qMin > bus.qMax)
+        {
+            errorMessage =
+                "Za cvor sa Q granicama mora vrijediti Qmin <= Qmax.";
 
             return false;
         }
@@ -347,7 +384,7 @@ bool DataReader::validateInputData(
             if (bus.id == buses[j].id)
             {
                 errorMessage =
-                    "Pronadjen je dupli ID cvora u data/bus.txt.";
+                    "Pronadjen je dupli ID cvora u fajlu sa cvorovima.";
 
                 return false;
             }
@@ -381,7 +418,7 @@ bool DataReader::validateInputData(
         if (!busExists(buses, branch.from))
         {
             errorMessage =
-                "Grana pokazuje na from cvor koji ne postoji u data/bus.txt.";
+                "Grana pokazuje na from cvor koji ne postoji u fajlu sa cvorovima.";
 
             return false;
         }
@@ -389,7 +426,7 @@ bool DataReader::validateInputData(
         if (!busExists(buses, branch.to))
         {
             errorMessage =
-                "Grana pokazuje na to cvor koji ne postoji u data/bus.txt.";
+                "Grana pokazuje na to cvor koji ne postoji u fajlu sa cvorovima.";
 
             return false;
         }

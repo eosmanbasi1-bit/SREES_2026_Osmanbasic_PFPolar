@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "Bus.h"
@@ -458,7 +459,11 @@ protected:
 
         text += "4. Koordinate\n\n";
         text += "Proracun koristi polarni oblik napona: V_i * exp(j * delta_i).\n";
-        text += "Nepoznate su uglovi PV i PQ cvorova te moduli PQ cvorova.\n";
+        text += "Nepoznate su uglovi PV i PQ cvorova te moduli PQ cvorova.\n\n";
+
+        text += "5. Qmin i Qmax granice PV generatora\n\n";
+        text += "PV cvor odrzava zadani modul napona samo dok je potrebna reaktivna snaga unutar granica Qmin i Qmax.\n";
+        text += "Kada je granica dostignuta, Qg se postavlja na Qmin ili Qmax, a cvor prelazi iz PV u PQ.\n";
 
         _helpPage.setText(text);
     }
@@ -717,6 +722,41 @@ protected:
         }
     }
 
+    void appendReactivePowerLimitEvents(
+        td::String& text,
+        const PowerFlowResult& result) const
+    {
+        text += "Q GRANICE GENERATORA\n\n";
+
+        if (result.reactivePowerLimitEvents.empty())
+        {
+            text += "Nijedan PV cvor nije dostigao Qmin ili Qmax granicu.\n";
+            return;
+        }
+
+        text += "Cvor  Granica   Trazena Qg    Primijenjena Qg\n";
+        text += "------------------------------------------------\n";
+
+        for (const auto& event :
+            result.reactivePowerLimitEvents)
+        {
+            td::String line;
+
+            line.format(
+                "%-5d %-9s %-13.6f %-13.6f\n",
+                event.busId,
+                event.upperLimitReached
+                ? "Qmax"
+                : "Qmin",
+                event.requiredQg,
+                event.appliedQg);
+
+            text += line;
+        }
+
+        text += "\nNapomena: cvor koji dostigne Q granicu prelazi iz PV u PQ.\n";
+    }
+
     void appendFinalVoltages(
         td::String& text,
         const PowerFlowResult& result) const
@@ -850,7 +890,7 @@ protected:
             td::String line;
 
             line.format(
-                "  Cvor %d [%s]: V=%.6f, ugao=%.6f rad, Pg=%.6f, Qg=%.6f, Pl=%.6f, Ql=%.6f\n",
+                "  Cvor %d [%s]: V=%.6f, ugao=%.6f rad, Pg=%.6f, Qg=%.6f, Pl=%.6f, Ql=%.6f, Gsh=%.6f, Bsh=%.6f\n",
                 bus.id,
                 busTypeToString(bus.type),
                 bus.voltage,
@@ -858,9 +898,23 @@ protected:
                 bus.pg,
                 bus.qg,
                 bus.pl,
-                bus.ql);
+                bus.ql,
+                bus.gSh,
+                bus.bSh);
 
             text += line;
+
+            if (bus.hasReactivePowerLimits)
+            {
+                td::String limitLine;
+
+                limitLine.format(
+                    "    Qmin=%.6f, Qmax=%.6f\n",
+                    bus.qMin,
+                    bus.qMax);
+
+                text += limitLine;
+            }
         }
 
         text += "\nGrane:\n";
@@ -870,12 +924,14 @@ protected:
             td::String line;
 
             line.format(
-                "  Grana %d-%d: R=%.6f, X=%.6f, B=%.6f\n",
+                "  Grana %d-%d: R=%.6f, X=%.6f, B=%.6f, tap=%.6f, fazni pomak=%.6f deg\n",
                 branch.from,
                 branch.to,
                 branch.r,
                 branch.x,
-                branch.b);
+                branch.b,
+                branch.tapMagnitude,
+                branch.phaseShiftDegrees);
 
             text += line;
         }
@@ -1010,7 +1066,10 @@ protected:
                 settings,
                 yBusData);
 
-        _lastBuses = buses;
+        _lastBuses =
+            result.finalBuses.empty()
+            ? buses
+            : result.finalBuses;
         _lastBranches = branches;
         _lastResult = result;
         _hasSolvedResult = true;
@@ -1032,6 +1091,12 @@ protected:
         appendSeparator(resultText);
 
         appendConvergenceHistory(
+            resultText,
+            result);
+
+        appendSeparator(resultText);
+
+        appendReactivePowerLimitEvents(
             resultText,
             result);
 

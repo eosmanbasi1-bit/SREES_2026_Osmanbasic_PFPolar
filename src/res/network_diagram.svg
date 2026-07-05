@@ -73,68 +73,68 @@
 <circle cx="560.744" cy="133.864" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
 <text x="560.744" y="139.864" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">2</text>
 <text x="560.744" y="185.864" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 2 [PV]</text>
-<text x="560.744" y="205.864" text-anchor="middle" font-family="Arial" font-size="13">V=1.0450 pu</text>
-<text x="560.744" y="223.864" text-anchor="middle" font-family="Arial" font-size="13">angle=-4.98 deg</text>
+<text x="560.744" y="205.864" text-anchor="middle" font-family="Arial" font-size="13">V=1.0371 pu</text>
+<text x="560.744" y="223.864" text-anchor="middle" font-family="Arial" font-size="13">angle=-4.88 deg</text>
 <circle cx="609.456" cy="172.711" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
 <text x="609.456" y="178.711" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">3</text>
 <text x="609.456" y="224.711" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 3 [PV]</text>
 <text x="609.456" y="244.711" text-anchor="middle" font-family="Arial" font-size="13">V=1.0100 pu</text>
-<text x="609.456" y="262.711" text-anchor="middle" font-family="Arial" font-size="13">angle=-12.73 deg</text>
+<text x="609.456" y="262.711" text-anchor="middle" font-family="Arial" font-size="13">angle=-12.80 deg</text>
 <circle cx="636.49" cy="228.847" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="636.49" y="234.847" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">4</text>
 <text x="636.49" y="280.847" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 4 [PQ]</text>
-<text x="636.49" y="300.847" text-anchor="middle" font-family="Arial" font-size="13">V=1.0177 pu</text>
-<text x="636.49" y="318.847" text-anchor="middle" font-family="Arial" font-size="13">angle=-10.31 deg</text>
+<text x="636.49" y="300.847" text-anchor="middle" font-family="Arial" font-size="13">V=1.0146 pu</text>
+<text x="636.49" y="318.847" text-anchor="middle" font-family="Arial" font-size="13">angle=-10.33 deg</text>
 <circle cx="636.49" cy="291.153" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="636.49" y="297.153" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">5</text>
 <text x="636.49" y="343.153" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 5 [PQ]</text>
-<text x="636.49" y="363.153" text-anchor="middle" font-family="Arial" font-size="13">V=1.0195 pu</text>
-<text x="636.49" y="381.153" text-anchor="middle" font-family="Arial" font-size="13">angle=-8.77 deg</text>
+<text x="636.49" y="363.153" text-anchor="middle" font-family="Arial" font-size="13">V=1.0164 pu</text>
+<text x="636.49" y="381.153" text-anchor="middle" font-family="Arial" font-size="13">angle=-8.78 deg</text>
 <circle cx="609.456" cy="347.289" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
 <text x="609.456" y="353.289" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">6</text>
 <text x="609.456" y="399.289" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 6 [PV]</text>
 <text x="609.456" y="419.289" text-anchor="middle" font-family="Arial" font-size="13">V=1.0700 pu</text>
-<text x="609.456" y="437.289" text-anchor="middle" font-family="Arial" font-size="13">angle=-14.22 deg</text>
+<text x="609.456" y="437.289" text-anchor="middle" font-family="Arial" font-size="13">angle=-14.26 deg</text>
 <circle cx="560.744" cy="386.136" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="560.744" y="392.136" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">7</text>
 <text x="560.744" y="438.136" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 7 [PQ]</text>
-<text x="560.744" y="458.136" text-anchor="middle" font-family="Arial" font-size="13">V=1.0615 pu</text>
-<text x="560.744" y="476.136" text-anchor="middle" font-family="Arial" font-size="13">angle=-13.36 deg</text>
+<text x="560.744" y="458.136" text-anchor="middle" font-family="Arial" font-size="13">V=1.0601 pu</text>
+<text x="560.744" y="476.136" text-anchor="middle" font-family="Arial" font-size="13">angle=-13.39 deg</text>
 <circle cx="500" cy="400" r="32" fill="#A7F3D0" stroke="black" stroke-width="3"/>
 <text x="500" y="406" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">8</text>
 <text x="500" y="452" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 8 [PV]</text>
 <text x="500" y="472" text-anchor="middle" font-family="Arial" font-size="13">V=1.0900 pu</text>
-<text x="500" y="490" text-anchor="middle" font-family="Arial" font-size="13">angle=-13.36 deg</text>
+<text x="500" y="490" text-anchor="middle" font-family="Arial" font-size="13">angle=-13.39 deg</text>
 <circle cx="439.256" cy="386.136" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="439.256" y="392.136" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">9</text>
 <text x="439.256" y="438.136" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 9 [PQ]</text>
-<text x="439.256" y="458.136" text-anchor="middle" font-family="Arial" font-size="13">V=1.0559 pu</text>
-<text x="439.256" y="476.136" text-anchor="middle" font-family="Arial" font-size="13">angle=-14.94 deg</text>
+<text x="439.256" y="458.136" text-anchor="middle" font-family="Arial" font-size="13">V=1.0546 pu</text>
+<text x="439.256" y="476.136" text-anchor="middle" font-family="Arial" font-size="13">angle=-14.97 deg</text>
 <circle cx="390.544" cy="347.289" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="390.544" y="353.289" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">10</text>
 <text x="390.544" y="399.289" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 10 [PQ]</text>
-<text x="390.544" y="419.289" text-anchor="middle" font-family="Arial" font-size="13">V=1.0510 pu</text>
-<text x="390.544" y="437.289" text-anchor="middle" font-family="Arial" font-size="13">angle=-15.10 deg</text>
+<text x="390.544" y="419.289" text-anchor="middle" font-family="Arial" font-size="13">V=1.0499 pu</text>
+<text x="390.544" y="437.289" text-anchor="middle" font-family="Arial" font-size="13">angle=-15.13 deg</text>
 <circle cx="363.51" cy="291.153" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="363.51" y="297.153" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">11</text>
 <text x="363.51" y="343.153" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 11 [PQ]</text>
-<text x="363.51" y="363.153" text-anchor="middle" font-family="Arial" font-size="13">V=1.0569 pu</text>
-<text x="363.51" y="381.153" text-anchor="middle" font-family="Arial" font-size="13">angle=-14.79 deg</text>
+<text x="363.51" y="363.153" text-anchor="middle" font-family="Arial" font-size="13">V=1.0563 pu</text>
+<text x="363.51" y="381.153" text-anchor="middle" font-family="Arial" font-size="13">angle=-14.83 deg</text>
 <circle cx="363.51" cy="228.847" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="363.51" y="234.847" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">12</text>
 <text x="363.51" y="280.847" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 12 [PQ]</text>
-<text x="363.51" y="300.847" text-anchor="middle" font-family="Arial" font-size="13">V=1.0552 pu</text>
-<text x="363.51" y="318.847" text-anchor="middle" font-family="Arial" font-size="13">angle=-15.08 deg</text>
+<text x="363.51" y="300.847" text-anchor="middle" font-family="Arial" font-size="13">V=1.0551 pu</text>
+<text x="363.51" y="318.847" text-anchor="middle" font-family="Arial" font-size="13">angle=-15.12 deg</text>
 <circle cx="390.544" cy="172.711" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="390.544" y="178.711" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">13</text>
 <text x="390.544" y="224.711" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 13 [PQ]</text>
-<text x="390.544" y="244.711" text-anchor="middle" font-family="Arial" font-size="13">V=1.0504 pu</text>
-<text x="390.544" y="262.711" text-anchor="middle" font-family="Arial" font-size="13">angle=-15.16 deg</text>
+<text x="390.544" y="244.711" text-anchor="middle" font-family="Arial" font-size="13">V=1.0502 pu</text>
+<text x="390.544" y="262.711" text-anchor="middle" font-family="Arial" font-size="13">angle=-15.20 deg</text>
 <circle cx="439.256" cy="133.864" r="32" fill="#BFDBFE" stroke="black" stroke-width="3"/>
 <text x="439.256" y="139.864" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">14</text>
 <text x="439.256" y="185.864" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Bus 14 [PQ]</text>
-<text x="439.256" y="205.864" text-anchor="middle" font-family="Arial" font-size="13">V=1.0355 pu</text>
-<text x="439.256" y="223.864" text-anchor="middle" font-family="Arial" font-size="13">angle=-16.03 deg</text>
+<text x="439.256" y="205.864" text-anchor="middle" font-family="Arial" font-size="13">V=1.0347 pu</text>
+<text x="439.256" y="223.864" text-anchor="middle" font-family="Arial" font-size="13">angle=-16.07 deg</text>
 <rect x="60" y="440" width="220" height="78" fill="white" stroke="black" stroke-width="1"/>
 <text x="80" y="462" font-family="Arial" font-size="14" font-weight="bold">Legend</text>
 <circle cx="83" cy="482" r="10" fill="#FFE08A" stroke="black"/>

@@ -1,3 +1,4 @@
+
 #include "PowerFlowSolver.h"
 
 #include "Bus.h"
@@ -78,23 +79,17 @@ PowerFlowResult PowerFlowSolver::solve(
     const double tolerance =
         std::max(1e-15, settings.tolerance);
 
-    const bool showDetails = false;
+    std::vector<Bus> workingBuses =
+        buses;
 
     result.toleranceUsed = tolerance;
     result.maxIterationsUsed = maxIterations;
 
-    const auto stateVariableIndices =
-        buildStateVariableIndices(buses);
-
-    const int numberOfUnknowns =
-        calculateNumberOfUnknowns(
-            stateVariableIndices);
-
-    result.voltages.reserve(buses.size());
-    result.angles.reserve(buses.size());
+    result.voltages.reserve(workingBuses.size());
+    result.angles.reserve(workingBuses.size());
     result.mismatchHistory.reserve(maxIterations);
 
-    for (const auto& bus : buses)
+    for (const auto& bus : workingBuses)
     {
         result.voltages.push_back(bus.voltage);
         result.angles.push_back(bus.angle);
@@ -107,36 +102,13 @@ PowerFlowResult PowerFlowSolver::solve(
 
     std::cout
         << "Broj cvorova u solveru: "
-        << buses.size()
+        << workingBuses.size()
         << std::endl;
 
     std::cout
         << "Broj grana u solveru: "
         << branches.size()
         << std::endl;
-
-    std::cout << std::endl;
-    std::cout
-        << "Nepoznate promjenljive stanja:"
-        << std::endl;
-
-    for (const auto busIndex :
-        stateVariableIndices.angleBusIndices)
-    {
-        std::cout
-            << "delta za Bus "
-            << buses[busIndex].id
-            << std::endl;
-    }
-
-    for (const auto busIndex :
-        stateVariableIndices.voltageBusIndices)
-    {
-        std::cout
-            << "V za Bus "
-            << buses[busIndex].id
-            << std::endl;
-    }
 
     std::cout << std::endl;
     std::cout
@@ -147,54 +119,54 @@ PowerFlowResult PowerFlowSolver::solve(
         iteration < maxIterations;
         ++iteration)
     {
-        std::vector<PowerMismatch> mismatches;
-        mismatches.reserve(buses.size());
-
         std::vector<CalculatedPower> calculatedPowers;
-        calculatedPowers.reserve(buses.size());
+        calculatedPowers.reserve(workingBuses.size());
 
         for (int i = 0;
-            i < static_cast<int>(buses.size());
+            i < static_cast<int>(workingBuses.size());
             ++i)
         {
-            const auto calculatedPower =
+            calculatedPowers.push_back(
                 calculatePowerAtBus(
                     i,
                     result.voltages,
                     result.angles,
-                    yBusData);
+                    yBusData));
+        }
 
-            calculatedPowers.push_back(
-                calculatedPower);
+        const bool pvBusChangedToPq =
+            updateReactivePowerForPvBuses(
+                workingBuses,
+                calculatedPowers,
+                result.reactivePowerLimitEvents);
 
-            const auto mismatch =
+        if (pvBusChangedToPq)
+        {
+            std::cout
+                << "PV -> PQ prelaz zbog Q granice. "
+                << "Newton-Raphson sistem je prosiren."
+                << std::endl;
+        }
+
+        const auto stateVariableIndices =
+            buildStateVariableIndices(
+                workingBuses);
+
+        const int numberOfUnknowns =
+            calculateNumberOfUnknowns(
+                stateVariableIndices);
+
+        std::vector<PowerMismatch> mismatches;
+        mismatches.reserve(workingBuses.size());
+
+        for (int i = 0;
+            i < static_cast<int>(workingBuses.size());
+            ++i)
+        {
+            mismatches.push_back(
                 calculateMismatch(
-                    buses[i],
-                    calculatedPower);
-
-            mismatches.push_back(mismatch);
-
-            if (showDetails)
-            {
-                std::cout
-                    << "Bus "
-                    << buses[i].id
-                    << " type="
-                    << busTypeToString(buses[i].type)
-                    << " Pcalc="
-                    << calculatedPower.p
-                    << " Qcalc="
-                    << calculatedPower.q
-                    << " Pnet="
-                    << calculateNetP(buses[i])
-                    << " Qnet="
-                    << calculateNetQ(buses[i])
-                    << " dP="
-                    << mismatch.deltaP
-                    << " dQ="
-                    << mismatch.deltaQ
-                    << std::endl;
-            }
+                    workingBuses[i],
+                    calculatedPowers[i]));
         }
 
         dense::DblMatrix mismatchVector(
@@ -203,18 +175,19 @@ PowerFlowResult PowerFlowSolver::solve(
 
         result.maxMismatch =
             fillMismatchVectorWithNatIdDense(
-                buses,
+                workingBuses,
                 mismatches,
                 mismatchVector);
 
-        result.iterations = iteration + 1;
+        result.iterations =
+            iteration + 1;
 
         result.mismatchHistory.push_back(
             result.maxMismatch);
 
         std::cout
             << "Iteracija "
-            << iteration + 1
+            << result.iterations
             << ": Max mismatch = "
             << result.maxMismatch
             << std::endl;
@@ -273,9 +246,12 @@ PowerFlowResult PowerFlowSolver::solve(
             << std::endl;
     }
 
+    result.finalBuses =
+        workingBuses;
+
     result.busPowers =
         calculateBusPowerResults(
-            buses,
+            workingBuses,
             result.voltages,
             result.angles,
             yBusData);
@@ -286,12 +262,14 @@ PowerFlowResult PowerFlowSolver::solve(
             result.voltages,
             result.angles);
 
-    printBusPowerResults(result.busPowers);
-    printBranchPowerFlows(result.branchFlows);
+    printBusPowerResults(
+        result.busPowers);
+
+    printBranchPowerFlows(
+        result.branchFlows);
 
     return result;
 }
-
 double PowerFlowSolver::calculateNetP(
     const Bus& bus) const
 {
@@ -373,10 +351,93 @@ PowerMismatch PowerFlowSolver::calculateMismatch(
     mismatch.deltaP =
         calculateNetP(bus) - calculatedPower.p;
 
-    mismatch.deltaQ =
-        calculateNetQ(bus) - calculatedPower.q;
+    // Za aktivni PV cvor Q nije jednacina odstupanja.
+    // Ako PV dostigne Q granicu, prelazi u PQ i ova jednacina se ukljucuje.
+    if (bus.type == BusType::PV)
+    {
+        mismatch.deltaQ = 0.0;
+    }
+    else
+    {
+        mismatch.deltaQ =
+            calculateNetQ(bus) - calculatedPower.q;
+    }
 
     return mismatch;
+}
+
+bool PowerFlowSolver::updateReactivePowerForPvBuses(
+    std::vector<Bus>& buses,
+    const std::vector<CalculatedPower>& calculatedPowers,
+    std::vector<ReactivePowerLimitEvent>& events) const
+{
+    bool busTypeChanged = false;
+
+    for (int i = 0;
+        i < static_cast<int>(buses.size());
+        ++i)
+    {
+        Bus& bus =
+            buses[i];
+
+        if (bus.type != BusType::PV)
+        {
+            continue;
+        }
+
+        // Qcalc je neto injekcija: Qcalc = Qg - Ql.
+        const double requiredQg =
+            calculatedPowers[i].q
+            + bus.ql;
+
+        bus.qg = requiredQg;
+
+        if (!bus.hasReactivePowerLimits)
+        {
+            continue;
+        }
+
+        bool upperLimitReached = false;
+        double appliedQg = requiredQg;
+
+        if (requiredQg > bus.qMax)
+        {
+            upperLimitReached = true;
+            appliedQg = bus.qMax;
+        }
+        else if (requiredQg < bus.qMin)
+        {
+            upperLimitReached = false;
+            appliedQg = bus.qMin;
+        }
+        else
+        {
+            continue;
+        }
+
+        bus.qg = appliedQg;
+        bus.type = BusType::PQ;
+        busTypeChanged = true;
+
+        ReactivePowerLimitEvent event;
+        event.busId = bus.id;
+        event.requiredQg = requiredQg;
+        event.appliedQg = appliedQg;
+        event.upperLimitReached = upperLimitReached;
+
+        events.push_back(event);
+
+        std::cout
+            << "Cvor "
+            << bus.id
+            << " prelazi PV -> PQ: trazeno Qg="
+            << requiredQg
+            << ", primijenjeno Qg="
+            << appliedQg
+            << std::endl;
+    }
+
+    return busTypeChanged;
 }
 
 StateVariableIndices PowerFlowSolver::buildStateVariableIndices(
@@ -898,7 +959,17 @@ PowerFlowSolver::calculateBusPowerResults(
         result.qCalc = calculatedPower.q;
 
         result.pNet = calculateNetP(buses[i]);
+
+        // Kod PV cvorova qg je tokom iteracija azuriran na
+        // vrijednost potrebnu za odrzavanje zadanog modula napona.
         result.qNet = calculateNetQ(buses[i]);
+        result.qGeneration = buses[i].qg;
+
+        result.hasReactivePowerLimits =
+            buses[i].hasReactivePowerLimits;
+
+        result.qMin = buses[i].qMin;
+        result.qMax = buses[i].qMax;
 
         result.deltaP = mismatch.deltaP;
         result.deltaQ = mismatch.deltaQ;
@@ -1074,8 +1145,7 @@ void PowerFlowSolver::printBranchPowerFlows(
             << " - "
             << branchFlow.to
             << std::endl;
-
-        std::cout
+            std::cout
             << "S"
             << branchFlow.from
             << branchFlow.to
