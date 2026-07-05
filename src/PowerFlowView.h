@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "Bus.h"
@@ -10,6 +9,7 @@
 #include "NetworkDiagramExporter.h"
 #include "NetworkDiagramWindow.h"
 #include "ConvergenceGraphWindow.h"
+#include "VoltageProfileWindow.h"
 
 #include <gui/StandardTabView.h>
 #include <gui/View.h>
@@ -95,6 +95,7 @@ protected:
     gui::Button _clearButton;
     gui::Button _showNetworkButton;
     gui::Button _showConvergenceButton;
+    gui::Button _showVoltageProfileButton;
     gui::Button _saveSvgButton;
     gui::Button _runButton;
 
@@ -110,6 +111,7 @@ protected:
     std::function<void()> _onClear;
     std::function<void()> _onShowNetwork;
     std::function<void()> _onShowConvergence;
+    std::function<void()> _onShowVoltageProfile;
     std::function<void()> _onSaveSvg;
 
 public:
@@ -126,9 +128,10 @@ public:
         , _clearButton("Ocisti rezultate")
         , _showNetworkButton("Otvori mrezu")
         , _showConvergenceButton("Graf konvergencije")
+        , _showVoltageProfileButton("Profil napona")
         , _saveSvgButton("Generisi SVG")
         , _runButton("Pokreni proracun")
-        , _buttonLayout(7)
+        , _buttonLayout(8)
         , _statusLabel("Status: aplikacija je spremna za pokretanje proracuna.")
         , _gridLayout(9, 4)
     {
@@ -148,6 +151,7 @@ public:
         _clearButton.setType(gui::Button::Type::Destructive);
         _showNetworkButton.setType(gui::Button::Type::Constructive);
         _showConvergenceButton.setType(gui::Button::Type::Constructive);
+        _showVoltageProfileButton.setType(gui::Button::Type::Constructive);
         _saveSvgButton.setType(gui::Button::Type::Constructive);
 
         _runButton.setAsDefault();
@@ -162,6 +166,7 @@ public:
         _buttonLayout
             << _showNetworkButton
             << _showConvergenceButton
+            << _showVoltageProfileButton
             << _saveSvgButton
             << _runButton;
 
@@ -198,6 +203,7 @@ public:
         std::function<void()> onClear,
         std::function<void()> onShowNetwork,
         std::function<void()> onShowConvergence,
+        std::function<void()> onShowVoltageProfile,
         std::function<void()> onSaveSvg)
     {
         _onRun = onRun;
@@ -205,6 +211,7 @@ public:
         _onClear = onClear;
         _onShowNetwork = onShowNetwork;
         _onShowConvergence = onShowConvergence;
+        _onShowVoltageProfile = onShowVoltageProfile;
         _onSaveSvg = onSaveSvg;
     }
 
@@ -361,6 +368,16 @@ protected:
             return true;
         }
 
+        if (button == &_showVoltageProfileButton)
+        {
+            if (_onShowVoltageProfile)
+            {
+                _onShowVoltageProfile();
+            }
+
+            return true;
+        }
+
         if (button == &_saveSvgButton)
         {
             if (_onSaveSvg)
@@ -421,6 +438,10 @@ public:
             },
             [this]()
             {
+                openVoltageProfile();
+            },
+            [this]()
+            {
                 generateSvg();
             });
 
@@ -457,11 +478,15 @@ protected:
         text += "Graf prikazuje maksimalno odstupanje nakon svake iteracije.\n";
         text += "Vertikalna osa je logaritamska, jer se odstupanje moze smanjiti za vise redova velicine.\n\n";
 
-        text += "4. Koordinate\n\n";
+        text += "4. Profil napona\n\n";
+        text += "Profil napona prikazuje module napona V [pu] po cvorovima.\n";
+        text += "Isprekidana referentna linija oznacava V = 1.0 pu.\n\n";
+
+        text += "5. Koordinate\n\n";
         text += "Proracun koristi polarni oblik napona: V_i * exp(j * delta_i).\n";
         text += "Nepoznate su uglovi PV i PQ cvorova te moduli PQ cvorova.\n\n";
 
-        text += "5. Qmin i Qmax granice PV generatora\n\n";
+        text += "6. Qmin i Qmax granice PV generatora\n\n";
         text += "PV cvor odrzava zadani modul napona samo dok je potrebna reaktivna snaga unutar granica Qmin i Qmax.\n";
         text += "Kada je granica dostignuta, Qg se postavlja na Qmin ili Qmax, a cvor prelazi iz PV u PQ.\n";
 
@@ -1243,6 +1268,34 @@ protected:
 
         convergenceGraphWindow->open();
         convergenceGraphWindow->setFocus();
+    }
+
+    void openVoltageProfile()
+    {
+        if (!_hasSolvedResult)
+        {
+            _calculationPage.setStatus(
+                "Status: prvo pokrenite proracun, zatim otvorite profil napona.");
+
+            return;
+        }
+
+        if (_lastResult.voltages.empty())
+        {
+            _calculationPage.setStatus(
+                "Status: podaci o naponima nisu dostupni.");
+
+            return;
+        }
+
+        VoltageProfileWindow* voltageProfileWindow =
+            new VoltageProfileWindow();
+
+        voltageProfileWindow->setResult(
+            _lastResult);
+
+        voltageProfileWindow->open();
+        voltageProfileWindow->setFocus();
     }
 
     void generateSvg()

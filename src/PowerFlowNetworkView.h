@@ -160,16 +160,15 @@ protected:
         const double pi =
             3.14159265358979323846;
 
-        double centerX = 1030.0;
-        double centerY = 470.0;
-        double radius = 260.0;
-
-        if (isLargeNetwork())
-        {
-            centerX = 1040.0;
-            centerY = 465.0;
-            radius = 335.0;
-        }
+        const double centerX = 1040.0;
+        const double centerY =
+            isLargeNetwork()
+            ? 500.0
+            : 465.0;
+        const double radius =
+            isLargeNetwork()
+            ? 300.0
+            : 260.0;
 
         for (int i = 0;
             i < numberOfBuses;
@@ -212,9 +211,9 @@ protected:
 
         gui::Rect drawingArea(
             365.0,
-            120.0,
+            135.0,
             1650.0,
-            865.0);
+            855.0);
 
         gui::Shape::drawRect(
             drawingArea,
@@ -244,7 +243,7 @@ protected:
         if (isLargeNetwork())
         {
             subtitle =
-                "Pregled topologije i konacnih napona - detaljni parametri grana su dostupni u kartici Detalji.";
+                "Topologija mreze, moduli napona i oznake transformatora. Konacni uglovi su u kartici Rezultati, a parametri grana u kartici Detalji.";
         }
         else
         {
@@ -591,27 +590,37 @@ protected:
         const double middleY =
             (p1.y + p2.y) / 2.0;
 
+        const double dx =
+            p2.x - p1.x;
+
+        const double dy =
+            p2.y - p1.y;
+
+        const double length =
+            std::sqrt(dx * dx + dy * dy);
+
+        if (length < 1e-9)
+        {
+            return;
+        }
+
+        const double normalX =
+            -dy / length;
+
+        const double normalY =
+            dx / length;
+
         td::String label;
 
-        if (std::abs(branch.phaseShiftDegrees) > 1e-12)
-        {
-            label.format(
-                "T  a=%.3f  phi=%.1f deg",
-                branch.tapMagnitude,
-                branch.phaseShiftDegrees);
-        }
-        else
-        {
-            label.format(
-                "T  a=%.3f",
-                branch.tapMagnitude);
-        }
+        label.format(
+            "T  phi=%.1f deg",
+            branch.phaseShiftDegrees);
 
         gui::DrawableString::draw(
             label,
             gui::Point(
-                middleX + 16.0,
-                middleY - 16.0),
+                middleX + normalX * 34.0 - 48.0,
+                middleY + normalY * 34.0 - 10.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
     }
@@ -662,13 +671,8 @@ protected:
                     p1,
                     p2);
 
-                if (largeNetwork)
-                {
-                    drawTransformerLabel(
-                        branch,
-                        p1,
-                        p2);
-                }
+                // Kod velikih mreza simbol transformatora je dovoljan.
+                // Tacni tap i fazni pomak prikazuju se u kartici Detalji.
             }
 
             if (largeNetwork)
@@ -773,7 +777,7 @@ protected:
         }
 
         const double centerX = 1040.0;
-        const double centerY = 465.0;
+        const double centerY = 500.0;
 
         const double dx =
             position.x - centerX;
@@ -781,30 +785,30 @@ protected:
         const double dy =
             position.y - centerY;
 
-        if (dy < -70.0)
+        if (dy < -160.0)
         {
             return gui::Point(
-                position.x - 58.0,
-                position.y - 82.0);
+                position.x - 40.0,
+                position.y - 62.0);
         }
 
-        if (dy > 70.0)
+        if (dy > 160.0)
         {
             return gui::Point(
-                position.x - 58.0,
-                position.y + 52.0);
+                position.x - 40.0,
+                position.y + 48.0);
         }
 
-        if (dx < 0.0)
+        if (dx < -120.0)
         {
             return gui::Point(
-                position.x - 175.0,
-                position.y - 13.0);
+                position.x - 150.0,
+                position.y - 10.0);
         }
 
         return gui::Point(
-            position.x + 48.0,
-            position.y - 13.0);
+            position.x + 38.0,
+            position.y - 10.0);
     }
 
     void drawBus(
@@ -901,19 +905,22 @@ protected:
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
-        td::String angleText;
+        if (!isLargeNetwork())
+        {
+            td::String angleText;
 
-        angleText.format(
-            "ugao = %.2f deg",
-            angleDegrees);
+            angleText.format(
+                "ugao = %.2f deg",
+                angleDegrees);
 
-        gui::DrawableString::draw(
-            angleText,
-            gui::Point(
-                infoPosition.x,
-                infoPosition.y + 24.0),
-            gui::Font::ID::SystemNormal,
-            td::ColorID::SysText);
+            gui::DrawableString::draw(
+                angleText,
+                gui::Point(
+                    infoPosition.x,
+                    infoPosition.y + 24.0),
+                gui::Font::ID::SystemNormal,
+                td::ColorID::SysText);
+        }
     }
 
     void drawBuses(
@@ -936,7 +943,7 @@ protected:
         if (isLargeNetwork())
         {
             footer =
-                "Za velike mreze prikazani su cvorovi, naponi i transformatori. Parametri svih grana dostupni su u kartici Detalji.";
+                "Konacni uglovi napona prikazani su u kartici Rezultati, a detalji grana u kartici Detalji.";
         }
         else
         {
