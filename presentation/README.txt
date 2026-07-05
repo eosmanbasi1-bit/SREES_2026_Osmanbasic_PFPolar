@@ -1,44 +1,35 @@
-SREES 2026 - Power Flow in Polar Coordinates
-
-Repository:
+Naziv projekta:
 SREES_2026_Osmanbasic_PFPolar
 
-Autor:
-Ajla Bukva
-
 Tema:
-Implementacija proračuna tokova snaga u polarnim koordinatama.
+Tokovi snaga u polarnim koordinatama
 
-Kratak opis:
-Projekat implementira Newton-Raphson metodu za proračun tokova snaga u elektroenergetskom sistemu. Ulazni podaci se čitaju iz tekstualnih fajlova bus.txt i branch.txt. Program formira Ybus matricu, računa mismatch vektor, formira Jacobian matricu u polarnim koordinatama i iterativno rješava sistem jednačina dok se ne postigne konvergencija.
+Autor:
+Edna Osmanbašić
 
-Pokretanje:
-1. Otvoriti projekat u Visual Studio preko CMake konfiguracije.
-2. Provjeriti da je natID SDK dostupan na putanji:
-   C:/Users/pc/natID.SDK
-3. Build konfiguracija:
-   x64-Debug
-4. Pokrenuti aplikaciju.
-5. U GUI prozoru kliknuti dugme Run Power Flow.
+Predvidjeno trajanje prezentacije:
+7 minuta
 
-Ulazni fajlovi:
-src/data/bus.txt
-src/data/branch.txt
+Sadrzaj prezentacije:
+1. Problem i cilj projekta
+2. Polarni Newton-Raphson postupak
+3. Formiranje Ybus matrice
+4. natID dense i sparse matrice
+5. Graficki interfejs, Canvas i graf konvergencije
+6. Validacija na MATPOWER case9 mrezi
+7. Validacija na IEEE 14-bus mrezi
+8. Transformatori, shuntovi i Q ogranicenja generatora
+9. PV u PQ prelaz
+10. Zakljucak
 
-Glavni rezultati:
-Za testnu mrežu sa 3 čvora Newton-Raphson metoda konvergira u 4 iteracije.
-
-Konačni naponi:
-Bus 1: V = 1.060000 pu, angle = 0.000000 deg
-Bus 2: V = 1.040000 pu, angle = 0.213828 deg
-Bus 3: V = 0.998045 pu, angle = -2.737724 deg
-
-Korištene natID biblioteke:
-- natID sparse matrice za Ybus
-- natID dense matrice za Jacobian
-- natID dense matrice za mismatch vektor
-- natID dense solver za sistem J * dx = mismatch
-- natID GUI za grafički prikaz rezultata
+Prezentacija treba prikazati:
+- osnovni GUI prozor
+- graf konvergencije
+- Canvas prikaz IEEE 14-bus mreze
+- rezultat case9 validacije
+- rezultat IEEE 14-bus validacije
+- primjer PV -> PQ prelaza zbog Qmax ogranicenja
+- primjer transformatora sa faznim pomakom
 
 Napomena:
-dTwin plugin nije korišten jer za ovu temu nije potreban. GUI aplikacija je implementirana direktno pomoću natID GUI biblioteke.
+Zavrsna prezentacija se nalazi u ovom folderu kao PowerPoint i PDF fajl.

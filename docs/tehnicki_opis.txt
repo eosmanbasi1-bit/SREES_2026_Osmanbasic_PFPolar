@@ -1,69 +1,157 @@
 SREES 2026 - Power Flow in Polar Coordinates
 
-Naziv projekta:
+Naziv repozitorija:
 SREES_2026_Osmanbasic_PFPolar
 
-Tema projekta je implementacija proračuna tokova snaga u polarnim koordinatama korištenjem Newton-Raphson metode.
+Opis projekta
+--------------
+Projekat implementira AC proracun tokova snaga u polarnim koordinatama Newton-Raphson metodom.
 
-Projekat je implementiran u C++ jeziku i konfigurisan pomoću CMake sistema. Ulazni podaci mreže se čitaju iz tekstualnih fajlova bus.txt i branch.txt. Program podržava osnovne tipove čvorova u elektroenergetskom sistemu: SLACK, PV i PQ čvor.
+Implementacija je uradjena u programskom jeziku C++ i konfigurirana pomocu CMake sistema. Graficki interfejs, Canvas prikaz mreze i graf konvergencije uradjeni su pomocu natID GUI biblioteke.
 
-Struktura projekta:
-- docs: dokumentacija projekta
-- src: C++ izvorni kod, CMake konfiguracija i ulazni podaci
-- presentation: materijali za završnu prezentaciju
+Stanje sistema opisano je preko modula napona V i ugla napona delta.
 
-U folderu src nalaze se osnovne klase:
-- Bus.h: opis čvora elektroenergetskog sistema
-- Branch.h: opis grane/prenosne linije
-- DataReader.h/.cpp: čitanje ulaznih podataka iz fajlova
-- YBusBuilder.h/.cpp: formiranje Ybus matrice
-- PowerFlowSolver.h/.cpp: Newton-Raphson solver u polarnim koordinatama
-- PowerFlowApplication.h: natID GUI aplikacija
-- PowerFlowMainWindow.h: glavni GUI prozor
-- PowerFlowView.h: GUI prikaz ulaznih podataka i rezultata
+Za SLACK cvor poznati su:
+- modul napona V
+- ugao napona delta
 
-Proračun koristi polarne koordinate, odnosno stanje sistema se opisuje preko amplituda napona V i uglova delta. Za SLACK čvor napon i ugao su poznati i ne ulaze u vektor nepoznatih. Za PV čvor nepoznat je ugao delta, dok je amplituda napona zadata. Za PQ čvor nepoznati su i ugao delta i amplituda napona V.
+Za PV cvor poznati su:
+- aktivna snaga P
+- modul napona V
 
-Za testnu mrežu sa 3 čvora nepoznate promjenljive stanja su:
-- delta za Bus 2
-- delta za Bus 3
-- V za Bus 3
+Za PQ cvor poznati su:
+- aktivna snaga P
+- reaktivna snaga Q
 
-Newton-Raphson mismatch vektor se formira po pravilima:
-- SLACK čvor ne ulazi u mismatch vektor
-- PV čvor ulazi samo sa dP
-- PQ čvor ulazi sa dP i dQ
+Newton-Raphson postupak odredjuje:
+- uglove napona PV i PQ cvorova
+- module napona PQ cvorova
 
-Za testnu mrežu mismatch vektor ima oblik:
-[dP2, dP3, dQ3]
+Podrzane funkcionalnosti
+-------------------------
+Program podrzava:
 
-Jacobian matrica se formira u polarnim koordinatama i sastoji se od blokova:
-- H = dP/dDelta
-- N = dP/dV
-- M = dQ/dDelta
-- L = dQ/dV
+- SLACK, PV i PQ cvorove
+- obicne vodove sa parametrima R, X i B
+- pi model voda
+- shunt admitanse direktno na cvoru: Gsh i Bsh
+- transformator sa tap omjerom
+- fazni pomak transformatora
+- Qmin i Qmax ogranicenja generatora
+- automatski prelaz PV cvora u PQ cvor kada generator dostigne Q granicu
+- proracun tokova snaga i gubitaka po granama
+- ispis Ybus matrice
+- graf konvergencije na logaritamskoj skali
+- Canvas prikaz elektroenergetske mreze
+- SVG izvoz dijagrama mreze
 
-U projektu se koriste profesorove natID biblioteke:
-- natID sparse matrica za Ybus
-- natID dense matrica za Jacobian
-- natID dense matrica za mismatch vektor
-- natID dense solver za rješavanje sistema J * dx = mismatch
-- natID GUI za grafički prikaz rezultata
+Model grane
+-----------
+Osnovni format grane je:
 
-Program nakon proračuna prikazuje:
-- učitane čvorove
-- učitane grane
-- Ybus matricu
-- informaciju o konvergenciji
-- broj Newton-Raphson iteracija
-- maksimalni mismatch
-- konačne napone po čvorovima
-- tokove snaga po granama
-- gubitke po granama
+from to R X B
 
-Za zadatu testnu mrežu Newton-Raphson metoda konvergira u 4 iteracije. Konačni rezultati napona su:
-- Bus 1: V = 1.060000 pu, angle = 0.000000 deg
-- Bus 2: V = 1.040000 pu, angle = 0.213828 deg
-- Bus 3: V = 0.998045 pu, angle = -2.737724 deg
+Prosireni format grane je:
 
-GUI aplikacija je napravljena pomoću natID GUI biblioteke. U GUI prozoru postoji dugme Run Power Flow koje pokreće proračun i prikazuje rezultate direktno u tekstualnom polju.
+from to R X B tapMagnitude phaseShiftDegrees
+
+Za obican vod podrazumijeva se:
+
+tapMagnitude = 1.0
+phaseShiftDegrees = 0.0
+
+Model cvora
+-----------
+Osnovni format cvora je:
+
+id type V angle Pg Qg Pl Ql
+
+Prosireni format cvora je:
+
+id type V angle Pg Qg Pl Ql Gsh Bsh Qmin Qmax
+
+Qmin i Qmax se koriste samo za PV cvorove. Kada potrebna proizvodnja reaktivne snage izadje iz opsega [Qmin, Qmax], generator se ogranicava na Qmin ili Qmax, a cvor prelazi iz PV u PQ tip.
+
+Korisene natID biblioteke
+--------------------------
+U projektu se koriste natID biblioteke:
+
+- natID GUI za aplikaciju, tabove, Canvas, prozore i kontrole
+- natID dense matrice za G, B, Jacobian, mismatch vektor i korekcioni vektor
+- natID dense solver za rjesavanje sistema J * dx = mismatch
+- natID sparse kompleksna matrica za Ybus
+
+Validacija
+----------
+Implementacija je testirana na vise mreza.
+
+1. Trosabirnicka testna mreza
+Newton-Raphson metoda konvergira za 4 iteracije.
+
+2. MATPOWER case9
+Dobijeni moduli i uglovi napona poklapaju se sa referentnim rezultatima za standardnu case9 mrezu.
+
+3. IEEE 14-bus mreza
+Test ukljucuje:
+- 14 cvorova
+- 20 grana
+- tri transformatora sa tap omjerima
+- shunt susceptansu na cvoru 9
+
+Dobijeni moduli i uglovi napona poklapaju se sa standardnim IEEE 14-bus rezultatima.
+
+4. Test Q ogranicenja
+Na cvoru 2 postavljeno je:
+
+Qmin = -0.400 pu
+Qmax = 0.200 pu
+
+Program je izracunao da je potrebna Qg veca od Qmax, ogranicava Qg na 0.200 pu i automatski mijenja cvor 2 iz PV u PQ.
+
+5. Test faznog pomaka transformatora
+Na transformatoru 4-7 postavljen je fazni pomak +5.0 deg.
+
+Proracun uredno konvergira, tokovi snaga i uglovi napona se mijenjaju, a vantdijagonalni elementi Ybus postaju nesimetricni:
+
+Y(4,7) != Y(7,4)
+
+Struktura projekta
+------------------
+docs/
+    Dokumentacija, LyX izvjestaj i PDF izvjestaj.
+
+src/
+    C++ izvorni kod, CMake konfiguracija, ulazni podaci i resursi.
+
+presentation/
+    Zavrsna prezentacija i README.txt sa predvidjenim trajanjem prezentacije.
+
+Glavne klase
+------------
+Bus.h
+    Opis cvorova elektroenergetske mreze.
+
+Branch.h
+    Opis vodova i transformatora.
+
+DataReader.h/.cpp
+    Ucitavanje i validacija ulaznih podataka.
+
+YBusBuilder.h/.cpp
+    Formiranje dense i sparse Ybus matrice.
+
+PowerFlowSolver.h/.cpp
+    Newton-Raphson algoritam u polarnim koordinatama.
+
+PowerFlowView.h
+    Graficki interfejs, rezultati, detalji i pomoc.
+
+PowerFlowNetworkView.h
+    Canvas prikaz mreze.
+
+ConvergenceGraphView.h
+    Graf konvergencije.
+
+Zakljucak
+---------
+Implementiran je prosireni AC power flow proracun u polarnim koordinatama. Solver podrzava mreze sa obicnim vodovima, shunt elementima, transformatorima sa tapom i faznim pomakom, kao i ogranicenja reaktivne snage generatora sa PV u PQ prelazom.
