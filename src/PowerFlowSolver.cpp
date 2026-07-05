@@ -915,6 +915,9 @@ PowerFlowSolver::calculateBranchPowerFlows(
     const std::vector<double>& voltages,
     const std::vector<double>& angles) const
 {
+    constexpr double pi =
+        3.14159265358979323846;
+
     std::vector<BranchPowerFlowResult> results;
     results.reserve(branches.size());
 
@@ -926,12 +929,12 @@ PowerFlowSolver::calculateBranchPowerFlows(
         const int toIndex =
             branch.to - 1;
 
-        const auto vi =
+        const auto voltageFrom =
             buildComplexVoltage(
                 voltages[fromIndex],
                 angles[fromIndex]);
 
-        const auto vj =
+        const auto voltageTo =
             buildComplexVoltage(
                 voltages[toIndex],
                 angles[toIndex]);
@@ -940,43 +943,81 @@ PowerFlowSolver::calculateBranchPowerFlows(
             branch.r,
             branch.x);
 
-        const std::complex<double> admittance =
+        const std::complex<double> seriesAdmittance =
             1.0 / impedance;
 
         const std::complex<double> shuntAdmittance(
             0.0,
             branch.b / 2.0);
 
-        const auto currentFromTo =
-            (vi - vj) * admittance
-            + vi * shuntAdmittance;
+        const double phaseShiftRadians =
+            branch.phaseShiftDegrees
+            * pi
+            / 180.0;
 
-        const auto currentToFrom =
-            (vj - vi) * admittance
-            + vj * shuntAdmittance;
+        const std::complex<double> complexTap =
+            std::polar(
+                branch.tapMagnitude,
+                phaseShiftRadians);
 
-        const auto sFromTo =
-            vi * std::conj(currentFromTo);
+        const double tapMagnitudeSquared =
+            std::norm(complexTap);
 
-        const auto sToFrom =
-            vj * std::conj(currentToFrom);
+        /*
+            Transformator je na "from" strani grane.
 
-        const auto sLoss =
-            sFromTo + sToFrom;
+            If = Yff * Vf + Yft * Vt
+            It = Ytf * Vf + Ytt * Vt
+        */
+        const std::complex<double> yFromFrom =
+            (seriesAdmittance + shuntAdmittance)
+            / tapMagnitudeSquared;
+
+        const std::complex<double> yFromTo =
+            -seriesAdmittance
+            / std::conj(complexTap);
+
+        const std::complex<double> yToFrom =
+            -seriesAdmittance
+            / complexTap;
+
+        const std::complex<double> yToTo =
+            seriesAdmittance
+            + shuntAdmittance;
+
+        const std::complex<double> currentFromTo =
+            yFromFrom * voltageFrom
+            + yFromTo * voltageTo;
+
+        const std::complex<double> currentToFrom =
+            yToFrom * voltageFrom
+            + yToTo * voltageTo;
+
+        const std::complex<double> powerFromTo =
+            voltageFrom
+            * std::conj(currentFromTo);
+
+        const std::complex<double> powerToFrom =
+            voltageTo
+            * std::conj(currentToFrom);
+
+        const std::complex<double> powerLoss =
+            powerFromTo
+            + powerToFrom;
 
         BranchPowerFlowResult result;
 
         result.from = branch.from;
         result.to = branch.to;
 
-        result.pFromTo = sFromTo.real();
-        result.qFromTo = sFromTo.imag();
+        result.pFromTo = powerFromTo.real();
+        result.qFromTo = powerFromTo.imag();
 
-        result.pToFrom = sToFrom.real();
-        result.qToFrom = sToFrom.imag();
+        result.pToFrom = powerToFrom.real();
+        result.qToFrom = powerToFrom.imag();
 
-        result.pLoss = sLoss.real();
-        result.qLoss = sLoss.imag();
+        result.pLoss = powerLoss.real();
+        result.qLoss = powerLoss.imag();
 
         results.push_back(result);
     }

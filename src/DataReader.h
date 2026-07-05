@@ -9,8 +9,11 @@
 class DataReader
 {
 public:
-    static std::vector<Bus> readBuses(const std::string& filePath);
-    static std::vector<Branch> readBranches(const std::string& filePath);
+    static std::vector<Bus> readBuses(
+        const std::string& filePath);
+
+    static std::vector<Branch> readBranches(
+        const std::string& filePath);
 
     static bool validateInputData(
         const std::vector<Bus>& buses,
@@ -18,7 +21,8 @@ public:
         std::string& errorMessage);
 
 private:
-    static BusType parseBusType(const std::string& type);
+    static BusType parseBusType(
+        const std::string& type);
 
     static std::string toUpperCase(
         const std::string& text);
@@ -32,4 +36,7 @@ private:
 
     static int countSlackBuses(
         const std::vector<Bus>& buses);
+
+    static bool isFinite(
+        double value);
 };

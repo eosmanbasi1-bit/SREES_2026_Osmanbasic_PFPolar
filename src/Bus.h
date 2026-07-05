@@ -19,6 +19,12 @@ struct Bus
 
     double pg = 0.0;
     double qg = 0.0;
+
     double pl = 0.0;
     double ql = 0.0;
+
+    // Shunt admitansa direktno prikljucena na cvor.
+    // Ysh = gSh + j bSh
+    double gSh = 0.0;
+    double bSh = 0.0;
 };

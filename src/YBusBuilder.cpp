@@ -7,6 +7,38 @@
 #include <sparse/ISolver.h>
 #include <sparse/Format.h>
 
+namespace
+{
+    constexpr double pi =
+        3.14159265358979323846;
+
+    double degreesToRadians(
+        double degrees)
+    {
+        return degrees * pi / 180.0;
+    }
+
+    void addComplexValue(
+        dense::DblMatrix& gMatrix,
+        dense::DblMatrix& bMatrix,
+        int row,
+        int column,
+        const std::complex<double>& value)
+    {
+        auto gManipulator =
+            gMatrix.getManipulator();
+
+        auto bManipulator =
+            bMatrix.getManipulator();
+
+        gManipulator(row, column) +=
+            value.real();
+
+        bManipulator(row, column) +=
+            value.imag();
+    }
+}
+
 void YBusBuilder::buildYBus(
     const std::vector<Bus>& buses,
     const std::vector<Branch>& branches,
@@ -17,7 +49,8 @@ void YBusBuilder::buildYBus(
 
     if (yBusData.numberOfBuses != numberOfBuses)
     {
-        yBusData.numberOfBuses = numberOfBuses;
+        yBusData.numberOfBuses =
+            numberOfBuses;
 
         yBusData.gMatrix.setDimension(
             numberOfBuses,
@@ -30,19 +63,18 @@ void YBusBuilder::buildYBus(
 
     initializeDenseMatrices(yBusData);
 
-    auto gManipulator =
-        yBusData.gMatrix.getManipulator();
-
-    auto bManipulator =
-        yBusData.bMatrix.getManipulator();
-
     for (const auto& branch : branches)
     {
-        const int fromIndex = branch.from - 1;
-        const int toIndex = branch.to - 1;
+        const int fromIndex =
+            branch.from - 1;
 
-        if (fromIndex < 0 || fromIndex >= numberOfBuses ||
-            toIndex < 0 || toIndex >= numberOfBuses)
+        const int toIndex =
+            branch.to - 1;
+
+        if (fromIndex < 0
+            || fromIndex >= numberOfBuses
+            || toIndex < 0
+            || toIndex >= numberOfBuses)
         {
             std::cout
                 << "Greska: grana "
@@ -72,38 +104,97 @@ void YBusBuilder::buildYBus(
             continue;
         }
 
-        const std::complex<double> admittance =
+        const std::complex<double> seriesAdmittance =
             1.0 / impedance;
 
-        const double gSeries =
-            admittance.real();
-
-        const double bSeries =
-            admittance.imag();
-
-        const double bShunt =
-            branch.b / 2.0;
+        const std::complex<double> shuntAdmittance(
+            0.0,
+            branch.b / 2.0);
 
         /*
-            Yii = yij + jB/2
-            Yjj = yij + jB/2
-            Yij = -yij
-            Yji = -yij
+            Kompleksni tap transformatora je na "from" strani:
+
+            t = a * exp(j * phi)
+
+            Yff = (y + jB/2) / |t|^2
+            Yft = -y / conj(t)
+            Ytf = -y / t
+            Ytt = y + jB/2
+
+            Za obican vod:
+            a = 1, phi = 0, t = 1
         */
+        const double phaseShiftRadians =
+            degreesToRadians(
+                branch.phaseShiftDegrees);
 
-        gManipulator(fromIndex, fromIndex) += gSeries;
-        bManipulator(fromIndex, fromIndex) +=
-            bSeries + bShunt;
+        const std::complex<double> complexTap =
+            std::polar(
+                branch.tapMagnitude,
+                phaseShiftRadians);
 
-        gManipulator(toIndex, toIndex) += gSeries;
-        bManipulator(toIndex, toIndex) +=
-            bSeries + bShunt;
+        const double tapMagnitudeSquared =
+            std::norm(complexTap);
 
-        gManipulator(fromIndex, toIndex) -= gSeries;
-        bManipulator(fromIndex, toIndex) -= bSeries;
+        const std::complex<double> yFromFrom =
+            (seriesAdmittance + shuntAdmittance)
+            / tapMagnitudeSquared;
 
-        gManipulator(toIndex, fromIndex) -= gSeries;
-        bManipulator(toIndex, fromIndex) -= bSeries;
+        const std::complex<double> yFromTo =
+            -seriesAdmittance
+            / std::conj(complexTap);
+
+        const std::complex<double> yToFrom =
+            -seriesAdmittance
+            / complexTap;
+
+        const std::complex<double> yToTo =
+            seriesAdmittance
+            + shuntAdmittance;
+
+        addComplexValue(
+            yBusData.gMatrix,
+            yBusData.bMatrix,
+            fromIndex,
+            fromIndex,
+            yFromFrom);
+
+        addComplexValue(
+            yBusData.gMatrix,
+            yBusData.bMatrix,
+            fromIndex,
+            toIndex,
+            yFromTo);
+
+        addComplexValue(
+            yBusData.gMatrix,
+            yBusData.bMatrix,
+            toIndex,
+            fromIndex,
+            yToFrom);
+
+        addComplexValue(
+            yBusData.gMatrix,
+            yBusData.bMatrix,
+            toIndex,
+            toIndex,
+            yToTo);
+    }
+
+    // Shunt admitanse direktno na cvorovima:
+    // Yii = Yii + Gsh + jBsh
+    for (int i = 0; i < numberOfBuses; ++i)
+    {
+        const std::complex<double> busShunt(
+            buses[i].gSh,
+            buses[i].bSh);
+
+        addComplexValue(
+            yBusData.gMatrix,
+            yBusData.bMatrix,
+            i,
+            i,
+            busShunt);
     }
 
     createNatIdSparseYBus(yBusData);
@@ -123,7 +214,9 @@ void YBusBuilder::initializeDenseMatrices(
     auto bManipulator =
         yBusData.bMatrix.getManipulator();
 
-    for (int row = 0; row < yBusData.numberOfBuses; ++row)
+    for (int row = 0;
+        row < yBusData.numberOfBuses;
+        ++row)
     {
         for (int column = 0;
             column < yBusData.numberOfBuses;
@@ -152,9 +245,12 @@ void YBusBuilder::createNatIdSparseYBus(
             sparse::SolverType::LU,
             sparse::Pivoting::DiagonalMultiPass));
 
-    td::cmplx zeroValue(0.0, 0.0);
+    td::cmplx zeroValue(
+        0.0,
+        0.0);
 
-    sparseYBus->populateDiagonals(zeroValue);
+    sparseYBus->populateDiagonals(
+        zeroValue);
 
     auto gManipulator =
         yBusData.gMatrix.getManipulator();
@@ -162,7 +258,9 @@ void YBusBuilder::createNatIdSparseYBus(
     auto bManipulator =
         yBusData.bMatrix.getManipulator();
 
-    for (int row = 0; row < numberOfBuses; ++row)
+    for (int row = 0;
+        row < numberOfBuses;
+        ++row)
     {
         for (int column = 0;
             column < numberOfBuses;
@@ -174,7 +272,8 @@ void YBusBuilder::createNatIdSparseYBus(
             const double bij =
                 bManipulator(row, column);
 
-            if (isNonZero(gij) || isNonZero(bij))
+            if (isNonZero(gij)
+                || isNonZero(bij))
             {
                 sparseYBus->addTriple(
                     row,
@@ -211,7 +310,9 @@ int YBusBuilder::countNonZeroElements(
     auto bManipulator =
         yBusData.bMatrix.getManipulator();
 
-    for (int row = 0; row < yBusData.numberOfBuses; ++row)
+    for (int row = 0;
+        row < yBusData.numberOfBuses;
+        ++row)
     {
         for (int column = 0;
             column < yBusData.numberOfBuses;
@@ -223,7 +324,8 @@ int YBusBuilder::countNonZeroElements(
             const double bij =
                 bManipulator(row, column);
 
-            if (isNonZero(gij) || isNonZero(bij))
+            if (isNonZero(gij)
+                || isNonZero(bij))
             {
                 numberOfNonZeroElements++;
             }
