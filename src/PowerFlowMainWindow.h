@@ -13,7 +13,7 @@ public:
     PowerFlowMainWindow()
         : gui::Window(gui::Geometry(50, 50, 1280, 820))
     {
-        setTitle("Tokovi snaga - polarne koordinate");
+        setTitle("SREES_2026_Osmanbasic_PFPolar");
         setCentralView(&_powerFlowView);
     }
 

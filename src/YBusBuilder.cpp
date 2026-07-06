@@ -4,7 +4,6 @@
 #include <complex>
 #include <iostream>
 
-#include <sparse/ISolver.h>
 #include <sparse/Format.h>
 
 namespace
@@ -181,9 +180,14 @@ void YBusBuilder::buildYBus(
             yToTo);
     }
 
-    // Shunt admitanse direktno na cvorovima:
-    // Yii = Yii + Gsh + jBsh
-    for (int i = 0; i < numberOfBuses; ++i)
+    /*
+        Shunt admitanse direktno na cvorovima:
+
+        Yii = Yii + Gsh + jBsh
+    */
+    for (int i = 0;
+        i < numberOfBuses;
+        ++i)
     {
         const std::complex<double> busShunt(
             buses[i].gSh,
@@ -197,11 +201,19 @@ void YBusBuilder::buildYBus(
             busShunt);
     }
 
+    /*
+        Nakon formiranja dense G i B prikaza, pravi se i trajno cuva
+        natID sparse kompleksni prikaz Ybus matrice.
+    */
     createNatIdSparseYBus(yBusData);
 
     std::cout << std::endl;
     std::cout
         << "natID dense G i B matrice Ybus su formirane."
+        << std::endl;
+
+    std::cout
+        << "natID sparse kompleksna Ybus matrica je aktivno sacuvana."
         << std::endl;
 }
 
@@ -237,19 +249,23 @@ void YBusBuilder::createNatIdSparseYBus(
     const int numberOfNonZeroElements =
         countNonZeroElements(yBusData);
 
-    sparse::CmplxSolverReleaser sparseYBus(
+    /*
+        Stara sparse Ybus, ako postoji, automatski se oslobadja
+        dodjelom novog natID releaser objekta.
+    */
+    yBusData.sparseYBus =
         sparse::createCmplxSolver(
             numberOfBuses,
             numberOfNonZeroElements,
             sparse::Symmetry::NonSymmetric,
             sparse::SolverType::LU,
-            sparse::Pivoting::DiagonalMultiPass));
+            sparse::Pivoting::DiagonalMultiPass);
 
     td::cmplx zeroValue(
         0.0,
         0.0);
 
-    sparseYBus->populateDiagonals(
+    yBusData.sparseYBus->populateDiagonals(
         zeroValue);
 
     auto gManipulator =
@@ -275,7 +291,7 @@ void YBusBuilder::createNatIdSparseYBus(
             if (isNonZero(gij)
                 || isNonZero(bij))
             {
-                sparseYBus->addTriple(
+                yBusData.sparseYBus->addTriple(
                     row,
                     column,
                     td::cmplx(gij, bij));
@@ -300,7 +316,7 @@ void YBusBuilder::createNatIdSparseYBus(
 }
 
 int YBusBuilder::countNonZeroElements(
-    YBusData& yBusData)
+    const YBusData& yBusData)
 {
     int numberOfNonZeroElements = 0;
 
@@ -327,7 +343,7 @@ int YBusBuilder::countNonZeroElements(
             if (isNonZero(gij)
                 || isNonZero(bij))
             {
-                numberOfNonZeroElements++;
+                ++numberOfNonZeroElements;
             }
         }
     }

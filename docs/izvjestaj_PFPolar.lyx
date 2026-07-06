@@ -1,0 +1,7828 @@
+#LyX 2.5 created this file. For more info see https://www.lyx.org/
+\lyxformat 643
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass article
+\begin_preamble
+
+
+% =====================================================
+% PAKETI
+% =====================================================
+\PassOptionsToPackage{bosnian}{babel}
+\usepackage{babel}
+
+
+\usepackage{newtxtext}
+\usepackage{ragged2e}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{adjustbox}
+
+
+% =====================================================
+% OSNOVNO FORMATIRANJE
+% =====================================================
+\AtBeginDocument{\justifying}
+\singlespacing
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{equation}{section}
+
+
+
+
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.25}
+
+% =====================================================
+% PODACI ZA NASLOVNU STRANU
+% =====================================================
+\newcommand{\studentime}{Edna Osmanbašić}
+\newcommand{\brojindeksa}{19523}
+\newcommand{\nazivprojekta}{Tokovi snaga u polarnim koordinatama}
+\newcommand{\nazivrepozitorija}{SREES\_2026\_Osmanbasic\_PFPolar}
+
+% =====================================================
+% HEADER / FOOTER
+% =====================================================
+
+\fancyhf{}
+\lhead{Strukture i režimi rada elektroenergetskih sistema}
+\rhead{Tokovi snaga u polarnim koordinatama}
+\cfoot{\thepage/\pageref{LastPage}}
+
+% =====================================================
+% BOJE
+% =====================================================
+
+
+
+% =====================================================
+% C++ LISTING POSTAVKE
+% =====================================================
+\lstdefinelanguage{CppCustom}{
+    language=C++,
+    morekeywords={
+        constexpr,
+        nullptr,
+        override,
+        std,
+        vector,
+        complex,
+        dense,
+        sparse,
+        DblMatrix
+    }
+}
+
+\lstset{
+    language=CppCustom,
+    backgroundcolor=,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\bfseries,
+    commentstyle=,
+    stringstyle=,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=6pt,
+    frame=single,
+    breaklines=true,
+    tabsize=4,
+    captionpos=b
+}
+
+% =====================================================
+% KOMANDA ZA SLIKE
+% Ako slika još ne postoji, dokument će se i dalje kompajlirati.
+% Kada ubaciš sliku u folder, automatski će se prikazati.
+% =====================================================
+\newcommand{\projectfigure}[4]{
+\begin{figure}[H]
+    \centering
+    \IfFileExists{#1}{
+        \includegraphics[width=\textwidth]{#1}
+    }{
+        \fbox{
+            \begin{minipage}[c][#4][c]{0.88\textwidth}
+                \centering
+                \textbf{Nedostaje slika:}\\[0.2cm]
+                \texttt{#1}
+            \end{minipage}
+        }
+    }
+    \caption{#2}
+    \label{#3}
+\end{figure}
+}
+
+% =====================================================
+% DOKUMENT
+% =====================================================
+\end_preamble
+\use_default_options false
+\begin_modules
+enumitem
+\end_modules
+\maintain_unincluded_children no
+\language bosnian
+\language_package default
+\inputencoding utf8
+\fontencoding T1
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "newtxmath" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\paperfontsize 12
+\spacing single
+\use_hyperref true
+\pdf_bookmarks false
+\pdf_bookmarksnumbered false
+\pdf_bookmarksopen false
+\pdf_bookmarksopenlevel 1
+\pdf_breaklinks false
+\pdf_pdfborder false
+\pdf_colorlinks false
+\pdf_backref false
+\pdf_pdfusetitle false
+\papersize a4
+\use_geometry true
+\use_package amsmath 2
+\use_package amssymb 2
+\use_package cancel 0
+\use_package esint 1
+\use_package mathdots 0
+\use_package mathtools 0
+\use_package mhchem 0
+\use_package stackrel 0
+\use_package stmaryrd 0
+\use_package undertilde 0
+\cite_engine basic
+\cite_engine_type default
+\biblio_style plain
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\crossref_package prettyref
+\use_formatted_ref 0
+\use_minted 0
+\use_lineno 0
+\customcolor codegray f5f5f5
+\customcolor etfblue 003877
+\backgroundcolor none
+\fontcolor teal
+\notefontcolor lightgray
+\boxbgcolor red
+\table_border_color default
+\table_odd_row_color default
+\table_even_row_color default
+\table_alt_row_colors_start 1
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\leftmargin 2.5cm
+\topmargin 2.5cm
+\rightmargin 2.5cm
+\bottommargin 2.5cm
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation 0pt
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style polish
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle fancy
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\docbook_mathml_version 0
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+% NASLOVNA STRANA
+\end_layout
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+begin{titlepage}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+thispagestyle{empty}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Univerzitet u Sarajevu
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 0.3cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% Ako logo ne postoji,
+ dodaj % na početak sljedeće linije.
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+IfFileExists
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+etflogo.jpg
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/etf_logo.jpg
+	width 20text%
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 0.5cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Elektrotehnički fakultet
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Odsjek za automatiku i elektroniku
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 0.8cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Predmet:
+ Strukture i režimi rada elektroenergetskih sistema
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset VSpace 0.4cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Profesor:
+ prof.
+ dr.
+ Izudin Džafić
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset VSpace 0.15cm
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Asistent:
+ Nermin Čolo
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset VSpace 0.3cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Akademska godina:
+ 2025/26
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 1cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset line
+LatexCommand rule
+width "100text%"
+height "1pt"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 0.45cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+LARGE
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+bfseries
+\end_layout
+
+\end_inset
+
+ Projektni izvještaj
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 0.35cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+LARGE
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+bfseries
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+nazivprojekta
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 0.45cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset line
+LatexCommand rule
+width "100text%"
+height "1pt"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace 1.5cm
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+Large
+\end_layout
+
+\end_inset
+
+ Student:
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+studentime
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset VSpace 0.2cm
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+Large
+\end_layout
+
+\end_inset
+
+ Broj indeksa:
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+brojindeksa
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset VSpace vfill
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+large
+\end_layout
+
+\end_inset
+
+ Sarajevo,
+ juli 2026.
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+par 
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+end{titlepage}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+% SADRŽAJ
+\end_layout
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+pagenumbering{roman}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset toc
+LatexCommand tableofcontents
+
+\end_inset
+
+
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset FloatList figure
+
+\end_inset
+
+
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset FloatList table
+
+\end_inset
+
+
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+pagenumbering{arabic}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Uvod
+\end_layout
+
+\begin_layout Standard
+Proračun tokova snaga predstavlja osnovni postupak za određivanje stanja elektroenergetske mreže pri poznatoj topologiji,
+ parametrima grana,
+ proizvodnji i potrošnji električne energije.
+ Rezultat proračuna obuhvata module i uglove napona čvorova,
+ aktivne i reaktivne injekcije,
+ tokove snaga po granama i gubitke u mreži.
+\end_layout
+
+\begin_layout Standard
+U elektroenergetskom sistemu unaprijed su poznate električne karakteristike vodova,
+ transformatora i čvorova,
+ ali naponska stanja većine čvorova nisu poznata.
+ Zbog nelinearne zavisnosti aktivne i reaktivne snage od naponskih modula i uglova,
+ tokovi snaga se određuju iterativnim numeričkim postupcima.
+\end_layout
+
+\begin_layout Standard
+U okviru ovog projekta razvijena je C++ aplikacija za proračun tokova snaga Newton–Raphson metodom u polarnim koordinatama.
+ Kompleksni napon svakog čvora predstavljen je preko modula napona i faznog ugla.
+ Aplikacija podržava Slack,
+ PV i PQ čvorove,
+ formiranje admitansne matrice mreže,
+ shunt admitanse,
+ transformatore s tap odnosom i faznim pomakom,
+ ograničenja reaktivne snage generatora i automatski prelazak PV čvora u PQ režim.
+\end_layout
+
+\begin_layout Standard
+Za grafički korisnički interfejs i vizualizaciju mreže koristi se natID SDK.
+ Kompleksna Ybus matrica čuva se u sparse obliku,
+ dok se Newton–Raphson proračun izvodi nad natID dense matricama.
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Cilj projekta
+\end_layout
+
+\begin_layout Standard
+Cilj projekta je izrada funkcionalne aplikacije za proračun tokova snaga Newton–Raphson metodom u polarnim koordinatama.
+\end_layout
+
+\begin_layout Standard
+Aplikacija treba da omogući:
+\end_layout
+
+\begin_layout Itemize
+učitavanje podataka o čvorovima i granama mreže iz tekstualnih fajlova;
+ 
+\end_layout
+
+\begin_layout Itemize
+formiranje kompleksne admitansne matrice 
+\begin_inset Formula $\underline{Y}_{bus}$
+\end_inset
+
+;
+ 
+\end_layout
+
+\begin_layout Itemize
+podršku za Slack,
+ PV i PQ čvorove;
+ 
+\end_layout
+
+\begin_layout Itemize
+računanje aktivnih i reaktivnih snaga čvorova;
+ 
+\end_layout
+
+\begin_layout Itemize
+formiranje Jacobian matrice i mismatch vektora;
+ 
+\end_layout
+
+\begin_layout Itemize
+iterativno rješavanje Newton–Raphson sistema;
+ 
+\end_layout
+
+\begin_layout Itemize
+provjeru kriterija konvergencije;
+ 
+\end_layout
+
+\begin_layout Itemize
+modeliranje shunt admitansi na čvorovima;
+ 
+\end_layout
+
+\begin_layout Itemize
+modeliranje transformatora s tap odnosom i faznim pomakom;
+ 
+\end_layout
+
+\begin_layout Itemize
+ograničavanje reaktivne snage generatora;
+ 
+\end_layout
+
+\begin_layout Itemize
+automatski prelazak PV čvora u PQ čvor;
+ 
+\end_layout
+
+\begin_layout Itemize
+izračunavanje tokova snaga po granama;
+ 
+\end_layout
+
+\begin_layout Itemize
+pregled rezultata kroz GUI,
+ mrežni dijagram,
+ graf konvergencije i naponski profil;
+ 
+\end_layout
+
+\begin_layout Itemize
+zapis detaljnih rezultata u tekstualni fajl;
+ 
+\end_layout
+
+\begin_layout Itemize
+uspješno kompajliranje i rad na Windows i Linux sistemu.
+ 
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Matematički model tokova snaga u polarnim koordinatama
+\end_layout
+
+\begin_layout Subsection
+Polarni oblik kompleksnog napona
+\end_layout
+
+\begin_layout Standard
+Kompleksni napon čvora 
+\begin_inset Formula $i$
+\end_inset
+
+ u polarnom obliku zapisuje se kao:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\underline{V}_{i}=V_{i}e^{j\delta_{i}},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+gdje je:
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Formula $V_{i}$
+\end_inset
+
+ modul napona čvora 
+\begin_inset Formula $i$
+\end_inset
+
+;
+ 
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Formula $\delta_{i}$
+\end_inset
+
+ ugao napona čvora 
+\begin_inset Formula $i$
+\end_inset
+
+;
+ 
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Formula $j$
+\end_inset
+
+ imaginarna jedinica.
+ 
+\end_layout
+
+\begin_layout Standard
+U polarnoj formulaciji nepoznate varijable su uglovi napona svih neslack čvorova i moduli napona PQ čvorova.
+\end_layout
+
+\begin_layout Subsection
+Admitansna matrica mreže
+\end_layout
+
+\begin_layout Standard
+Veza između injektiranih struja i napona čvorova izražava se pomoću admitansne matrice:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\underline{I}=\underline{Y}_{bus}\underline{V}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Matrica admitansi zapisuje se kao:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\underline{Y}_{bus}=G+jB,
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+gdje su 
+\begin_inset Formula $G$
+\end_inset
+
+ i 
+\begin_inset Formula $B$
+\end_inset
+
+ realni,
+ odnosno imaginarni dio admitansne matrice.
+\end_layout
+
+\begin_layout Standard
+Za granu između čvorova 
+\begin_inset Formula $i$
+\end_inset
+
+ i 
+\begin_inset Formula $j$
+\end_inset
+
+ serijska impedansa je:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+z_{ij}=r_{ij}+jx_{ij},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+dok je serijska admitansa:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+y_{ij}=\frac{1}{z_{ij}}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Za vod bez transformatora doprinos admitansnoj matrici iznosi:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ii}=Y_{ii}+y_{ij}+j\frac{b_{ij}}{2},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{jj}=Y_{jj}+y_{ij}+j\frac{b_{ij}}{2},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ij}=Y_{ij}-y_{ij},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ji}=Y_{ji}-y_{ij}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Shunt admitanse na čvorovima
+\end_layout
+
+\begin_layout Standard
+Pored kapacitivne susceptanse grana,
+ aplikacija podržava i shunt admitanse direktno priključene na čvorove.
+\end_layout
+
+\begin_layout Standard
+Za čvor 
+\begin_inset Formula $i$
+\end_inset
+
+ shunt admitansa je:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{sh,i}=G_{sh,i}+jB_{sh,i}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Njen doprinos dodaje se dijagonalnom elementu Ybus matrice:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ii}=Y_{ii}+G_{sh,i}+jB_{sh,i}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Pozitivna susceptansa 
+\begin_inset Formula $B_{sh}$
+\end_inset
+
+ predstavlja kapacitivni shunt,
+ dok negativna vrijednost odgovara induktivnom shunt elementu.
+\end_layout
+
+\begin_layout Subsection
+Transformator s tap odnosom i faznim pomakom
+\end_layout
+
+\begin_layout Standard
+Transformator se modelira pomoću kompleksnog tap odnosa:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+t=ae^{j\varphi},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+gdje je 
+\begin_inset Formula $a$
+\end_inset
+
+ modul tap odnosa,
+ a 
+\begin_inset Formula $\varphi$
+\end_inset
+
+ fazni pomak.
+\end_layout
+
+\begin_layout Standard
+Doprinos transformatora Ybus matrici,
+ kada je transformator postavljen na 
+\family typewriter
+from
+\family default
+ strani grane,
+ iznosi:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ff}=\frac{y+jB/2}{|t|^{2}},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ft}=-\frac{y}{t^{*}},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{tf}=-\frac{y}{t},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{tt}=y+jB/2.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Kod transformatora bez faznog pomaka vantdijagonalni elementi su međusobno jednaki.
+ Kada postoji fazni pomak,
+ u općem slučaju važi:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ft}\neq Y_{tf}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Aktivna i reaktivna snaga čvora
+\end_layout
+
+\begin_layout Standard
+Aktivna snaga injektirana u čvor 
+\begin_inset Formula $i$
+\end_inset
+
+ iznosi:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+P_{i}=V_{i}\sum^{n}_{j=1}V_{j}\left[G_{ij}\cos(\delta_{i}-\delta_{j})+B_{ij}\sin(\delta_{i}-\delta_{j})\right].
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Reaktivna snaga injektirana u čvor 
+\begin_inset Formula $i$
+\end_inset
+
+ određuje se izrazom:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{i}=V_{i}\sum^{n}_{j=1}V_{j}\left[G_{ij}\sin(\delta_{i}-\delta_{j})-B_{ij}\cos(\delta_{i}-\delta_{j})\right].
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Neto zadane injekcije aktivne i reaktivne snage su:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+P^{spec}_{i}=P_{g,i}-P_{l,i},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q^{spec}_{i}=Q_{g,i}-Q_{l,i}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Tipovi čvorova
+\end_layout
+
+\begin_layout Standard
+U aplikaciji su implementirana tri standardna tipa čvorova.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Tipovi čvorova u proračunu tokova snaga
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:tipovi-cvorova"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="3">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="none" valignment="top" width="2.5cm">
+<column alignment="none" valignment="top" width="5cm">
+<column alignment="none" valignment="top" width="5cm">
+<row>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tip čvora 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Poznate veličine 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Nepoznate veličine 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Slack 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Modul napona 
+\begin_inset Formula $V$
+\end_inset
+
+ i ugao napona 
+\begin_inset Formula $\delta$
+\end_inset
+
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Aktivna i reaktivna snaga generatora 
+\begin_inset Formula $P_{g}$
+\end_inset
+
+ i 
+\begin_inset Formula $Q_{g}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+PV 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Aktivna snaga generatora 
+\begin_inset Formula $P_{g}$
+\end_inset
+
+ i modul napona 
+\begin_inset Formula $V$
+\end_inset
+
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Ugao napona 
+\begin_inset Formula $\delta$
+\end_inset
+
+ i reaktivna snaga generatora 
+\begin_inset Formula $Q_{g}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+PQ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Aktivna i reaktivna neto snaga 
+\begin_inset Formula $P$
+\end_inset
+
+ i 
+\begin_inset Formula $Q$
+\end_inset
+
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Modul napona 
+\begin_inset Formula $V$
+\end_inset
+
+ i ugao napona 
+\begin_inset Formula $\delta$
+\end_inset
+
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Slack čvor
+\end_layout
+
+\begin_layout Standard
+Slack čvor predstavlja referentnu tačku mreže.
+ Kod njega su unaprijed zadani modul i ugao napona.
+ U testnim mrežama ugao Slack čvora obično je postavljen na 
+\begin_inset Formula $0^{\circ}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Nakon završetka proračuna Slack čvor pokriva razliku između ukupne proizvodnje,
+ potrošnje i aktivnih gubitaka mreže.
+\end_layout
+
+\begin_layout Subsection
+PV čvor
+\end_layout
+
+\begin_layout Standard
+Za PV čvor zadani su aktivna snaga generatora i željeni modul napona.
+ Tokom iterativnog postupka određuju se ugao napona i potrebna reaktivna snaga generatora.
+\end_layout
+
+\begin_layout Standard
+PV čvor predstavlja generatorski čvor koji,
+ dokle god to dozvoljavaju Q granice,
+ održava zadani modul napona.
+\end_layout
+
+\begin_layout Subsection
+PQ čvor
+\end_layout
+
+\begin_layout Standard
+Kod PQ čvora poznate su aktivna i reaktivna neto injekcija snage.
+ Modul i ugao napona određuju se kao rezultat Newton–Raphson postupka.
+\end_layout
+
+\begin_layout Standard
+PQ čvor najčešće predstavlja potrošački čvor elektroenergetske mreže.
+\end_layout
+
+\begin_layout Subsection
+Ograničenja reaktivne snage
+\end_layout
+
+\begin_layout Standard
+Generator na PV čvoru može održavati zadani napon samo dok je potrebna reaktivna snaga unutar dozvoljenih granica:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{min}\leq Q_{g}\leq Q_{max}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Ako izračunata reaktivna snaga izađe iz dozvoljenog intervala,
+ njena vrijednost se postavlja na dostignutu granicu:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{g}=Q_{min}
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+ili
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{g}=Q_{max}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Prelazak PV čvora u PQ čvor
+\end_layout
+
+\begin_layout Standard
+Nakon dostizanja reaktivne granice generator više ne može mijenjati 
+\begin_inset Formula $Q_{g}$
+\end_inset
+
+ kako bi održao zadani modul napona.
+ Zbog toga PV čvor prelazi u PQ režim.
+\end_layout
+
+\begin_layout Standard
+Aktivna snaga generatora ostaje zadana,
+ dok se reaktivna snaga fiksira na 
+\begin_inset Formula $Q_{min}$
+\end_inset
+
+ ili 
+\begin_inset Formula $Q_{max}$
+\end_inset
+
+.
+ Modul napona više nije zadan,
+ već postaje dio vektora nepoznatih veličina.
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Newton–Raphson metoda u polarnim koordinatama
+\end_layout
+
+\begin_layout Subsection
+Vektor nepoznatih
+\end_layout
+
+\begin_layout Standard
+U polarnoj formulaciji Newton–Raphson postupka vektor korekcija ima oblik:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\Delta x=\begin{bmatrix}\Delta\delta\\
+\Delta V
+\end{bmatrix}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Dio 
+\begin_inset Formula $\Delta\delta$
+\end_inset
+
+ sadrži korekcije uglova svih neslack čvorova,
+ dok 
+\begin_inset Formula $\Delta V$
+\end_inset
+
+ sadrži korekcije modula napona PQ čvorova.
+\end_layout
+
+\begin_layout Subsection
+Aktivna i reaktivna nepodudaranja
+\end_layout
+
+\begin_layout Standard
+Aktivno nepodudaranje za čvor 
+\begin_inset Formula $i$
+\end_inset
+
+ je:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\Delta P_{i}=P^{spec}_{i}-P^{calc}_{i}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Reaktivno nepodudaranje je:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\Delta Q_{i}=Q^{spec}_{i}-Q^{calc}_{i}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Aktivna nepodudaranja formiraju se za sve neslack čvorove,
+ dok se reaktivna nepodudaranja formiraju samo za PQ čvorove.
+\end_layout
+
+\begin_layout Subsection
+Vektor nepodudaranja
+\end_layout
+
+\begin_layout Standard
+Vektor nepodudaranja ima oblik:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\Delta f=\begin{bmatrix}\Delta P\\
+\Delta Q
+\end{bmatrix}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Njegova dimenzija zavisi od broja neslack i PQ čvorova mreže.
+\end_layout
+
+\begin_layout Subsection
+Jacobian matrica
+\end_layout
+
+\begin_layout Standard
+Newtonov sistem zapisuje se kao:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+J\Delta x=\Delta f.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Jacobian matrica je blok strukture:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+J=\begin{bmatrix}\frac{\partial P}{\partial\delta} & \frac{\partial P}{\partial V}\\
+\frac{\partial Q}{\partial\delta} & \frac{\partial Q}{\partial V}
+\end{bmatrix}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Jacobijeva matrica zavisi od trenutnih vrijednosti modula i uglova napona,
+ zbog čega se formira ponovo u svakoj iteraciji.
+\end_layout
+
+\begin_layout Subsection
+Ažuriranje stanja
+\end_layout
+
+\begin_layout Standard
+Nakon rješavanja Newtonovog sistema ažuriraju se uglovi i moduli napona:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\delta^{(k+1)}=\delta^{(k)}+\Delta\delta^{(k)},
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+V^{(k+1)}=V^{(k)}+\Delta V^{(k)}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Uglovi se ažuriraju kod svih neslack čvorova,
+ dok se moduli ažuriraju samo kod PQ čvorova.
+\end_layout
+
+\begin_layout Subsection
+Kriterij konvergencije
+\end_layout
+
+\begin_layout Standard
+Iterativni postupak završava kada maksimalno nepodudaranje postane manje od zadate tolerancije:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\max\left(|\Delta P_{i}|,|\Delta Q_{i}|\right)<\varepsilon.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Softverska implementacija
+\end_layout
+
+\begin_layout Subsection
+Organizacija repozitorija
+\end_layout
+
+\begin_layout Standard
+Projekt je organizovan kao Git repozitorij:
+\end_layout
+
+\begin_layout Verbatim
+SREES_2026_Osmanbasic_PFPolar/
+\end_layout
+
+\begin_layout Verbatim
+|
+\end_layout
+
+\begin_layout Verbatim
+|-- docs/
+\end_layout
+
+\begin_layout Verbatim
+|   |-- izvjestaj_PFPolar.lyx
+\end_layout
+
+\begin_layout Verbatim
+|   |-- izvjestaj_PFPolar.pdf
+\end_layout
+
+\begin_layout Verbatim
+|   |-- slike/
+\end_layout
+
+\begin_layout Verbatim
+|
+\end_layout
+
+\begin_layout Verbatim
+|-- src/
+\end_layout
+
+\begin_layout Verbatim
+|   |-- CMakeLists.txt
+\end_layout
+
+\begin_layout Verbatim
+|   |-- main.cpp
+\end_layout
+
+\begin_layout Verbatim
+|   |-- Bus.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- Branch.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- DataReader.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- DataReader.cpp
+\end_layout
+
+\begin_layout Verbatim
+|   |-- InputValidator.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- InputValidator.cpp
+\end_layout
+
+\begin_layout Verbatim
+|   |-- YBusBuilder.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- YBusBuilder.cpp
+\end_layout
+
+\begin_layout Verbatim
+|   |-- PowerFlowSolver.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- PowerFlowSolver.cpp
+\end_layout
+
+\begin_layout Verbatim
+|   |-- PowerFlowNetworkView.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- VoltageProfileView.h
+\end_layout
+
+\begin_layout Verbatim
+|   |-- ...
+\end_layout
+
+\begin_layout Verbatim
+|
+\end_layout
+
+\begin_layout Verbatim
+|-- presentation/
+\end_layout
+
+\begin_layout Verbatim
+|   |-- prezentacija_PFPolar.pptx
+\end_layout
+
+\begin_layout Verbatim
+|   |-- ReadMe.txt
+\end_layout
+
+\begin_layout Verbatim
+|
+\end_layout
+
+\begin_layout Verbatim
+|-- data/
+\end_layout
+
+\begin_layout Verbatim
+|   |-- bus.txt
+\end_layout
+
+\begin_layout Verbatim
+|   |-- branch.txt
+\end_layout
+
+\begin_layout Verbatim
+|
+\end_layout
+
+\begin_layout Verbatim
+|-- README.md
+\end_layout
+
+\begin_layout Standard
+Folder 
+\family typewriter
+src
+\family default
+ sadrži C++ izvorni kod i CMake konfiguraciju.
+ U folderu 
+\family typewriter
+docs
+\family default
+ nalaze se izvještaj,
+ PDF verzija i slike korištene u dokumentaciji.
+ Folder 
+\family typewriter
+presentation
+\family default
+ predviđen je za završnu prezentaciju i fajl sa predviđenim trajanjem prezentacije.
+\end_layout
+
+\begin_layout Subsection
+Glavne klase i moduli aplikacije
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Osnovni moduli polarne aplikacije
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:moduli-aplikacije"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="10" columns="2">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="none" valignment="top" width="4cm">
+<column alignment="none" valignment="top" width="9cm">
+<row>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Modul / klasa 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Namjena 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+Bus
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čuva podatke o čvoru:
+ tip čvora,
+ početni napon,
+ proizvodnju,
+ potrošnju,
+ shunt parametre i Q granice.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+Branch
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čuva podatke o vodu ili transformatoru između dva čvora.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+DataReader
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Učitava podatke iz tekstualnih fajlova 
+\family typewriter
+bus.txt
+\family default
+ i 
+\family typewriter
+branch.txt
+\family default
+.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+InputValidator
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Provjerava ispravnost ulaznih podataka i topologije mreže.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+YBusBuilder
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Formira realni i imaginarni dio Ybus matrice te sparse kompleksni zapis matrice.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+PowerFlowSolver
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Izvršava Newton–Raphson postupak u polarnim koordinatama.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+PowerFlowNetworkView
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Prikazuje topologiju mreže,
+ tipove čvorova,
+ transformatore i shunt elemente.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+VoltageProfileView
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Prikazuje module napona po čvorovima.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="none" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\family typewriter
+ResultFileWriter
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Zapisuje detaljan rezultat proračuna u izlazni tekstualni fajl.
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Formiranje Ybus matrice
+\end_layout
+
+\begin_layout Standard
+Klasa 
+\family typewriter
+YBusBuilder
+\family default
+ obrađuje sve grane mreže,
+ računa njihove serijske admitanse i poprečne susceptanse,
+ te dodaje odgovarajuće doprinose u Ybus matricu.
+\end_layout
+
+\begin_layout Standard
+Pored običnih vodova,
+ podržani su transformatori s tap odnosom i faznim pomakom.
+ Nakon obrade svih grana,
+ na dijagonalne elemente dodaju se shunt admitanse čvorova.
+\end_layout
+
+\begin_layout Subsection
+Implementacija Newton–Raphson solvera
+\end_layout
+
+\begin_layout Standard
+Solver prvo određuje redoslijed Slack,
+ PV i PQ čvorova.
+ Zatim računa aktivne i reaktivne snage,
+ formira mismatch vektor,
+ provjerava kriterij konvergencije i po potrebi formira Jacobian matricu.
+\end_layout
+
+\begin_layout Standard
+Nakon rješavanja Newtonovog sistema,
+ solver ažurira uglove neslack čvorova i module PQ čvorova.
+ U svakoj iteraciji provjerava se da li je PV čvor dostigao granicu reaktivne snage.
+\end_layout
+
+\begin_layout Subsection
+Tokovi snaga po granama
+\end_layout
+
+\begin_layout Standard
+Nakon konvergencije određuju se tokovi aktivne i reaktivne snage u oba smjera svake grane.
+ Izračunavaju se i aktivni i reaktivni gubici po granama.
+\end_layout
+
+\begin_layout Standard
+Dobijeni tokovi koriste se za tabelarni prikaz rezultata i zapis u izlazni fajl.
+\end_layout
+
+\begin_layout Subsection
+Snimanje detaljnih rezultata
+\end_layout
+
+\begin_layout Standard
+Detaljni rezultati automatski se zapisuju u fajl:
+\end_layout
+
+\begin_layout Verbatim
+src/res/power_flow_results.txt
+\end_layout
+
+\begin_layout Standard
+Fajl može sadržavati ulazne podatke,
+ izračunate snage po čvorovima,
+ Ybus matricu,
+ tokove snaga po granama i informacije o konvergenciji.
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Korištenje natID dense i sparse struktura
+\end_layout
+
+\begin_layout Subsection
+Sparse kompleksna Ybus matrica
+\end_layout
+
+\begin_layout Standard
+Ybus matrica je po prirodi rijetka,
+ jer je svaki čvor povezan samo s ograničenim brojem susjednih čvorova.
+ Zbog toga se kompleksna Ybus matrica formira i čuva u natID sparse strukturi:
+\end_layout
+
+\begin_layout Standard
+\begin_inset listings
+lstparams "caption={Sparse kompleksna Ybus matrica}"
+inline false
+status open
+
+\begin_layout Plain Layout
+sparse::CmplxSolverReleaser sparseYBus;
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Sparse zapis je pogodan jer se pamte samo nenulti elementi matrice.
+\end_layout
+
+\begin_layout Subsection
+Dense matrice Newton–Raphson postupka
+\end_layout
+
+\begin_layout Standard
+Za numerički dio Newton–Raphson proračuna koriste se natID dense matrice:
+\end_layout
+
+\begin_layout Standard
+\begin_inset listings
+lstparams "caption={Dense matrice u numeričkom dijelu aplikacije}"
+inline false
+status open
+
+\begin_layout Plain Layout
+dense::DblMatrix gMatrix;
+\end_layout
+
+\begin_layout Plain Layout
+dense::DblMatrix bMatrix;
+\end_layout
+
+\begin_layout Plain Layout
+dense::DblMatrix voltageMagnitude;
+\end_layout
+
+\begin_layout Plain Layout
+dense::DblMatrix voltageAngle;
+\end_layout
+
+\begin_layout Plain Layout
+dense::DblMatrix mismatchVector;
+\end_layout
+
+\begin_layout Plain Layout
+dense::DblMatrix jacobianMatrix;
+\end_layout
+
+\begin_layout Plain Layout
+dense::DblMatrix correctionVector;
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Dense strukture koriste se za:
+\end_layout
+
+\begin_layout Itemize
+realni dio Ybus matrice 
+\begin_inset Formula $G$
+\end_inset
+
+;
+ 
+\end_layout
+
+\begin_layout Itemize
+imaginarni dio Ybus matrice 
+\begin_inset Formula $B$
+\end_inset
+
+;
+ 
+\end_layout
+
+\begin_layout Itemize
+module napona;
+ 
+\end_layout
+
+\begin_layout Itemize
+uglove napona;
+ 
+\end_layout
+
+\begin_layout Itemize
+izračunate aktivne i reaktivne snage;
+ 
+\end_layout
+
+\begin_layout Itemize
+mismatch vektor;
+ 
+\end_layout
+
+\begin_layout Itemize
+Jacobian matricu;
+ 
+\end_layout
+
+\begin_layout Itemize
+Newtonove korekcije.
+ 
+\end_layout
+
+\begin_layout Subsection
+Odnos sparse i dense dijela implementacije
+\end_layout
+
+\begin_layout Standard
+U aplikaciji se kompleksna Ybus matrica formira i čuva kao sparse struktura.
+ Realni i imaginarni dio iste matrice koriste se u dense obliku tokom Newton–Raphson proračuna.
+\end_layout
+
+\begin_layout Standard
+Standardni 
+\family typewriter
+std::vector
+\family default
+ koristi se samo za pomoćne strukture,
+ kao što su lista čvorova,
+ lista grana,
+ redoslijed indeksa,
+ historija konvergencije i rezultati za tabelarni prikaz.
+\end_layout
+
+\begin_layout Subsection
+CMake konfiguracija i natID biblioteke
+\end_layout
+
+\begin_layout Standard
+Projekt koristi CMake konfiguraciju i povezuje se s natID bibliotekama za:
+\end_layout
+
+\begin_layout Itemize
+rad s dense matricama;
+ 
+\end_layout
+
+\begin_layout Itemize
+sparse kompleksne strukture;
+ 
+\end_layout
+
+\begin_layout Itemize
+GUI komponente;
+ 
+\end_layout
+
+\begin_layout Itemize
+DataProvider funkcionalnosti;
+ 
+\end_layout
+
+\begin_layout Itemize
+OpenDraw grafičke prikaze.
+ 
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Ulazni podaci i model mreže
+\end_layout
+
+\begin_layout Subsection
+Datoteka 
+\family typewriter
+bus.txt
+\end_layout
+
+\begin_layout Standard
+Datoteka 
+\family typewriter
+bus.txt
+\family default
+ sadrži podatke o čvorovima mreže.
+ Svaki red opisuje jedan čvor,
+ njegov tip,
+ početno naponsko stanje,
+ proizvodnju,
+ potrošnju i eventualne dodatne parametre.
+\end_layout
+
+\begin_layout Standard
+Osnovni format je:
+\end_layout
+
+\begin_layout Verbatim
+id  type  V0  angle0  Pg  Qg  Pl  Ql
+\end_layout
+
+\begin_layout Standard
+Primjer:
+\end_layout
+
+\begin_layout Verbatim
+2 PV 1.04 0.00 0.50 0.00 0.20 0.10
+\end_layout
+
+\begin_layout Subsubsection
+Format sa shunt admitansama
+\end_layout
+
+\begin_layout Standard
+Za čvor sa shunt admitansom nakon osnovnih podataka dodaju se 
+\begin_inset Formula $G_{sh}$
+\end_inset
+
+ i 
+\begin_inset Formula $B_{sh}$
+\end_inset
+
+:
+\end_layout
+
+\begin_layout Verbatim
+id  type  V0  angle0  Pg  Qg  Pl  Ql  Gsh  Bsh
+\end_layout
+
+\begin_layout Subsubsection
+Format sa Q granicama
+\end_layout
+
+\begin_layout Standard
+Za PV čvor mogu se dodati granice reaktivne snage:
+\end_layout
+
+\begin_layout Verbatim
+id  type  V0  angle0  Pg  Qg  Pl  Ql  Gsh  Bsh  Qmin  Qmax
+\end_layout
+
+\begin_layout Subsection
+Datoteka 
+\family typewriter
+branch.txt
+\end_layout
+
+\begin_layout Standard
+Datoteka 
+\family typewriter
+branch.txt
+\family default
+ sadrži parametre grana mreže.
+\end_layout
+
+\begin_layout Standard
+Osnovni format voda je:
+\end_layout
+
+\begin_layout Verbatim
+from  to  R  X  B
+\end_layout
+
+\begin_layout Standard
+Primjer:
+\end_layout
+
+\begin_layout Verbatim
+1 2 0.02 0.06 0.03
+\end_layout
+
+\begin_layout Standard
+Ako nisu navedeni transformacijski parametri,
+ podrazumijeva se:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+tap=1.0,
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+phaseShiftDeg=0.0^{\circ}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Format sa tap odnosom i faznim pomakom
+\end_layout
+
+\begin_layout Standard
+Prošireni zapis grane je:
+\end_layout
+
+\begin_layout Verbatim
+from  to  R  X  B  tap  phaseShiftDeg
+\end_layout
+
+\begin_layout Standard
+Primjer transformatora:
+\end_layout
+
+\begin_layout Verbatim
+1 2 0.02 0.06 0.03 1.05 10.0
+\end_layout
+
+\begin_layout Subsection
+Provjera ispravnosti ulaznih podataka
+\end_layout
+
+\begin_layout Standard
+Prije pokretanja Newton–Raphson postupka aplikacija provjerava:
+\end_layout
+
+\begin_layout Itemize
+da li su svi čvorovi ispravno opisani;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li su tipovi čvorova Slack,
+ PV ili PQ;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li grane povezuju postojeće čvorove;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li mreža sadrži Slack čvor;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li su identifikatori čvorova jedinstveni;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li grana ne povezuje čvor sa samim sobom;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li su parametri grana fizički prihvatljivi;
+ 
+\end_layout
+
+\begin_layout Itemize
+da li je tap odnos transformatora veći od nule.
+ 
+\end_layout
+
+\begin_layout Subsection
+Primjer ulaznih podataka MATPOWER case9
+\end_layout
+
+\begin_layout Standard
+Ulazni podaci MATPOWER case9 sistema prikazani su na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:case9-ulazni-podaci"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+IfFileExists
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+case9buspodaci.png
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_bus_podaci.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Box Boxed
+position "c"
+hor_pos "l"
+has_inner_box 1
+inner_pos "c"
+use_parbox 1
+use_makebox 0
+width "100text%"
+special "none"
+height "5cm"
+height_special "none"
+thickness "0.4pt"
+separation "3pt"
+shadowsize "4pt"
+framecolor "black"
+backgroundcolor "none"
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ Nedostaje slika
+\begin_inset Newline newline
+\end_inset
+
+ 
+\family typewriter
+case9_bus_podaci.png
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset space \hfill{}
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+IfFileExists
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+case9branchpodaci.png
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_branch_podaci.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+{
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Box Boxed
+position "c"
+hor_pos "l"
+has_inner_box 1
+inner_pos "c"
+use_parbox 1
+use_makebox 0
+width "100text%"
+special "none"
+height "5cm"
+height_special "none"
+thickness "0.4pt"
+separation "3pt"
+shadowsize "4pt"
+framecolor "black"
+backgroundcolor "none"
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ Nedostaje slika
+\begin_inset Newline newline
+\end_inset
+
+ 
+\family typewriter
+case9_branch_podaci.png
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Ulazni podaci MATPOWER case9 sistema:
+ podaci o čvorovima lijevo i parametri grana desno.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:case9-ulazni-podaci"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Grafički korisnički interfejs i OpenDraw vizualizacija
+\end_layout
+
+\begin_layout Subsection
+Glavni prozor aplikacije
+\end_layout
+
+\begin_layout Standard
+Glavni prozor aplikacije omogućava učitavanje ulaznih podataka,
+ podešavanje parametara Newton–Raphson metode i pokretanje proračuna.
+\end_layout
+
+\begin_layout Standard
+Nakon završetka proračuna korisnik može otvoriti mrežni dijagram,
+ graf konvergencije,
+ naponski profil i pregledati numeričke rezultate.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/glavni_prozor_aplikacije.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Glavni prozor aplikacije za proračun tokova snaga u polarnim koordinatama.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:glavni-prozor"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Učitavanje i validacija podataka
+\end_layout
+
+\begin_layout Standard
+Korisnik najprije bira fajl s podacima o čvorovima,
+ a zatim fajl s podacima o granama.
+ Aplikacija odmah provjerava osnovni format datoteka.
+\end_layout
+
+\begin_layout Standard
+U gornjem dijelu glavnog prozora nalaze se dva tekstualna polja za unos putanja do ulaznih datoteka.
+ U polje 
+\shape italic
+Datoteka čvorova
+\shape default
+ unosi se odnosno kuca putanja do fajla 
+\family typewriter
+bus.txt
+\family default
+,
+ dok se u polje 
+\shape italic
+Datoteka grana
+\shape default
+ unosi putanja do fajla 
+\family typewriter
+branch.txt
+\family default
+.
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:glavni-prozor"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je početni izgled aplikacije sa označenim dijelom za unos putanja do datoteka.
+ Korisnik može koristiti podrazumijevane putanje iz foldera 
+\family typewriter
+data
+\family default
+,
+ ili upisati drugu putanju do odgovarajućih ulaznih fajlova.
+\end_layout
+
+\begin_layout Standard
+Datoteka 
+\family typewriter
+bus.txt
+\family default
+ sadrži podatke o čvorovima elektroenergetske mreže,
+ uključujući tip čvora,
+ početni modul i ugao napona,
+ proizvodnju,
+ potrošnju,
+ shunt admitanse i eventualne granice reaktivne snage.
+ Datoteka 
+\family typewriter
+branch.txt
+\family default
+ sadrži podatke o granama,
+ odnosno parametrima vodova i transformatora.
+\end_layout
+
+\begin_layout Standard
+Prije pokretanja proračuna potrebno je provjeriti da su obje putanje ispravno unesene.
+ Nakon klika na dugme 
+\shape italic
+Pokreni proračun
+\shape default
+,
+ aplikacija učitava navedene datoteke,
+ provjerava njihov format i zatim validira da li čvorovi i grane zajedno predstavljaju ispravan model mreže.
+\end_layout
+
+\begin_layout Subsection
+Numerički izlaz
+\end_layout
+
+\begin_layout Standard
+Nakon klika na dugme 
+\shape italic
+Pokreni proračun
+\shape default
+,
+ aplikacija učitava podatke iz navedenih datoteka,
+ formira admitansnu matricu mreže i pokreće Newton–Raphson postupak.
+\end_layout
+
+\begin_layout Standard
+Tok izvršavanja prati se preko statusne poruke u glavnom prozoru.
+ Status korisniku daje informaciju da li je aplikacija spremna za pokretanje proračuna,
+ da li je postupak uspješno završen ili je došlo do greške pri učitavanju podataka,
+ validaciji mreže ili tokom iterativnog postupka.
+\end_layout
+
+\begin_layout Standard
+Nakon uspješne konvergencije,
+ aplikacija omogućava pregled rezultata kroz kartice 
+\shape italic
+Rezultati
+\shape default
+ i 
+\shape italic
+Detalji
+\shape default
+.
+ Na taj način su osnovni konačni rezultati odvojeni od proširenog numeričkog ispisa potrebnog za detaljniju analizu proračuna.
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:uspjesna-konvergencija"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je glavni panel aplikacije nakon uspješno završenog proračuna.
+ U sažetku su vidljivi status konvergencije,
+ korištena metoda,
+ broj izvršenih iteracija i maksimalno odstupanje.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/uspjesna_konvergencija.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Glavni panel aplikacije nakon uspješne konvergencije Newton–Raphson postupka.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:uspjesna-konvergencija"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Kartica 
+\shape italic
+Rezultati
+\shape default
+ daje sažet pregled konačnih izlaznih veličina.
+ U njoj se prikazuju moduli i uglovi napona po čvorovima,
+ status konvergencije,
+ broj iteracija,
+ maksimalno nepodudaranje i informacije o izračunatim tokovima snaga po granama.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/rezultati_proracuna.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Kartica 
+\shape italic
+Rezultati
+\shape default
+ sa sažetim prikazom rezultata proračuna u polarnim koordinatama.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:rezultati-proracuna"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Kartica 
+\shape italic
+Detalji
+\shape default
+ namijenjena je detaljnijoj provjeri rada solvera.
+ U njoj su dostupni učitani podaci o čvorovima i granama,
+ izračunate aktivne i reaktivne snage po čvorovima,
+ neto injekcije snaga,
+ odstupanja 
+\begin_inset Formula $\Delta P$
+\end_inset
+
+ i 
+\begin_inset Formula $\Delta Q$
+\end_inset
+
+,
+ formirana admitansna matrica 
+\begin_inset Formula $\underline{Y}_{bus}$
+\end_inset
+
+,
+ tok iterativnog postupka i završni status konvergencije.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/detalji_proracuna.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Kartica 
+\shape italic
+Detalji
+\shape default
+ sa proširenim numeričkim prikazom ulaznih podataka i rezultata proračuna.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:detalji-proracuna"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Mrežni dijagram
+\end_layout
+
+\begin_layout Standard
+Mrežni dijagram formira se automatski na osnovu učitanih čvorova i grana.
+ Čvorovi se razlikuju po bojama,
+ zavisno od tipa:
+\end_layout
+
+\begin_layout Itemize
+Slack čvor;
+ 
+\end_layout
+
+\begin_layout Itemize
+PV čvor;
+ 
+\end_layout
+
+\begin_layout Itemize
+PQ čvor;
+ 
+\end_layout
+
+\begin_layout Itemize
+čvor koji je tokom proračuna prešao iz PV u PQ režim.
+ 
+\end_layout
+
+\begin_layout Standard
+Uz čvorove se mogu prikazati konačni modul napona i ugao napona,
+ dok su na granama označeni vodovi i transformatori.
+\end_layout
+
+\begin_layout Subsubsection
+Prikaz shunt elemenata
+\end_layout
+
+\begin_layout Standard
+Shunt elementi se prikazuju uz odgovarajuće čvorove mreže.
+ Time je jasno vidljivo da su shunt admitanse uključene i u električni model i u grafičku prezentaciju sistema.
+ 
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/slika_mreze_sa_shunt_elementom.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Mrežni dijagram trosabirničkog sistema sa označenim shunt admitansama.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:gui-shunt"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Prikaz transformatora
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-transformator"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je mrežni dijagram MATPOWER case14 testne mreže nakon uspješno završenog proračuna.
+ Mreža sadrži četrnaest čvorova,
+ obične vodove,
+ transformatore s tap odnosom i shunt admitansu priključenu na čvor.
+\end_layout
+
+\begin_layout Standard
+Transformatori se u mrežnom dijagramu razlikuju od običnih vodova posebnim grafičkim simbolom koji se sastoji od dva spojena kruga.
+ Na taj način korisnik može vizuelno prepoznati grane modelovane kao transformatori.
+ U legendi mrežnog dijagrama transformator je označen simbolom 
+\shape italic
+T
+\shape default
+.
+\end_layout
+
+\begin_layout Standard
+Ako je za transformator zadan tap odnos ili fazni pomak,
+ njegovi parametri uključuju se u formiranje admitansne matrice mreže i utiču na izračunate module i uglove napona.
+ Na prikazanom dijagramu,
+ pored transformatora,
+ vidljiv je i shunt element priključen na čvor 9.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/mreza_transformator_fazni_pomak.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Mrežni dijagram MATPOWER case14 mreže sa prikazanim transformatorima s tap odnosom i shunt admitansom na čvoru 9.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:gui-transformator"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Prikaz PV 
+\begin_inset Formula $\rightarrow$
+\end_inset
+
+ PQ prelaska
+\end_layout
+
+\begin_layout Standard
+Za provjeru ograničenja reaktivne snage korištena je proširena MATPOWER case14 mreža.
+ U odnosu na osnovni primjer,
+ za generatorski čvor 2 zadane su granice reaktivne snage.
+ Čvor 2 je prije pokretanja proračuna definisan kao PV čvor sa zadanim modulom napona
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+V_{2}=1.045\ \mathrm{pu}
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+i dozvoljenim intervalom reaktivne snage
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{\min}=-0.4\ \mathrm{pu},\qquad Q_{\max}=0.2\ \mathrm{pu}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Tokom Newton–Raphson postupka određeno je da bi za održavanje zadanog modula napona generator na čvoru 2 morao proizvesti reaktivnu snagu
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{g,2}=0.457263\ \mathrm{pu}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Pošto je ova vrijednost veća od dozvoljene gornje granice,
+ aplikacija je ograničila reaktivnu snagu generatora na
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Q_{g,2}=Q_{\max}=0.200000\ \mathrm{pu}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Nakon dostizanja granice čvor 2 više ne može održavati zadani modul napona promjenom reaktivne snage.
+ Zbog toga se automatski mijenja iz PV u PQ čvor,
+ pri čemu njegov modul napona postaje nepoznata veličina koja se određuje tokom narednih Newton–Raphson iteracija.
+\end_layout
+
+\begin_layout Standard
+Nakon konvergencije izračunati modul napona čvora 2 iznosi:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+V_{2}=1.036917\ \mathrm{pu}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-q-limit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazana je kartica 
+\shape italic
+Rezultati
+\shape default
+ aplikacije.
+ U dijelu 
+\shape italic
+Q granice generatora
+\shape default
+ jasno se vidi da je na čvoru 2 dostignuta granica 
+\begin_inset Formula $Q_{\max}$
+\end_inset
+
+,
+ da je tražena vrijednost reaktivne snage iznosila 
+\begin_inset Formula $0.457263$
+\end_inset
+
+ pu,
+ dok je primijenjena vrijednost ograničena na 
+\begin_inset Formula $0.200000$
+\end_inset
+
+ pu.
+ Proračun je nakon prelaska PV 
+\begin_inset Formula $\rightarrow$
+\end_inset
+
+ PQ uspješno konvergirao za četiri iteracije,
+ pri maksimalnom odstupanju 
+\begin_inset Formula $4.43043020826\cdot10^{-7}$
+\end_inset
+
+,
+ što je manje od korištene tolerancije 
+\begin_inset Formula $10^{-6}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/q_limit_rezultati.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Kartica 
+\shape italic
+Rezultati
+\shape default
+ sa prikazom dostizanja gornje granice reaktivne snage na čvoru 2 i automatskog prelaska PV 
+\begin_inset Formula $\rightarrow$
+\end_inset
+
+ PQ.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:gui-q-limit"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Prikaz veće mreže
+\end_layout
+
+\begin_layout Standard
+MATPOWER case9 koristi se za demonstraciju rada mrežnog prikaza na sistemu sa više čvorova i grana.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_mreza.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Mrežni dijagram MATPOWER case9 sistema nakon uspješnog proračuna.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:gui-case9-mreza"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Dijagram konvergencije
+\end_layout
+
+\begin_layout Standard
+Dijagram konvergencije prikazuje promjenu maksimalnog nepodudaranja kroz Newton–Raphson iteracije.
+ Na osnovu grafa može se procijeniti brzina konvergencije i provjeriti da li je zadana tolerancija dostignuta.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_konvergencija.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Dijagram konvergencije Newton–Raphson postupka za MATPOWER case9 primjer.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:gui-konvergencija"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Naponski profil
+\end_layout
+
+\begin_layout Standard
+Naponski profil daje pregled modula napona svih čvorova mreže.
+ Na taj način se brzo mogu uočiti čvorovi sa većim padom napona.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_profil_napona.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Naponski profil po čvorovima za MATPOWER case9 primjer.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:gui-naponski-profil"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Izvoz mrežnog dijagrama
+\end_layout
+
+\begin_layout Standard
+Pored prikaza mreže unutar aplikacije,
+ implementirana je i mogućnost izvoza mrežnog dijagrama u SVG format.
+ Nakon uspješno završenog proračuna korisnik može kliknuti dugme 
+\shape italic
+Generiši SVG
+\shape default
+,
+ čime se mrežna topologija zajedno sa oznakama čvorova,
+ granama i konačnim naponskim vrijednostima zapisuje u zaseban grafički fajl.
+\end_layout
+
+\begin_layout Standard
+Izvezeni fajl se automatski čuva na putanji:
+\end_layout
+
+\begin_layout Verbatim
+src/res/network_diagram.svg
+\end_layout
+
+\begin_layout Standard
+SVG format je pogodan za dokumentaciju i prezentaciju jer predstavlja vektorsku grafiku.
+ To znači da se dijagram može uvećavati bez gubitka kvaliteta,
+ a po potrebi se može otvoriti u internet pregledniku ili programu za obradu vektorske grafike.
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:izvoz-svg"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je primjer mrežnog dijagrama izvezenog za proširenu MATPOWER case14 mrežu.
+ Dijagram sadrži topologiju sistema,
+ oznake čvorova,
+ njihove tipove,
+ konačne module i uglove napona,
+ kao i legendu korištenih oznaka.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/izvoz_svg_mreze.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Mrežni dijagram proširene MATPOWER case14 mreže izvezen iz aplikacije u SVG format.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:izvoz-svg"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Detaljni fajl sa rezultatima
+\end_layout
+
+\begin_layout Standard
+Nakon završetka proračuna aplikacija automatski zapisuje detaljan izlaz u fajl 
+\family typewriter
+power_flow_results.txt
+\family default
+.
+ Fajl sadrži sažetak proračuna,
+ status konvergencije,
+ tok maksimalnog odstupanja po iteracijama,
+ informacije o eventualno dostignutim granicama reaktivne snage generatora,
+ konačne napone po čvorovima,
+ tokove snaga po granama i formiranu admitansnu matricu 
+\begin_inset Formula $\underline{Y}_{bus}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:detaljni-txt-fajl"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je početni dio generisanog tekstualnog fajla.
+ Vidljivi su rezime proračuna,
+ broj iteracija,
+ korištena tolerancija,
+ tok konvergencije i informacija o dostizanju gornje granice reaktivne snage generatorskog čvora 2.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/detaljni_rezultati_txt.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Početni dio fajla 
+\family typewriter
+power_flow_results.txt
+\family default
+ sa rezimeom proračuna,
+ tokom konvergencije i informacijom o Q granici generatora.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:detaljni-txt-fajl"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Testiranje i rezultati
+\end_layout
+
+\begin_layout Subsection
+Standardni trosabirnički test
+\end_layout
+
+\begin_layout Standard
+Za osnovnu provjeru rada solvera koristi se trosabirnička mreža sa jednim Slack,
+ jednim PV i jednim PQ čvorom.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Podaci standardne trosabirničke mreže
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:3bus-cvorovi"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="8">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čvor 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tip 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $V_{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\delta_{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $P_{g}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $Q_{g}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $P_{l}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $Q_{l}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Slack 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.06 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+PV 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.04 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.50 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.20 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.10 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+PQ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.00 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.60 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.30 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Parametri grana standardne trosabirničke mreže
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:3bus-grane"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="5">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Grana 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $R$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $X$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $B$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tip 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1–2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.02 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.06 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.030 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+vod 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1–3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.08 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.24 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.025 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+vod 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2–3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.06 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.18 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.020 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+vod 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Konačni naponi standardnog trosabirničkog testa
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:3bus-rezultati"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="4">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čvor 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tip 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $V$
+\end_inset
+
+ [pu] 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\delta$
+\end_inset
+
+ [
+\begin_inset Formula $^{\circ}$
+\end_inset
+
+] 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Slack 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.0600 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.0000 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+PV 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.0400 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.2138 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+PQ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.9980 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+-2.7377 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Dobijeni rezultati potvrđuju da se na PV čvoru održava zadani modul napona,
+ dok se modul i ugao napona PQ čvora određuju tokom proračuna.
+\end_layout
+
+\begin_layout Subsection
+Test shunt admitansi
+\end_layout
+
+\begin_layout Standard
+U ovom testu na čvorove se dodaju shunt admitanse.
+ Njihov uticaj vidljiv je kroz promjenu reaktivnog bilansa i konačnih vrijednosti napona.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Shunt admitanse korištene u testu
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:shunt-podaci"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="3">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čvor 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $G_{sh}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $B_{sh}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.020 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.015 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.030 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Rezultati trosabirničkog testa sa shunt admitansama
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:shunt-rezultati"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="4" columns="3">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čvor 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $V$
+\end_inset
+
+ [pu] 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\delta$
+\end_inset
+
+ [
+\begin_inset Formula $^{\circ}$
+\end_inset
+
+] 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.060000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.000000 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.040000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.214840 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.001264 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+-2.784568 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Grafički prikaz shunt elemenata već je dat na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-shunt"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+ Na taj način ista slika nije ponavljana u više dijelova izvještaja.
+\end_layout
+
+\begin_layout Subsection
+Test Q granica i PV 
+\begin_inset Formula $\rightarrow$
+\end_inset
+
+ PQ prelaska
+\end_layout
+
+\begin_layout Standard
+Q-limit test koristi se za provjeru ograničenja reaktivne snage generatorskog čvora.
+ Parametri mreže namjerno su izabrani tako da PV čvor zahtijeva reaktivnu snagu izvan dozvoljenog opsega.
+\end_layout
+
+\begin_layout Standard
+Nakon dostizanja granice,
+ reaktivna snaga generatora se fiksira na 
+\begin_inset Formula $Q_{min}$
+\end_inset
+
+ ili 
+\begin_inset Formula $Q_{max}$
+\end_inset
+
+,
+ a čvor prelazi u PQ režim.
+ Grafički dokaz promjene tipa čvora prikazan je na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-q-limit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Test transformatora s tap odnosom i faznim pomakom
+\end_layout
+
+\begin_layout Standard
+U ovom testu jedna grana se modelira kao transformator s tap odnosom i faznim pomakom.
+ Na taj način provjerava se pravilno formiranje Ybus matrice i uticaj transformatora na naponske uglove mreže.
+\end_layout
+
+\begin_layout Standard
+Za transformator s faznim pomakom vantdijagonalni elementi Ybus matrice nisu jednaki,
+ odnosno:
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+Y_{ft}\neq Y_{tf}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Mrežni dijagram transformatora prikazan je na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-transformator"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+MATPOWER case9 test
+\end_layout
+
+\begin_layout Standard
+MATPOWER case9 test koristi se za provjeru rada aplikacije na mreži sa devet čvorova i devet grana.
+ Mreža sadrži jednu Slack sabirnicu,
+ dvije PV sabirnice i šest PQ sabirnica.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Sažetak proračuna za MATPOWER case9 primjer
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:case9-sazetak"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="8" columns="2">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Parametar 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Vrijednost 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Status proračuna 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Konvergirao 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Broj iteracija 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+4 / 20 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Maksimalno odstupanje 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $5.714356\cdot10^{-7}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tolerancija 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $1\cdot10^{-6}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Broj čvorova 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+9 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Broj grana 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+9 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Aktivirane Q granice 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Nisu aktivirane 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Proračun je konvergirao za četiri iteracije.
+ Konačno maksimalno odstupanje manje je od zadate tolerancije,
+ što potvrđuje uspješno izvršavanje Newton–Raphson postupka.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Tok konvergencije za MATPOWER case9 primjer
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:case9-konvergencija"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="5" columns="2">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Iteracija 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Maksimalno odstupanje 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $1.630000\cdot10^{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $1.670507\cdot10^{-1}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $1.887427\cdot10^{-3}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+4 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $5.714356\cdot10^{-7}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Vrijednosti maksimalnog odstupanja pokazuju brzo smanjivanje mismatch vektora tokom iteracija.
+ Nakon četvrte iteracije kriterij konvergencije je zadovoljen.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Konačni moduli i uglovi napona za MATPOWER case9 primjer
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:case9-naponi"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="10" columns="3">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Čvor 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $V$
+\end_inset
+
+ [pu] 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\delta$
+\end_inset
+
+ [
+\begin_inset Formula $^{\circ}$
+\end_inset
+
+] 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.000000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.000000 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.000000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+9.668741 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.000000 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+4.771074 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+4 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.987007 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+-2.406643 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+5 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.975472 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+-4.017263 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+6 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.003375 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+1.925603 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+7 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.985645 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.621545 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+8 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.996185 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+3.799120 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+9 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.957621 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+-4.349931 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:case9-rezultati-dio"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je dio kartice 
+\shape italic
+Rezultati
+\shape default
+ za MATPOWER case9 primjer.
+ U ovom prikazu vidljivi su sažetak konvergencije i najvažnije konačne vrijednosti napona po čvorovima.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_rezultati_dio.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Kartica 
+\shape italic
+Rezultati
+\shape default
+ aplikacije za MATPOWER case9 primjer:
+ prikazan dio sa sažetkom konvergencije i konačnim rezultatima proračuna.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:case9-rezultati-dio"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Kartica 
+\shape italic
+Rezultati
+\shape default
+ omogućava brz pregled statusa proračuna,
+ broja izvršenih iteracija,
+ maksimalnog odstupanja i konačnih naponskih veličina čvorova.
+ Prikazani dio kartice potvrđuje da je Newton–Raphson postupak za MATPOWER case9 mrežu uspješno konvergirao.
+\end_layout
+
+\begin_layout Standard
+Za detaljniju provjeru rada solvera dostupna je kartica 
+\shape italic
+Detalji
+\shape default
+.
+ U njoj se prikazuju ulazni podaci mreže,
+ izračunate snage po čvorovima,
+ admitansna matrica 
+\begin_inset Formula $\underline{Y}_{bus}$
+\end_inset
+
+,
+ tok iterativnog postupka i dodatni rezultati proračuna.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/case9_detalji_dio.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Kartica 
+\shape italic
+Detalji
+\shape default
+ aplikacije za MATPOWER case9 primjer:
+ prikazan dio proširenog numeričkog ispisa.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:case9-detalji-dio"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Za potrebe izvještaja prikazan je samo reprezentativni dio kartice 
+\shape italic
+Detalji
+\shape default
+,
+ jer kompletan numerički izlaz obuhvata veći broj podataka koji nisu pogodni za prikaz na jednoj slici.
+\end_layout
+
+\begin_layout Standard
+Najniži modul napona dobiven je na čvoru 9 i iznosi 
+\begin_inset Formula $0.957621$
+\end_inset
+
+ pu.
+ Mrežni prikaz,
+ dijagram konvergencije i naponski profil prikazani su na slikama
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-case9-mreza"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+,
+ 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-konvergencija"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ i 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:gui-naponski-profil"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+ Sažeti i detaljni tabelarni pregled rezultata dostupni su na slikama
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:case9-rezultati-dio"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ i 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:case9-detalji-dio"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Testiranje na Windows i Linux sistemu
+\end_layout
+
+\begin_layout Standard
+Aplikacija je testirana na Windows sistemu tokom razvoja projekta.
+ Dodatno je izvršeno CMake kompajliranje i pokretanje aplikacije na Ubuntu Linuxu u WSL2/WSLg okruženju.
+\end_layout
+
+\begin_layout Standard
+Na Linux sistemu provjereni su:
+\end_layout
+
+\begin_layout Itemize
+uspješna CMake konfiguracija i kompajliranje C++ aplikacije;
+ 
+\end_layout
+
+\begin_layout Itemize
+pokretanje grafičkog korisničkog interfejsa;
+ 
+\end_layout
+
+\begin_layout Itemize
+učitavanje ulaznih datoteka 
+\family typewriter
+bus.txt
+\family default
+ i 
+\family typewriter
+branch.txt
+\family default
+;
+ 
+\end_layout
+
+\begin_layout Itemize
+Newton–Raphson proračun u polarnim koordinatama;
+ 
+\end_layout
+
+\begin_layout Itemize
+prikaz mrežnog dijagrama;
+ 
+\end_layout
+
+\begin_layout Itemize
+dijagram konvergencije;
+ 
+\end_layout
+
+\begin_layout Itemize
+naponski profil.
+ 
+\end_layout
+
+\begin_layout Standard
+Na slici
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:linux-wslg-test"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ prikazan je rad aplikacije u Ubuntu Linux okruženju kroz WSLg.
+ Vidljiv je glavni prozor aplikacije,
+ kao i otvoreni mrežni dijagram,
+ dijagram konvergencije i naponski profil.
+ Time je potvrđeno da aplikacija,
+ pored Windows okruženja,
+ uspješno radi i u Linux okruženju.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement H
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics
+	filename ../../PFPolar_izvjestaj/linux_wslg_test.png
+	width 110text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Pokretanje aplikacije u Ubuntu Linux okruženju kroz WSLg,
+ sa prikazanim glavnim prozorom,
+ mrežnim dijagramom,
+ dijagramom konvergencije i naponskim profilom.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:linux-wslg-test"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% =====================================================
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Zaključak
+\end_layout
+
+\begin_layout Standard
+U okviru projekta realizovana je C++ aplikacija za proračun tokova snaga Newton–Raphson metodom u polarnim koordinatama.
+\end_layout
+
+\begin_layout Standard
+Aplikacija podržava Slack,
+ PV i PQ čvorove,
+ formiranje Ybus matrice,
+ računanje aktivnih i reaktivnih snaga,
+ formiranje mismatch vektora i Jacobian matrice,
+ iterativno ažuriranje modula i uglova napona,
+ te provjeru konvergencije.
+\end_layout
+
+\begin_layout Standard
+Pored osnovnog proračuna,
+ implementirane su shunt admitanse,
+ transformatori s tap odnosom i faznim pomakom,
+ ograničenja reaktivne snage generatora i prelazak PV čvora u PQ režim.
+\end_layout
+
+\begin_layout Standard
+Za kompleksnu Ybus matricu koristi se natID sparse struktura,
+ dok se ključne numeričke veličine Newton–Raphson postupka čuvaju i obrađuju pomoću natID dense matrica.
+\end_layout
+
+\begin_layout Standard
+Testovi na trosabirničkoj mreži,
+ namjenski izmijenjenim mrežama i MATPOWER case9 primjeru pokazali su da aplikacija uspješno određuje naponska stanja i tokove snaga u posmatranim mrežama.
+\end_layout
+
+\begin_layout Section*
+Literatura
+\end_layout
+
+\begin_layout Enumerate
+I.
+ Džafić,
+ 
+\shape italic
+Materijali sa predavanja iz predmeta Strukture i režimi rada elektroenergetskih sistema
+\shape default
+,
+ Elektrotehnički fakultet Univerziteta u Sarajevu.
+\end_layout
+
+\begin_layout Enumerate
+natID,
+ 
+\shape italic
+natID SDK Documentation
+\shape default
+,
+ dostupno u okviru natID SDK razvojnog okruženja.
+\end_layout
+
+\begin_layout Enumerate
+P.
+ Kundur,
+ 
+\shape italic
+Power System Stability and Control
+\shape default
+,
+ McGraw-Hill,
+ New York,
+ 1994.
+\end_layout
+
+\begin_layout Enumerate
+J.
+ J.
+ Grainger i W.
+ D.
+ Stevenson,
+ 
+\shape italic
+Power System Analysis
+\shape default
+,
+ McGraw-Hill,
+ New York,
+ 1994.
+\end_layout
+
+\begin_layout Enumerate
+R.
+ D.
+ Zimmerman,
+ C.
+ E.
+ Murillo-Sánchez i R.
+ J.
+ Thomas,
+ 
+\shape italic
+MATPOWER User's Manual
+\shape default
+,
+ MATPOWER,
+ dokumentacija za simulaciju tokova snaga i optimalnih tokova snaga.
+\end_layout
+
+\begin_layout Enumerate
+MATPOWER,
+ 
+\shape italic
+MATPOWER Documentation
+\shape default
+,
+ dokumentacija testnih mreža i primjera za proračun tokova snaga.
+\end_layout
+
+\begin_layout Enumerate
+Kitware,
+ 
+\shape italic
+CMake Documentation
+\shape default
+,
+ dokumentacija za CMake sistem konfiguracije i kompajliranja C++ projekata.
+\end_layout
+
+\begin_layout Enumerate
+B.
+ Stott i O.
+ Alsac,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+Fast Decoupled Load Flow
+\begin_inset Quotes prd
+\end_inset
+
+,
+ 
+\shape italic
+IEEE Transactions on Power Apparatus and Systems
+\shape default
+,
+ vol.
+ PAS-93,
+ no.
+ 3,
+ str.
+ 859–869,
+ 1974.
+ 
+\end_layout
+
+\end_body
+\end_document

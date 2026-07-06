@@ -791,11 +791,11 @@ protected:
         text += "----------------------------------\n";
 
         for (int i = 0;
-            i < static_cast<int>(result.voltages.size());
+            i < result.numberOfBuses;
             ++i)
         {
             const double angleDegrees =
-                result.angles[i]
+                result.getAngle(i)
                 * 180.0
                 / 3.14159265358979323846;
 
@@ -804,7 +804,7 @@ protected:
             line.format(
                 "%-5d %-13.6f %-13.6f\n",
                 i + 1,
-                result.voltages[i],
+                result.getVoltage(i),
                 angleDegrees);
 
             text += line;
@@ -1280,7 +1280,7 @@ protected:
             return;
         }
 
-        if (_lastResult.voltages.empty())
+        if (_lastResult.numberOfBuses <= 0)
         {
             _calculationPage.setStatus(
                 "Status: podaci o naponima nisu dostupni.");

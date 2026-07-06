@@ -103,6 +103,13 @@ protected:
         return td::ColorID::SysCtrlBack;
     }
 
+    bool hasBusShunt(
+        const Bus& bus) const
+    {
+        return std::abs(bus.gSh) > 1e-12
+            || std::abs(bus.bSh) > 1e-12;
+    }
+
     int findBusIndexById(
         int busId) const
     {
@@ -165,6 +172,7 @@ protected:
             isLargeNetwork()
             ? 500.0
             : 465.0;
+
         const double radius =
             isLargeNetwork()
             ? 300.0
@@ -243,12 +251,12 @@ protected:
         if (isLargeNetwork())
         {
             subtitle =
-                "Topologija mreze, moduli napona i oznake transformatora. Konacni uglovi su u kartici Rezultati, a parametri grana u kartici Detalji.";
+                "Topologija mreze, moduli napona, transformatori i shunt elementi.";
         }
         else
         {
             subtitle =
-                "Topologija mreze, tipovi cvorova i konacne vrijednosti napona.";
+                "Topologija mreze, tipovi cvorova, shunt elementi i konacne vrijednosti napona.";
         }
 
         gui::Rect subtitleRect(
@@ -309,7 +317,7 @@ protected:
             35.0,
             125.0,
             335.0,
-            370.0);
+            395.0);
 
         gui::Shape::drawRect(
             legendRect,
@@ -345,15 +353,21 @@ protected:
             gui::Point(58.0, 342.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
+
+        gui::DrawableString::draw(
+            td::String("|| = shunt admitansa na cvoru"),
+            gui::Point(58.0, 370.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
     }
 
     void drawCalculationInfo() const
     {
         gui::Rect infoRect(
             35.0,
-            405.0,
+            425.0,
             335.0,
-            690.0);
+            710.0);
 
         gui::Shape::drawRect(
             infoRect,
@@ -362,7 +376,7 @@ protected:
 
         gui::DrawableString::draw(
             td::String("Rezime proracuna"),
-            gui::Point(58.0, 432.0),
+            gui::Point(58.0, 452.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
@@ -376,7 +390,7 @@ protected:
 
         gui::DrawableString::draw(
             convergenceText,
-            gui::Point(58.0, 472.0),
+            gui::Point(58.0, 492.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
@@ -388,7 +402,7 @@ protected:
 
         gui::DrawableString::draw(
             iterationText,
-            gui::Point(58.0, 502.0),
+            gui::Point(58.0, 522.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
@@ -400,25 +414,25 @@ protected:
 
         gui::DrawableString::draw(
             mismatchText,
-            gui::Point(58.0, 532.0),
+            gui::Point(58.0, 552.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String("Upravljanje prikazom:"),
-            gui::Point(58.0, 585.0),
+            gui::Point(58.0, 605.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String("Lijevi klik ili tockic: uvecanje"),
-            gui::Point(58.0, 615.0),
+            gui::Point(58.0, 635.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
 
         gui::DrawableString::draw(
             td::String("Desni klik: umanjenje"),
-            gui::Point(58.0, 645.0),
+            gui::Point(58.0, 665.0),
             gui::Font::ID::SystemNormal,
             td::ColorID::SysText);
     }
@@ -553,6 +567,7 @@ protected:
             middleY + normalY * 8.0);
 
         gui::Shape firstCircle;
+
         firstCircle.createCircle(
             gui::Circle(
                 firstCircleCenter.x,
@@ -566,6 +581,7 @@ protected:
             1.5f);
 
         gui::Shape secondCircle;
+
         secondCircle.createCircle(
             gui::Circle(
                 secondCircleCenter.x,
@@ -625,6 +641,156 @@ protected:
             td::ColorID::SysText);
     }
 
+    void drawBusShunt(
+        const Bus& bus,
+        const gui::Point& position) const
+    {
+        if (!hasBusShunt(bus))
+        {
+            return;
+        }
+
+        const double centerX = 1040.0;
+        const double centerY = 500.0;
+
+        double directionX =
+            position.x - centerX;
+
+        double directionY =
+            position.y - centerY;
+
+        double directionLength =
+            std::sqrt(
+                directionX * directionX
+                + directionY * directionY);
+
+        if (directionLength < 1e-9)
+        {
+            directionX = 0.0;
+            directionY = -1.0;
+            directionLength = 1.0;
+        }
+
+        directionX /= directionLength;
+        directionY /= directionLength;
+
+        const double normalX =
+            -directionY;
+
+        const double normalY =
+            directionX;
+
+        const double nodeRadius =
+            isLargeNetwork()
+            ? 27.0
+            : 32.0;
+
+        const double lineStartDistance =
+            nodeRadius + 2.0;
+
+        const double firstPlateDistance =
+            nodeRadius + 34.0;
+
+        const double secondPlateDistance =
+            nodeRadius + 45.0;
+
+        const double lineEndDistance =
+            nodeRadius + 70.0;
+
+        const gui::Point lineStart(
+            position.x + directionX * lineStartDistance,
+            position.y + directionY * lineStartDistance);
+
+        const gui::Point firstPlateCenter(
+            position.x + directionX * firstPlateDistance,
+            position.y + directionY * firstPlateDistance);
+
+        const gui::Point secondPlateCenter(
+            position.x + directionX * secondPlateDistance,
+            position.y + directionY * secondPlateDistance);
+
+        const gui::Point lineEnd(
+            position.x + directionX * lineEndDistance,
+            position.y + directionY * lineEndDistance);
+
+        gui::Shape::drawLine(
+            lineStart,
+            firstPlateCenter,
+            td::ColorID::SysText,
+            1.5f);
+
+        gui::Shape::drawLine(
+            gui::Point(
+                firstPlateCenter.x - normalX * 12.0,
+                firstPlateCenter.y - normalY * 12.0),
+            gui::Point(
+                firstPlateCenter.x + normalX * 12.0,
+                firstPlateCenter.y + normalY * 12.0),
+            td::ColorID::SysText,
+            2.0f);
+
+        gui::Shape::drawLine(
+            gui::Point(
+                secondPlateCenter.x - normalX * 12.0,
+                secondPlateCenter.y - normalY * 12.0),
+            gui::Point(
+                secondPlateCenter.x + normalX * 12.0,
+                secondPlateCenter.y + normalY * 12.0),
+            td::ColorID::SysText,
+            2.0f);
+
+        gui::Shape::drawLine(
+            secondPlateCenter,
+            lineEnd,
+            td::ColorID::SysText,
+            1.5f);
+
+        gui::Shape::drawLine(
+            gui::Point(
+                lineEnd.x - normalX * 13.0,
+                lineEnd.y - normalY * 13.0),
+            gui::Point(
+                lineEnd.x + normalX * 13.0,
+                lineEnd.y + normalY * 13.0),
+            td::ColorID::SysText,
+            1.5f);
+
+        gui::Shape::drawLine(
+            gui::Point(
+                lineEnd.x - normalX * 8.0 + directionX * 6.0,
+                lineEnd.y - normalY * 8.0 + directionY * 6.0),
+            gui::Point(
+                lineEnd.x + normalX * 8.0 + directionX * 6.0,
+                lineEnd.y + normalY * 8.0 + directionY * 6.0),
+            td::ColorID::SysText,
+            1.5f);
+
+        gui::Shape::drawLine(
+            gui::Point(
+                lineEnd.x - normalX * 4.0 + directionX * 12.0,
+                lineEnd.y - normalY * 4.0 + directionY * 12.0),
+            gui::Point(
+                lineEnd.x + normalX * 4.0 + directionX * 12.0,
+                lineEnd.y + normalY * 4.0 + directionY * 12.0),
+            td::ColorID::SysText,
+            1.5f);
+
+        td::String shuntText;
+
+        shuntText.format(
+            "Shunt G=%.3f B=%.3f",
+            bus.gSh,
+            bus.bSh);
+
+        gui::DrawableString::draw(
+            shuntText,
+            gui::Point(
+                lineEnd.x + normalX * 18.0 - 55.0,
+                lineEnd.y + normalY * 18.0 - 8.0),
+            gui::Font::ID::SystemNormal,
+            td::ColorID::SysText);
+    }
+
     void drawBranches(
         const std::vector<gui::Point>& positions) const
     {
@@ -670,9 +836,6 @@ protected:
                 drawTransformerSymbol(
                     p1,
                     p2);
-
-                // Kod velikih mreza simbol transformatora je dovoljan.
-                // Tacni tap i fazni pomak prikazuju se u kartici Detalji.
             }
 
             if (largeNetwork)
@@ -875,16 +1038,13 @@ protected:
                 td::ColorID::SysText);
         }
 
-        if (busIndex >=
-            static_cast<int>(_result.voltages.size())
-            || busIndex >=
-            static_cast<int>(_result.angles.size()))
+        if (busIndex >= _result.numberOfBuses)
         {
             return;
         }
 
         const double angleDegrees =
-            _result.angles[busIndex]
+            _result.getAngle(busIndex)
             * 180.0
             / 3.14159265358979323846;
 
@@ -897,7 +1057,7 @@ protected:
 
         voltageText.format(
             "V = %.4f pu",
-            _result.voltages[busIndex]);
+            _result.getVoltage(busIndex));
 
         gui::DrawableString::draw(
             voltageText,
@@ -933,6 +1093,10 @@ protected:
             drawBus(
                 i,
                 positions[i]);
+
+            drawBusShunt(
+                _buses[i],
+                positions[i]);
         }
     }
 
@@ -943,7 +1107,7 @@ protected:
         if (isLargeNetwork())
         {
             footer =
-                "Konacni uglovi napona prikazani su u kartici Rezultati, a detalji grana u kartici Detalji.";
+                "Prikaz ukljucuje topologiju, transformatore i shunt admitanse na cvorovima.";
         }
         else
         {

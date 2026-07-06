@@ -170,11 +170,16 @@ protected:
         double& minVoltage,
         double& maxVoltage) const
     {
-        minVoltage = _result.voltages.front();
-        maxVoltage = _result.voltages.front();
+        minVoltage = _result.getVoltage(0);
+        maxVoltage = _result.getVoltage(0);
 
-        for (const double voltage : _result.voltages)
+        for (int i = 0;
+            i < _result.numberOfBuses;
+            ++i)
         {
+            const double voltage =
+                _result.getVoltage(i);
+
             minVoltage = std::min(minVoltage, voltage);
             maxVoltage = std::max(maxVoltage, voltage);
         }
@@ -358,7 +363,7 @@ protected:
         double maxVoltage) const
     {
         const int numberOfValues =
-            static_cast<int>(_result.voltages.size());
+            _result.numberOfBuses;
 
         std::vector<gui::Point> profilePoints;
         profilePoints.reserve(numberOfValues);
@@ -374,7 +379,7 @@ protected:
 
             const double y =
                 calculateY(
-                    _result.voltages[i],
+                    _result.getVoltage(i),
                     minVoltage,
                     maxVoltage,
                     top,
@@ -412,7 +417,7 @@ protected:
 
             valueText.format(
                 "%.4f",
-                _result.voltages[i]);
+                _result.getVoltage(i));
 
             gui::DrawableString::draw(
                 valueText,
@@ -426,29 +431,37 @@ protected:
 
     void drawSummary() const
     {
-        const auto minElement =
-            std::min_element(
-                _result.voltages.begin(),
-                _result.voltages.end());
+        int minBus = 0;
+        int maxBus = 0;
 
-        const auto maxElement =
-            std::max_element(
-                _result.voltages.begin(),
-                _result.voltages.end());
+        double minVoltage =
+            _result.getVoltage(0);
 
-        const int minBus =
-            static_cast<int>(
-                std::distance(
-                    _result.voltages.begin(),
-                    minElement))
-            + 1;
+        double maxVoltage =
+            _result.getVoltage(0);
 
-        const int maxBus =
-            static_cast<int>(
-                std::distance(
-                    _result.voltages.begin(),
-                    maxElement))
-            + 1;
+        for (int i = 1;
+            i < _result.numberOfBuses;
+            ++i)
+        {
+            const double voltage =
+                _result.getVoltage(i);
+
+            if (voltage < minVoltage)
+            {
+                minVoltage = voltage;
+                minBus = i;
+            }
+
+            if (voltage > maxVoltage)
+            {
+                maxVoltage = voltage;
+                maxBus = i;
+            }
+        }
+
+        minBus += 1;
+        maxBus += 1;
 
         gui::Rect summaryRect(
             820.0,
@@ -471,7 +484,7 @@ protected:
 
         busesText.format(
             "Broj cvorova: %d",
-            static_cast<int>(_result.voltages.size()));
+            _result.numberOfBuses);
 
         gui::DrawableString::draw(
             busesText,
@@ -483,7 +496,7 @@ protected:
 
         minText.format(
             "Vmin: %.6f pu",
-            *minElement);
+            minVoltage);
 
         gui::DrawableString::draw(
             minText,
@@ -507,7 +520,7 @@ protected:
 
         maxText.format(
             "Vmax: %.6f pu",
-            *maxElement);
+            maxVoltage);
 
         gui::DrawableString::draw(
             maxText,
@@ -548,7 +561,7 @@ protected:
     void drawProfile() const
     {
         const int numberOfValues =
-            static_cast<int>(_result.voltages.size());
+            _result.numberOfBuses;
 
         if (numberOfValues == 0)
         {
@@ -657,7 +670,7 @@ protected:
         drawTitle();
 
         if (!_hasData ||
-            _result.voltages.empty())
+            _result.numberOfBuses <= 0)
         {
             drawEmptyMessage();
             return;

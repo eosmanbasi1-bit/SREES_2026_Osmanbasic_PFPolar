@@ -13,6 +13,27 @@
 
 namespace
 {
+    double getColumnValue(
+        const dense::DblMatrix& columnMatrix,
+        int index)
+    {
+        auto manipulator =
+            columnMatrix.getColumnManipulator();
+
+        return manipulator(index);
+    }
+
+    void setColumnValue(
+        dense::DblMatrix& columnMatrix,
+        int index,
+        double value)
+    {
+        auto manipulator =
+            columnMatrix.getColumnManipulator();
+
+        manipulator(index) = value;
+    }
+
     std::string busTypeToString(
         BusType busType)
     {
@@ -85,14 +106,22 @@ PowerFlowResult PowerFlowSolver::solve(
     result.toleranceUsed = tolerance;
     result.maxIterationsUsed = maxIterations;
 
-    result.voltages.reserve(workingBuses.size());
-    result.angles.reserve(workingBuses.size());
+    result.initializeStateVectors(
+        static_cast<int>(workingBuses.size()));
+
     result.mismatchHistory.reserve(maxIterations);
 
-    for (const auto& bus : workingBuses)
+    for (int i = 0;
+        i < result.numberOfBuses;
+        ++i)
     {
-        result.voltages.push_back(bus.voltage);
-        result.angles.push_back(bus.angle);
+        result.setVoltage(
+            i,
+            workingBuses[i].voltage);
+
+        result.setAngle(
+            i,
+            workingBuses[i].angle);
     }
 
     std::cout << std::endl;
@@ -119,19 +148,28 @@ PowerFlowResult PowerFlowSolver::solve(
         iteration < maxIterations;
         ++iteration)
     {
-        std::vector<CalculatedPower> calculatedPowers;
-        calculatedPowers.reserve(workingBuses.size());
+        CalculatedPowerData calculatedPowers;
+        calculatedPowers.initialize(
+            static_cast<int>(workingBuses.size()));
 
         for (int i = 0;
             i < static_cast<int>(workingBuses.size());
             ++i)
         {
-            calculatedPowers.push_back(
+            const CalculatedPower calculatedPower =
                 calculatePowerAtBus(
                     i,
                     result.voltages,
                     result.angles,
-                    yBusData));
+                    yBusData);
+
+            calculatedPowers.setP(
+                i,
+                calculatedPower.p);
+
+            calculatedPowers.setQ(
+                i,
+                calculatedPower.q);
         }
 
         const bool pvBusChangedToPq =
@@ -156,17 +194,32 @@ PowerFlowResult PowerFlowSolver::solve(
             calculateNumberOfUnknowns(
                 stateVariableIndices);
 
-        std::vector<PowerMismatch> mismatches;
-        mismatches.reserve(workingBuses.size());
+        PowerMismatchData mismatches;
+        mismatches.initialize(
+            static_cast<int>(workingBuses.size()));
 
         for (int i = 0;
             i < static_cast<int>(workingBuses.size());
             ++i)
         {
-            mismatches.push_back(
+            CalculatedPower calculatedPower;
+            calculatedPower.p =
+                calculatedPowers.getP(i);
+            calculatedPower.q =
+                calculatedPowers.getQ(i);
+
+            const PowerMismatch mismatch =
                 calculateMismatch(
                     workingBuses[i],
-                    calculatedPowers[i]));
+                    calculatedPower);
+
+            mismatches.setDeltaP(
+                i,
+                mismatch.deltaP);
+
+            mismatches.setDeltaQ(
+                i,
+                mismatch.deltaQ);
         }
 
         dense::DblMatrix mismatchVector(
@@ -284,8 +337,8 @@ double PowerFlowSolver::calculateNetQ(
 
 CalculatedPower PowerFlowSolver::calculatePowerAtBus(
     int busIndex,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData) const
 {
     CalculatedPower power;
@@ -297,23 +350,23 @@ CalculatedPower PowerFlowSolver::calculatePowerAtBus(
         yBusData.bMatrix.getManipulator();
 
     const int numberOfBuses =
-        static_cast<int>(voltages.size());
+        yBusData.numberOfBuses;
 
     const double vi =
-        voltages[busIndex];
+        getColumnValue(voltages, busIndex);
 
     const double angleI =
-        angles[busIndex];
+        getColumnValue(angles, busIndex);
 
     for (int j = 0;
         j < numberOfBuses;
         ++j)
     {
         const double vj =
-            voltages[j];
+            getColumnValue(voltages, j);
 
         const double angleJ =
-            angles[j];
+            getColumnValue(angles, j);
 
         const double gij =
             gManipulator(busIndex, j);
@@ -368,7 +421,7 @@ PowerMismatch PowerFlowSolver::calculateMismatch(
 
 bool PowerFlowSolver::updateReactivePowerForPvBuses(
     std::vector<Bus>& buses,
-    const std::vector<CalculatedPower>& calculatedPowers,
+    const CalculatedPowerData& calculatedPowers,
     std::vector<ReactivePowerLimitEvent>& events) const
 {
     bool busTypeChanged = false;
@@ -387,7 +440,7 @@ bool PowerFlowSolver::updateReactivePowerForPvBuses(
 
         // Qcalc je neto injekcija: Qcalc = Qg - Ql.
         const double requiredQg =
-            calculatedPowers[i].q
+            calculatedPowers.getQ(i)
             + bus.ql;
 
         bus.qg = requiredQg;
@@ -479,7 +532,7 @@ int PowerFlowSolver::calculateNumberOfUnknowns(
 
 double PowerFlowSolver::fillMismatchVectorWithNatIdDense(
     const std::vector<Bus>& buses,
-    const std::vector<PowerMismatch>& mismatches,
+    const PowerMismatchData& mismatches,
     dense::DblMatrix& mismatchVector) const
 {
     auto mismatchManipulator =
@@ -496,12 +549,12 @@ double PowerFlowSolver::fillMismatchVectorWithNatIdDense(
             buses[i].type == BusType::PQ)
         {
             mismatchManipulator(row) =
-                mismatches[i].deltaP;
+                mismatches.getDeltaP(i);
 
             maxMismatch =
                 std::max(
                     maxMismatch,
-                    std::abs(mismatches[i].deltaP));
+                    std::abs(mismatches.getDeltaP(i)));
 
             row++;
         }
@@ -514,12 +567,12 @@ double PowerFlowSolver::fillMismatchVectorWithNatIdDense(
         if (buses[i].type == BusType::PQ)
         {
             mismatchManipulator(row) =
-                mismatches[i].deltaQ;
+                mismatches.getDeltaQ(i);
 
             maxMismatch =
                 std::max(
                     maxMismatch,
-                    std::abs(mismatches[i].deltaQ));
+                    std::abs(mismatches.getDeltaQ(i)));
 
             row++;
         }
@@ -530,10 +583,10 @@ double PowerFlowSolver::fillMismatchVectorWithNatIdDense(
 
 void PowerFlowSolver::fillJacobianWithNatIdDense(
     dense::DblMatrix& jacobian,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData,
-    const std::vector<CalculatedPower>& calculatedPowers,
+    const CalculatedPowerData& calculatedPowers,
     const StateVariableIndices& stateVariableIndices) const
 {
     auto jacobianManipulator =
@@ -657,16 +710,16 @@ void PowerFlowSolver::fillJacobianWithNatIdDense(
 double PowerFlowSolver::calculateHElement(
     int rowBusIndex,
     int columnBusIndex,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData,
-    const std::vector<CalculatedPower>& calculatedPowers) const
+    const CalculatedPowerData& calculatedPowers) const
 {
     auto bManipulator =
         yBusData.bMatrix.getManipulator();
 
     const double vi =
-        voltages[rowBusIndex];
+        getColumnValue(voltages, rowBusIndex);
 
     if (rowBusIndex == columnBusIndex)
     {
@@ -675,7 +728,7 @@ double PowerFlowSolver::calculateHElement(
                 rowBusIndex,
                 rowBusIndex);
 
-        return -calculatedPowers[rowBusIndex].q
+        return -calculatedPowers.getQ(rowBusIndex)
             - bii * vi * vi;
     }
 
@@ -683,7 +736,7 @@ double PowerFlowSolver::calculateHElement(
         yBusData.gMatrix.getManipulator();
 
     const double vj =
-        voltages[columnBusIndex];
+        getColumnValue(voltages, columnBusIndex);
 
     const double gij =
         gManipulator(
@@ -696,8 +749,8 @@ double PowerFlowSolver::calculateHElement(
             columnBusIndex);
 
     const double angleDifference =
-        angles[rowBusIndex]
-        - angles[columnBusIndex];
+        getColumnValue(angles, rowBusIndex)
+        - getColumnValue(angles, columnBusIndex);
 
     return vi * vj *
         (
@@ -709,16 +762,16 @@ double PowerFlowSolver::calculateHElement(
 double PowerFlowSolver::calculateNElement(
     int rowBusIndex,
     int columnBusIndex,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData,
-    const std::vector<CalculatedPower>& calculatedPowers) const
+    const CalculatedPowerData& calculatedPowers) const
 {
     auto gManipulator =
         yBusData.gMatrix.getManipulator();
 
     const double vi =
-        voltages[rowBusIndex];
+        getColumnValue(voltages, rowBusIndex);
 
     if (rowBusIndex == columnBusIndex)
     {
@@ -727,7 +780,7 @@ double PowerFlowSolver::calculateNElement(
                 rowBusIndex,
                 rowBusIndex);
 
-        return calculatedPowers[rowBusIndex].p / vi
+        return calculatedPowers.getP(rowBusIndex) / vi
             + gii * vi;
     }
 
@@ -745,8 +798,8 @@ double PowerFlowSolver::calculateNElement(
             columnBusIndex);
 
     const double angleDifference =
-        angles[rowBusIndex]
-        - angles[columnBusIndex];
+        getColumnValue(angles, rowBusIndex)
+        - getColumnValue(angles, columnBusIndex);
 
     return vi *
         (
@@ -758,16 +811,16 @@ double PowerFlowSolver::calculateNElement(
 double PowerFlowSolver::calculateMElement(
     int rowBusIndex,
     int columnBusIndex,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData,
-    const std::vector<CalculatedPower>& calculatedPowers) const
+    const CalculatedPowerData& calculatedPowers) const
 {
     auto gManipulator =
         yBusData.gMatrix.getManipulator();
 
     const double vi =
-        voltages[rowBusIndex];
+        getColumnValue(voltages, rowBusIndex);
 
     if (rowBusIndex == columnBusIndex)
     {
@@ -776,7 +829,7 @@ double PowerFlowSolver::calculateMElement(
                 rowBusIndex,
                 rowBusIndex);
 
-        return calculatedPowers[rowBusIndex].p
+        return calculatedPowers.getP(rowBusIndex)
             - gii * vi * vi;
     }
 
@@ -784,7 +837,7 @@ double PowerFlowSolver::calculateMElement(
         yBusData.bMatrix.getManipulator();
 
     const double vj =
-        voltages[columnBusIndex];
+        getColumnValue(voltages, columnBusIndex);
 
     const double gij =
         gManipulator(
@@ -797,8 +850,8 @@ double PowerFlowSolver::calculateMElement(
             columnBusIndex);
 
     const double angleDifference =
-        angles[rowBusIndex]
-        - angles[columnBusIndex];
+        getColumnValue(angles, rowBusIndex)
+        - getColumnValue(angles, columnBusIndex);
 
     return -vi * vj *
         (
@@ -810,16 +863,16 @@ double PowerFlowSolver::calculateMElement(
 double PowerFlowSolver::calculateLElement(
     int rowBusIndex,
     int columnBusIndex,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData,
-    const std::vector<CalculatedPower>& calculatedPowers) const
+    const CalculatedPowerData& calculatedPowers) const
 {
     auto bManipulator =
         yBusData.bMatrix.getManipulator();
 
     const double vi =
-        voltages[rowBusIndex];
+        getColumnValue(voltages, rowBusIndex);
 
     if (rowBusIndex == columnBusIndex)
     {
@@ -828,7 +881,7 @@ double PowerFlowSolver::calculateLElement(
                 rowBusIndex,
                 rowBusIndex);
 
-        return calculatedPowers[rowBusIndex].q / vi
+        return calculatedPowers.getQ(rowBusIndex) / vi
             - bii * vi;
     }
 
@@ -846,8 +899,8 @@ double PowerFlowSolver::calculateLElement(
             columnBusIndex);
 
     const double angleDifference =
-        angles[rowBusIndex]
-        - angles[columnBusIndex];
+        getColumnValue(angles, rowBusIndex)
+        - getColumnValue(angles, columnBusIndex);
 
     return vi *
         (
@@ -895,8 +948,8 @@ dense::DblMatrix PowerFlowSolver::solveLinearSystemWithNatIdDense(
 }
 
 void PowerFlowSolver::applyCorrection(
-    std::vector<double>& voltages,
-    std::vector<double>& angles,
+    dense::DblMatrix& voltages,
+    dense::DblMatrix& angles,
     const StateVariableIndices& stateVariableIndices,
     dense::DblMatrix& correctionVector) const
 {
@@ -908,8 +961,11 @@ void PowerFlowSolver::applyCorrection(
     for (const auto busIndex :
         stateVariableIndices.angleBusIndices)
     {
-        angles[busIndex] +=
-            correctionManipulator(correctionIndex);
+        setColumnValue(
+            angles,
+            busIndex,
+            getColumnValue(angles, busIndex)
+            + correctionManipulator(correctionIndex));
 
         correctionIndex++;
     }
@@ -917,8 +973,11 @@ void PowerFlowSolver::applyCorrection(
     for (const auto busIndex :
         stateVariableIndices.voltageBusIndices)
     {
-        voltages[busIndex] +=
-            correctionManipulator(correctionIndex);
+        setColumnValue(
+            voltages,
+            busIndex,
+            getColumnValue(voltages, busIndex)
+            + correctionManipulator(correctionIndex));
 
         correctionIndex++;
     }
@@ -927,8 +986,8 @@ void PowerFlowSolver::applyCorrection(
 std::vector<BusPowerResult>
 PowerFlowSolver::calculateBusPowerResults(
     const std::vector<Bus>& buses,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles,
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles,
     YBusBuilder::YBusData& yBusData) const
 {
     std::vector<BusPowerResult> results;
@@ -983,8 +1042,8 @@ PowerFlowSolver::calculateBusPowerResults(
 std::vector<BranchPowerFlowResult>
 PowerFlowSolver::calculateBranchPowerFlows(
     const std::vector<Branch>& branches,
-    const std::vector<double>& voltages,
-    const std::vector<double>& angles) const
+    const dense::DblMatrix& voltages,
+    const dense::DblMatrix& angles) const
 {
     constexpr double pi =
         3.14159265358979323846;
@@ -1002,13 +1061,13 @@ PowerFlowSolver::calculateBranchPowerFlows(
 
         const auto voltageFrom =
             buildComplexVoltage(
-                voltages[fromIndex],
-                angles[fromIndex]);
+                getColumnValue(voltages, fromIndex),
+                getColumnValue(angles, fromIndex));
 
         const auto voltageTo =
             buildComplexVoltage(
-                voltages[toIndex],
-                angles[toIndex]);
+                getColumnValue(voltages, toIndex),
+                getColumnValue(angles, toIndex));
 
         const std::complex<double> impedance(
             branch.r,
@@ -1145,7 +1204,7 @@ void PowerFlowSolver::printBranchPowerFlows(
             << " - "
             << branchFlow.to
             << std::endl;
-            std::cout
+        std::cout
             << "S"
             << branchFlow.from
             << branchFlow.to

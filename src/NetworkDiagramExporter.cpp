@@ -167,15 +167,14 @@ bool NetworkDiagramExporter::exportToSvg(
         file << "Bus " << bus.id << " [" << busTypeToString(bus.type) << "]";
         file << "</text>\n";
 
-        if (i < static_cast<int>(result.voltages.size()) &&
-            i < static_cast<int>(result.angles.size()))
+        if (i < result.numberOfBuses)
         {
             const double angleDegrees =
-                result.angles[i] * 180.0 / 3.14159265358979323846;
+                result.getAngle(i) * 180.0 / 3.14159265358979323846;
 
             file << "<text x=\"" << position.x << "\" y=\"" << position.y + 72
                 << "\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"13\">";
-            file << "V=" << formatDouble(result.voltages[i], 4) << " pu";
+            file << "V=" << formatDouble(result.getVoltage(i), 4) << " pu";
             file << "</text>\n";
 
             file << "<text x=\"" << position.x << "\" y=\"" << position.y + 90
